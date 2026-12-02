@@ -30,7 +30,7 @@
                 <GridColumn Type="ColumnType.CheckBox" Width="40"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Name)" HeaderText="Nom" Width="120"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Surname)" HeaderText="Prénom" Width="120"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Postname)" HeaderText="Poste Nom" Width="120"></GridColumn>
+                <GridColumn Field="@nameof(MemberDto.Postname)" HeaderText="Postnom" Width="120"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Gender)" HeaderText="Genre" ClipMode="ClipMode.Ellipsis">
                     <Template>
                         @{
@@ -43,7 +43,7 @@
                 <GridColumn Field="@nameof(MemberDto.Town)" HeaderText="Ville" ClipMode="ClipMode.Ellipsis"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Country)" HeaderText="Pays" ClipMode="ClipMode.Ellipsis"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Address)" HeaderText="Adresse" ClipMode="ClipMode.Ellipsis"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Id)" HeaderText="Unique Id" IsPrimaryKey="true" Visible="false"></GridColumn>
+                <GridColumn Field="@nameof(MemberDto.Id)" HeaderText="Identifiant unique" IsPrimaryKey="true" Visible="false"></GridColumn>
             </GridColumns>
         </SfGrid>
     }

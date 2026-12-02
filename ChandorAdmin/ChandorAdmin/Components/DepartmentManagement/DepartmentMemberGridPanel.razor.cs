@@ -19,8 +19,8 @@ public partial class DepartmentMemberGridPanel
 
     public List<ItemModel> Toolbaritems { get; } =
     [
-        new ItemModel { Text = "Delete", PrefixIcon = "e-delete e-icons", TooltipText = "Delete", Id = "Delete", Disabled = true },
-        new ItemModel { Text = "Excel Export", PrefixIcon = "e-excelexport e-icons", TooltipText = "ExcelExport", Id = "Grid_excelexport" }
+        new ItemModel { Text = "Supprimer", PrefixIcon = "e-delete e-icons", TooltipText = "Supprimer", Id = "Delete", Disabled = true },
+        new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
     ];
 
     bool _renderGrid;
@@ -93,10 +93,10 @@ public partial class DepartmentMemberGridPanel
             var status = delete.Success ? "Success" : "Error";
             var message = delete.Success
                 ? delete.Message
-                : $"An error occured while removing the member. \nError: {delete.Message}";
+                : $"Une erreur s’est produite lors du retrait du membre.\nErreur : {delete.Message}";
             var checkedMsg = string.IsNullOrWhiteSpace(message) ? string.Empty : message;
             var responseMessage = delete.Success
-                ? $"Member {member.Name} was successfully removed from the department"
+                ? $"Le membre {member.Name} a été retiré du département avec succès."
                 : checkedMsg;
 
             await NotificationRef.Notify(responseMessage, status, status);
@@ -134,9 +134,9 @@ public partial class DepartmentMemberGridPanel
             return;
 
         var selectedRecords = await MemberGridRef.GetSelectedRecordsAsync();
-        NotificationRef.NotificationHeader = "Warning";
+        NotificationRef.NotificationHeader = "Avertissement";
         NotificationRef.NotificationType = "Warning";
-        NotificationRef.NotificationMessage = "Are you sure you want to remove the selected member from this department?";
+        NotificationRef.NotificationMessage = "Voulez-vous vraiment retirer le membre sélectionné de ce département ?";
         var confirm = await NotificationRef.ShowAlertDialog();
 
         var member = selectedRecords.FirstOrDefault();

@@ -17,9 +17,9 @@ public partial class MemberGridPanel
 
     public List<ItemModel> Toolbaritems { get; } =
     [
-        new ItemModel { Text = "Edit", PrefixIcon = "e-edit e-icons", TooltipText = "Edit", Id = "Edit", Disabled = true },
-        new ItemModel { Text = "Delete", PrefixIcon = "e-delete e-icons", TooltipText = "Delete", Id = "Delete", Disabled = true },
-        new ItemModel { Text = "Excel Export", PrefixIcon = "e-excelexport e-icons", TooltipText = "ExcelExport", Id = "Grid_excelexport" }
+        new ItemModel { Text = "Modifier", PrefixIcon = "e-edit e-icons", TooltipText = "Modifier", Id = "Edit", Disabled = true },
+        new ItemModel { Text = "Supprimer", PrefixIcon = "e-delete e-icons", TooltipText = "Supprimer", Id = "Delete", Disabled = true },
+        new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
     ];
 
     bool _renderGrid;
@@ -89,11 +89,11 @@ public partial class MemberGridPanel
         if (insert is not null && NotificationRef is not null)
         {
             var status = insert.Success ? "Success" : "Error";
-            var message = insert.Success ? insert.Message : $"An error occured while adding the member. \nError: {insert.Message}";
+            var message = insert.Success ? insert.Message : $"Une erreur s’est produite lors de l’ajout du membre.\nErreur : {insert.Message}";
             var checkedMsg = string.IsNullOrWhiteSpace(message) ? string.Empty : message;
             responseHeader = status;
             responseType = status;
-            responseMessage = insert.Success ? $"Member {member.Name} was successfully added" : checkedMsg;
+            responseMessage = insert.Success ? $"Le membre {member.Name} a été ajouté avec succès." : checkedMsg;
 
             await NotificationRef.Notify(responseMessage, responseType, responseHeader);
 
@@ -117,11 +117,11 @@ public partial class MemberGridPanel
         {
             var editMem = edit.Data;
             var status = edit.Success ? "Success" : "Error";
-            var message = edit.Success ? edit.Message : $"An error occured while updating the member. \nError: {edit.Message}";
+            var message = edit.Success ? edit.Message : $"Une erreur s’est produite lors de la mise à jour du membre.\nErreur : {edit.Message}";
             var checkedMsg = string.IsNullOrWhiteSpace(message) ? string.Empty : message;
             responseHeader = status;
             responseType = status;
-            responseMessage = edit.Success ? $"Member {member.Name} was successfully updated" : checkedMsg;
+            responseMessage = edit.Success ? $"Le membre {member.Name} a été mis à jour avec succès." : checkedMsg;
 
             await NotificationRef.Notify(responseMessage, responseType, responseHeader);
             await LoadData();
@@ -141,11 +141,11 @@ public partial class MemberGridPanel
         if (delete is not null && NotificationRef is not null)
         {
             var status = delete.Success ? "Success" : "Error";
-            var message = delete.Success ? delete.Message : $"An error occured while deleting the member. \nError: {delete.Message}";
+            var message = delete.Success ? delete.Message : $"Une erreur s’est produite lors de la suppression du membre.\nErreur : {delete.Message}";
             var checkedMsg = string.IsNullOrWhiteSpace(message) ? string.Empty : message;
             responseHeader = status;
             responseType = status;
-            responseMessage = delete.Success ? $"Member {member.Name} was successfully deleted" : checkedMsg;
+            responseMessage = delete.Success ? $"Le membre {member.Name} a été supprimé avec succès." : checkedMsg;
 
             await NotificationRef.Notify(responseMessage, responseType, responseHeader);
 
@@ -183,9 +183,9 @@ public partial class MemberGridPanel
         else if (args.Item.Id == "Delete" && NotificationRef is not null)
         {
             //await DialogRef.ShowAlertDialog(selectedRecords.ToList());
-            NotificationRef.NotificationHeader = "Warning";
+            NotificationRef.NotificationHeader = "Avertissement";
             NotificationRef.NotificationType = "Warning";
-            NotificationRef.NotificationMessage = "Are you sure you want to delete the selected member?";
+            NotificationRef.NotificationMessage = "Voulez-vous vraiment supprimer le membre sélectionné ?";
             var confirm = await NotificationRef.ShowAlertDialog();
 
             var member = selectedRecords.FirstOrDefault();

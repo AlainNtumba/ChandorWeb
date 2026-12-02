@@ -1,6 +1,7 @@
 @page "/media-management"
 @using ChandorAdmin.Components.Media
 @using ChandorProject.Shared.DTOs.Media
+@using ChandorAdmin.Helpers
 @using Syncfusion.Blazor.Navigations
 @using Syncfusion.Blazor.Popups
 @implements IDisposable
@@ -47,7 +48,7 @@
                                 </div>
                                 <div class="admin-filters__dropdowns">
                                     <SfDropDownList TValue="Guid?" TItem="MediaCategoryDto" DataSource="@_categories" Value="@_collectionFilter.CategoryId" ValueChanged="OnCollectionCategoryChanged" Placeholder="Toutes les catégories" AllowFiltering="true" ShowClearButton="true"><DropDownListFieldSettings Text="Name" Value="Id" /></SfDropDownList>
-                                    <SfDropDownList TValue="string" TItem="string" DataSource="@_statuses" Value="@_collectionFilter.Status" ValueChanged="OnCollectionStatusChanged" Placeholder="Tous les statuts" ShowClearButton="true" />
+                                    <SfDropDownList TValue="string" TItem="MediaChoice" DataSource="@MediaLabels.Choices(_statuses)" Value="@_collectionFilter.Status" ValueChanged="OnCollectionStatusChanged" Placeholder="Tous les statuts" ShowClearButton="true"><DropDownListFieldSettings Text="Text" Value="Value" /></SfDropDownList>
                                 </div>
                             </div>
                             <MediaCollectionGrid Items="_collections.Items" Edit="EditCollection" Attach="OpenCollectionAttachment" Delete="DeleteCollectionAsync" />
@@ -66,8 +67,8 @@
                                 <div class="admin-filters__dropdowns">
                                     <SfDropDownList TValue="Guid?" TItem="MediaCategoryDto" DataSource="@_categories" Value="@_itemFilter.CategoryId" ValueChanged="OnItemCategoryChanged" Placeholder="Toutes les catégories" AllowFiltering="true" ShowClearButton="true"><DropDownListFieldSettings Text="Name" Value="Id" /></SfDropDownList>
                                     <SfDropDownList TValue="Guid?" TItem="MediaCollectionDto" DataSource="@FilterCollections" Value="@_itemFilter.CollectionId" ValueChanged="OnItemCollectionChanged" Placeholder="Toutes les collections" AllowFiltering="true" ShowClearButton="true"><DropDownListFieldSettings Text="Title" Value="Id" /></SfDropDownList>
-                                    <SfDropDownList TValue="string" TItem="string" DataSource="@_statuses" Value="@_itemFilter.Status" ValueChanged="OnItemStatusChanged" Placeholder="Tous les statuts" ShowClearButton="true" />
-                                    <SfDropDownList TValue="string" TItem="string" DataSource="@_itemTypes" Value="@_itemFilter.ItemType" ValueChanged="OnItemTypeFilterChanged" Placeholder="Tous les types" ShowClearButton="true" />
+                                    <SfDropDownList TValue="string" TItem="MediaChoice" DataSource="@MediaLabels.Choices(_statuses)" Value="@_itemFilter.Status" ValueChanged="OnItemStatusChanged" Placeholder="Tous les statuts" ShowClearButton="true"><DropDownListFieldSettings Text="Text" Value="Value" /></SfDropDownList>
+                                    <SfDropDownList TValue="string" TItem="MediaChoice" DataSource="@MediaLabels.Choices(_itemTypes)" Value="@_itemFilter.ItemType" ValueChanged="OnItemTypeFilterChanged" Placeholder="Tous les types" ShowClearButton="true"><DropDownListFieldSettings Text="Text" Value="Value" /></SfDropDownList>
                                 </div>
                             </div>
                             <MediaContentGrid Items="_items.Items" Edit="EditItem" Attach="OpenItemAttachment" Delete="DeleteItemAsync" />
@@ -84,8 +85,8 @@
                                     <SfTextBox Type="InputType.Search" ShowClearButton="true" Placeholder="Rechercher un média…" Value="@_assetFilter.Keyword" Input="OnAssetKeywordAsync" />
                                 </div>
                                 <div class="admin-filters__dropdowns">
-                                    <SfDropDownList TValue="string" TItem="string" DataSource="@_assetTypes" Value="@_assetFilter.AssetType" ValueChanged="OnAssetTypeChanged" Placeholder="Tous les types" ShowClearButton="true" />
-                                    <SfDropDownList TValue="string" TItem="string" DataSource="@_providers" Value="@_assetFilter.Provider" ValueChanged="OnAssetProviderChanged" Placeholder="Tous les providers" ShowClearButton="true" />
+                                    <SfDropDownList TValue="string" TItem="MediaChoice" DataSource="@MediaLabels.Choices(_assetTypes)" Value="@_assetFilter.AssetType" ValueChanged="OnAssetTypeChanged" Placeholder="Tous les types" ShowClearButton="true"><DropDownListFieldSettings Text="Text" Value="Value" /></SfDropDownList>
+                                    <SfDropDownList TValue="string" TItem="MediaChoice" DataSource="@MediaLabels.Choices(_providers)" Value="@_assetFilter.Provider" ValueChanged="OnAssetProviderChanged" Placeholder="Tous les fournisseurs" ShowClearButton="true"><DropDownListFieldSettings Text="Text" Value="Value" /></SfDropDownList>
                                 </div>
                             </div>
                             <MediaAssetGrid Items="_assets.Items" Edit="EditAsset" Delete="DeleteAssetAsync" />
@@ -99,11 +100,11 @@
                         <div class="media-tab-content">
                             <div class="admin-filters">
                                 <div class="admin-filters__search">
-                                    <SfTextBox Type="InputType.Search" ShowClearButton="true" Placeholder="Rechercher dans le feed…" Value="@_feedKeyword" Input="OnFeedKeywordAsync" />
+                                    <SfTextBox Type="InputType.Search" ShowClearButton="true" Placeholder="Rechercher dans le fil…" Value="@_feedKeyword" Input="OnFeedKeywordAsync" />
                                 </div>
                                 <div class="admin-filters__dropdowns">
                                     <SfDropDownList TValue="Guid" TItem="MediaCategoryDto" DataSource="@_categories.Where(x => x.IsActive)" Value="@_feedCategoryId" ValueChanged="OnFeedCategoryChanged" Placeholder="Sélectionnez une catégorie" AllowFiltering="true"><DropDownListFieldSettings Text="Name" Value="Id" /></SfDropDownList>
-                                    <SfDropDownList TValue="string" TItem="string" DataSource="@_periods" Value="@_feedPeriod" ValueChanged="OnFeedPeriodChanged" Placeholder="Période" />
+                                    <SfDropDownList TValue="string" TItem="MediaChoice" DataSource="@MediaLabels.Choices(_periods)" Value="@_feedPeriod" ValueChanged="OnFeedPeriodChanged" Placeholder="Période"><DropDownListFieldSettings Text="Text" Value="Value" /></SfDropDownList>
                                 </div>
                             </div>
                             <MediaFeedPreview Items="_feed.Items" Open="OpenFeedDetailAsync" />
@@ -125,7 +126,7 @@
                 {
                     <div class="media-form-grid">
                         <label><span>Nom *</span><input @bind="_categoryModel.Name" /></label><label><span>Code *</span><input @bind="_categoryModel.Code" placeholder="NEWS" /></label>
-                        <label><span>Module</span><select @bind="_categoryModel.ModuleType"><option>CONTENT</option><option>EVENT</option><option>COMMERCE</option></select></label><label><span>Ordre</span><input type="number" @bind="_categoryModel.SortOrder" /></label>
+                        <label><span>Module</span><select @bind="_categoryModel.ModuleType"><option value="CONTENT">Contenu</option><option value="EVENT">Événement</option><option value="COMMERCE">Commerce</option></select></label><label><span>Ordre</span><input type="number" @bind="_categoryModel.SortOrder" /></label>
                         <label><span>Couleur de l’icône</span><input type="color" @bind="_categoryModel.IconColor" /></label>
                         <label><span>Arrière-plan</span><input type="color" @bind="_categoryModel.IconBackground" /></label><label class="media-check"><input type="checkbox" @bind="_categoryModel.IsActive" /> Catégorie active</label>
                     </div>
@@ -133,7 +134,7 @@
                 else if (_dialogKind == "COLLECTION")
                 {
                     <div class="media-form-grid">
-                        <label><span>Catégorie *</span><select @bind="_collectionModel.CategoryId"><option value="@Guid.Empty">Sélectionnez</option>@foreach (var c in _categories) { <option value="@c.Id">@c.Name</option> }</select></label><label><span>Statut</span><select @bind="_collectionModel.Status">@foreach (var status in _statuses) { <option value="@status">@status</option> }</select></label>
+                        <label><span>Catégorie *</span><select @bind="_collectionModel.CategoryId"><option value="@Guid.Empty">Sélectionnez</option>@foreach (var c in _categories) { <option value="@c.Id">@c.Name</option> }</select></label><label><span>Statut</span><select @bind="_collectionModel.Status">@foreach (var status in _statuses) { <option value="@status">@MediaLabels.Label(status)</option> }</select></label>
                         <label><span>Titre *</span><input @bind="_collectionModel.Title" /></label>
                         <label class="media-span-2"><span>Description</span><textarea rows="4" @bind="_collectionModel.Description"></textarea></label><label><span>Ordre</span><input type="number" @bind="_collectionModel.SortOrder" /></label><label><span>Date de publication</span><input type="datetime-local" @bind="_collectionModel.PublishedAt" /></label>
                     </div>
@@ -145,7 +146,7 @@
                     {
                         <div class="media-form-grid">
                             <label><span>Catégorie *</span><select @bind="_itemModel.CategoryId"><option value="@Guid.Empty">Sélectionnez</option>@foreach (var c in _categories) { <option value="@c.Id">@c.Name</option> }</select></label><label><span>Collection</span><select @bind="_itemModel.CollectionId"><option value="">Sans collection</option>@foreach (var c in ItemCollections) { <option value="@c.Id">@c.Title</option> }</select></label>
-                            <label><span>Type *</span><select value="@_itemModel.ItemType" @onchange="OnItemTypeChanged">@foreach (var type in _itemTypes) { <option value="@type">@type</option> }</select></label><label><span>Statut</span><select @bind="_itemModel.Status">@foreach (var status in _statuses) { <option value="@status">@status</option> }</select></label>
+                            <label><span>Type *</span><select value="@_itemModel.ItemType" @onchange="OnItemTypeChanged">@foreach (var type in _itemTypes) { <option value="@type">@MediaLabels.Label(type)</option> }</select></label><label><span>Statut</span><select @bind="_itemModel.Status">@foreach (var status in _statuses) { <option value="@status">@MediaLabels.Label(status)</option> }</select></label>
                             <label><span>Titre *</span><input @bind="_itemModel.Title" /></label><label class="media-span-2"><span>Description</span><textarea rows="4" @bind="_itemModel.Description"></textarea></label><label><span>Ordre</span><input type="number" @bind="_itemModel.SortOrder" /></label><label><span>Publication</span><input type="datetime-local" @bind="_itemModel.PublishedAt" /></label>
                         </div>
                     }
@@ -178,13 +179,13 @@
                             <strong>@(_uploadFile?.FileName ?? "Aucun fichier sélectionné")</strong>
                             <small>JPEG, PNG, WebP, MP4, MP3, WAV ou PDF — 100 Mo maximum.</small>
                         </div>
-                        <div class="media-form-grid"><label><span>Miniature URL (optionnel)</span><input type="url" @bind="_assetModel.ThumbnailUrl" /></label><label><span>Durée en secondes</span><input type="number" @bind="_assetModel.DurationSeconds" /></label></div>
+                        <div class="media-form-grid"><label><span>URL de la miniature (facultatif)</span><input type="url" @bind="_assetModel.ThumbnailUrl" /></label><label><span>Durée en secondes</span><input type="number" @bind="_assetModel.DurationSeconds" /></label></div>
                     }
                     else
                     {
                         <div class="media-form-grid">
-                            <label><span>Type *</span><select @bind="_assetModel.AssetType">@foreach (var type in _assetTypes) { <option value="@type">@type</option> }</select></label><label><span>Provider *</span><select @bind="_assetModel.Provider" disabled="@(_editingId.HasValue && _assetModel.Provider == "LOCAL")">@foreach (var provider in _providers.Where(x => x != "LOCAL" || _editingId.HasValue)) { <option value="@provider">@provider</option> }</select></label>
-                            <label class="media-span-2"><span>URL *</span><input type="url" @bind="_assetModel.Url" disabled="@(_editingId.HasValue && _assetModel.Provider == "LOCAL")" /></label><label class="media-span-2"><span>Miniature URL</span><input type="url" @bind="_assetModel.ThumbnailUrl" /></label><label><span>MIME</span><input @bind="_assetModel.MimeType" /></label><label><span>Durée (secondes)</span><input type="number" @bind="_assetModel.DurationSeconds" /></label>
+                            <label><span>Type *</span><select @bind="_assetModel.AssetType">@foreach (var type in _assetTypes) { <option value="@type">@MediaLabels.Label(type)</option> }</select></label><label><span>Fournisseur *</span><select @bind="_assetModel.Provider" disabled="@(_editingId.HasValue && _assetModel.Provider == "LOCAL")">@foreach (var provider in _providers.Where(x => x != "LOCAL" || _editingId.HasValue)) { <option value="@provider">@MediaLabels.Label(provider)</option> }</select></label>
+                            <label class="media-span-2"><span>URL *</span><input type="url" @bind="_assetModel.Url" disabled="@(_editingId.HasValue && _assetModel.Provider == "LOCAL")" /></label><label class="media-span-2"><span>URL de la miniature</span><input type="url" @bind="_assetModel.ThumbnailUrl" /></label><label><span>MIME</span><input @bind="_assetModel.MimeType" /></label><label><span>Durée (secondes)</span><input type="number" @bind="_assetModel.DurationSeconds" /></label>
                         </div>
                     }
                     @if (_saving && _assetEditorMode == "UPLOAD") { <div class="media-progress"><div style="width:@_uploadProgress%"></div></div><div class="media-progress-label">Téléversement en cours…</div> }
@@ -242,12 +243,12 @@
                 }
                 else if (_dialogKind == "FEED" && _feedDetail is not null)
                 {
-                    <article class="media-detail"><div class="media-feed-card__meta"><span>@_feedDetail.CategoryName</span><span>@_feedDetail.ItemType</span></div><p>@_feedDetail.Description</p><dl><dt>Date</dt><dd>@_feedDetail.ContentDate.ToLocalTime().ToString("f")</dd><dt>Lieu</dt><dd>@(_feedDetail.Location ?? "—")</dd><dt>Collection</dt><dd>@(_feedDetail.CollectionTitle ?? "—")</dd><dt>Médias</dt><dd>@_feedDetail.Media.Count</dd></dl></article>
+                    <article class="media-detail"><div class="media-feed-card__meta"><span>@_feedDetail.CategoryName</span><span>@MediaLabels.Label(_feedDetail.ItemType)</span></div><p>@_feedDetail.Description</p><dl><dt>Date</dt><dd>@_feedDetail.ContentDate.ToLocalTime().ToString("f")</dd><dt>Lieu</dt><dd>@(_feedDetail.Location ?? "—")</dd><dt>Collection</dt><dd>@(_feedDetail.CollectionTitle ?? "—")</dd><dt>Médias</dt><dd>@_feedDetail.Media.Count</dd></dl></article>
                 }
             </Content>
         </DialogTemplates>
         <DialogButtons>
-            @if (_dialogKind != "FEED") { <DialogButton Content="@(_saving ? "Chargement..." : "Enregistrer")" IsPrimary="true" Disabled="@_saving" OnClick="SaveDialogAsync" /> }
+            @if (_dialogKind != "FEED") { <DialogButton Content="@(_saving ? "Enregistrement…" : "Enregistrer")" IsPrimary="true" Disabled="@_saving" OnClick="SaveDialogAsync" /> }
             <DialogButton Content="Fermer" Disabled="@_saving" OnClick="CloseDialog" />
         </DialogButtons>
     </SfDialog>

@@ -33,7 +33,7 @@ public sealed class ChurchAdminDashboardMockService : IChurchAdminDashboardServi
         var activities = BuildActivities(start, end, seed);
         var events = BuildUpcomingEvents(end, seed);
 
-        var label = $"{start:MMM d, yyyy} – {end:MMM d, yyyy}";
+        var label = $"{start:d MMM yyyy} – {end:d MMM yyyy}";
         var model = new ChurchAdminDashboardModel
         {
             Period = new ChurchAdminPeriod(start, end, label),
@@ -42,7 +42,7 @@ public sealed class ChurchAdminDashboardMockService : IChurchAdminDashboardServi
             MinistryDistribution = ministries,
             RecentMemberActivities = activities,
             UpcomingEvents = events,
-            MemberGrowthChartHint = $"Last 7 months (through {end:MMMM yyyy}) · new registrations vs cumulative membership",
+            MemberGrowthChartHint = $"7 derniers mois (jusqu’à {end:MMMM yyyy}) · nouvelles inscriptions et total cumulé des membres",
             MinistryCompositionPalette = MinistryPalette
         };
 
@@ -74,25 +74,25 @@ public sealed class ChurchAdminDashboardMockService : IChurchAdminDashboardServi
 
     static IReadOnlyList<MinistryDistributionSlice> BuildMinistrySlices(int seed) =>
     [
-        new() { Ministry = "Youth Ministry", MemberCount = 320 + seed % 40 },
-        new() { Ministry = "Women Ministry", MemberCount = 410 + seed % 35 },
-        new() { Ministry = "Men Ministry", MemberCount = 280 + seed % 30 },
-        new() { Ministry = "Choir", MemberCount = 118 + seed % 20 },
-        new() { Ministry = "Evangelism", MemberCount = 95 + seed % 25 },
-        new() { Ministry = "Sunday School", MemberCount = 210 + seed % 28 },
-        new() { Ministry = "Prayer Group", MemberCount = 156 + seed % 18 }
+        new() { Ministry = "Ministère de la jeunesse", MemberCount = 320 + seed % 40 },
+        new() { Ministry = "Ministère des femmes", MemberCount = 410 + seed % 35 },
+        new() { Ministry = "Ministère des hommes", MemberCount = 280 + seed % 30 },
+        new() { Ministry = "Chorale", MemberCount = 118 + seed % 20 },
+        new() { Ministry = "Évangélisation", MemberCount = 95 + seed % 25 },
+        new() { Ministry = "École du dimanche", MemberCount = 210 + seed % 28 },
+        new() { Ministry = "Groupe de prière", MemberCount = 156 + seed % 18 }
     ];
 
     static IReadOnlyList<MemberActivityGridRow> BuildActivities(DateTime start, DateTime end, int seed)
     {
         var types = new[]
         {
-            "Registration", "Baptism Approval", "Marriage Approval", "Event Registration",
-            "Ministry Assignment", "Counseling Request"
+            "Inscription", "Approbation de baptême", "Approbation de mariage", "Inscription à un événement",
+            "Affectation à un ministère", "Demande d’accompagnement"
         };
-        var ministries = new[] { "Youth", "Women", "Men", "Choir", "Evangelism", "Sunday School", "Prayer" };
-        var admins = new[] { "Pastor J. Martin", "Elder A. Nkosi", "Sis. L. Dubois", "Admin C. Okafor", "Coord. M. Reyes" };
-        var statuses = new[] { "Completed", "Pending", "In review", "Scheduled" };
+        var ministries = new[] { "Jeunesse", "Femmes", "Hommes", "Chorale", "Évangélisation", "École du dimanche", "Prière" };
+        var admins = new[] { "Pasteur J. Martin", "Ancien A. Nkosi", "Sœur L. Dubois", "Admin C. Okafor", "Coord. M. Reyes" };
+        var statuses = new[] { "Terminé", "En attente", "En cours d’examen", "Planifié" };
         var firstNames = new[] { "Grace", "Daniel", "Chloe", "Samuel", "Naomi", "Isaac", "Ruth", "David", "Hannah", "Joel" };
         var lastNames = new[] { "Mbala", "Tremblay", "Osei", "Bernard", "Kumar", "Silva", "Nguyen", "Patel", "Cohen", "Adams" };
 
@@ -122,13 +122,13 @@ public sealed class ChurchAdminDashboardMockService : IChurchAdminDashboardServi
         var rnd = new Random(seed ^ 0x5a5a5a5);
         var templates = new (string Title, string Ministry, string Location, string Coordinator)[]
         {
-            ("Youth Conference", "Youth Ministry", "Fellowship Hall", "Pastor J. Martin"),
-            ("Choir Rehearsal", "Choir", "Sanctuary balcony", "Sis. L. Dubois"),
-            ("Evangelism Outreach", "Evangelism", "City park pavilion", "Elder A. Nkosi"),
-            ("Marriage Seminar", "Men & Women", "Conference room A", "Pastor J. Martin"),
-            ("Leadership Meeting", "Board", "Admin office", "Admin C. Okafor"),
-            ("Prayer Vigil", "Prayer Group", "Main sanctuary", "Coord. M. Reyes"),
-            ("Sunday School Rally", "Sunday School", "Education wing", "Sis. L. Dubois")
+            ("Conférence de la jeunesse", "Ministère de la jeunesse", "Salle de communion", "Pasteur J. Martin"),
+            ("Répétition de la chorale", "Chorale", "Tribune du sanctuaire", "Sœur L. Dubois"),
+            ("Campagne d’évangélisation", "Évangélisation", "Pavillon du parc municipal", "Ancien A. Nkosi"),
+            ("Séminaire sur le mariage", "Hommes et femmes", "Salle de conférence A", "Pasteur J. Martin"),
+            ("Réunion des responsables", "Conseil", "Bureau administratif", "Admin C. Okafor"),
+            ("Veillée de prière", "Groupe de prière", "Sanctuaire principal", "Coord. M. Reyes"),
+            ("Rassemblement de l’école du dimanche", "École du dimanche", "Aile éducative", "Sœur L. Dubois")
         };
         var list = new List<ChurchEventListItem>();
         for (var i = 0; i < 6; i++)
@@ -142,7 +142,7 @@ public sealed class ChurchAdminDashboardMockService : IChurchAdminDashboardServi
                 StartsAtUtc = DateTime.SpecifyKind(start, DateTimeKind.Local),
                 Location = t.Location,
                 Coordinator = t.Coordinator,
-                Status = i % 3 == 0 ? "Confirmed" : i % 3 == 1 ? "Planning" : "Awaiting venue"
+                Status = i % 3 == 0 ? "Confirmé" : i % 3 == 1 ? "En préparation" : "Lieu à confirmer"
             });
         }
 

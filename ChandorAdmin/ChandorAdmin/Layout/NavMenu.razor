@@ -1,23 +1,23 @@
 @using ChandorAdmin.Components.Layout
 <div>
-    <nav aria-label="Home">
+    <nav aria-label="Accueil">
     <ul class="nav flex-column">
         <li class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> <span class="displayText">Home</span>
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> <span class="displayText">Accueil</span>
             </NavLink>
         </li>
     </ul>
     </nav>
  <div class="separator"></div>
     <div class="scroller">
-        <nav class="sidebar-app-nav" aria-label="Application menu">
+        <nav class="sidebar-app-nav" aria-label="Menu de l’application">
         <ul class="nav flex-column">
             <SidebarAccordionNav ExclusiveExpand="true">
                 <SidebarAccordionSection SectionId="management" Title="Administration" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-scheduler">
                         <li class="sidebar-accordion-subitem">
                             <NavLink class="nav-link sidebar-accordion-sublink" href="church-admin">
-                                <span class="displayText">Dashboard</span>
+                                <span class="displayText">Tableau de bord</span>
                             </NavLink>
                         </li>
                         <li class="sidebar-accordion-subitem">
@@ -32,7 +32,7 @@
                         </li>
                         <li class="sidebar-accordion-subitem">
                             <NavLink class="nav-link sidebar-accordion-sublink" href="member-requests">
-                                <span class="displayText">Demandes membres</span>
+                                <span class="displayText">Demandes des membres</span>
                             </NavLink>
                         </li>
                     </SidebarAccordionSection>
@@ -40,7 +40,7 @@
                 <SidebarAccordionSection SectionId="finance" Title="Finance" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-stockchart">
                     <li class="sidebar-accordion-subitem">
                         <NavLink class="nav-link sidebar-accordion-sublink" href="finance-stats">
-                            <span class="displayText">Dashboard</span>
+                            <span class="displayText">Tableau de bord</span>
                         </NavLink>
                     </li>
                     <li class="sidebar-accordion-subitem">
@@ -50,11 +50,11 @@
                     </li>
                 </SidebarAccordionSection>
                 
-                <SidebarAccordionSection SectionId="departments" Title="Departments" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-diagram">
+                <SidebarAccordionSection SectionId="departments" Title="Départements" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-diagram">
                     @if (_departmentsNavLoading)
                     {
                         <li class="sidebar-accordion-subitem" aria-live="polite">
-                            <span class="nav-link sidebar-accordion-sublink nav-menu-status">Loading departments…</span>
+                            <span class="nav-link sidebar-accordion-sublink nav-menu-status">Chargement des départements…</span>
                         </li>
                     }
                     else if (_departmentsNavError is not null)
@@ -66,7 +66,7 @@
                     else if (_departmentNavItems.Count == 0)
                     {
                         <li class="sidebar-accordion-subitem">
-                            <span class="nav-link sidebar-accordion-sublink nav-menu-status">No departments</span>
+                            <span class="nav-link sidebar-accordion-sublink nav-menu-status">Aucun département</span>
                         </li>
                     }
                     else

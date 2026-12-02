@@ -8,7 +8,7 @@
           class="navbar-toggle e-icons e-filter"
           role="button"
           tabindex="0"
-          aria-label="Open filters"
+          aria-label="Ouvrir les filtres"
           @onclick="ShowFilterMenu"
           @onkeydown="OnFilterToggleKey"></span>
 
@@ -17,7 +17,7 @@
         <div class="overlay" @onclick="HideFilterMenu"></div>
     }
 
-    <aside class="transactions-filter-dock @(_mobileDrawerOpen ? "transactions-filter-dock--open" : null)" aria-label="Department member filters">
+    <aside class="transactions-filter-dock @(_mobileDrawerOpen ? "transactions-filter-dock--open" : null)" aria-label="Filtres des membres du département">
         <div class="sidebar-wrapper-filter">
             <div class="filter-head">
                 <span class="e-icon filter-icon filter-head-item"></span>
@@ -45,7 +45,7 @@
                         }
                     </div>
                 }
-                <label class="label-font bottom-align">Gestion d'information</label>
+                <label class="label-font bottom-align">Gestion des informations</label>
                 <div class="transaction-manage-actions">
                     <div><SfButton Content="Programme" OnClick="OnProgrammeClick" /></div>
                     <div><SfButton Content="Finance" OnClick="OnFinanceClick" /></div>

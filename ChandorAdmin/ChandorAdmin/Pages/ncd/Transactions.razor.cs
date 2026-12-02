@@ -18,7 +18,7 @@ public partial class Transactions
     readonly List<TypeFilterItem> _typeFilterItems =
     [
         new TypeFilterItem { Text = "Tout", Value = "All" },
-        new TypeFilterItem { Text = "Revenu", Value = "Income" },
+        new TypeFilterItem { Text = "Revenus", Value = "Income" },
         new TypeFilterItem { Text = "Dépenses", Value = "Expense" }
     ];
 

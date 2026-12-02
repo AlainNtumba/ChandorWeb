@@ -37,7 +37,7 @@ public partial class NavMenu
         }
         catch (Exception)
         {
-            _departmentsNavError = "Unable to load departments. Please try again later.";
+            _departmentsNavError = "Impossible de charger les départements. Veuillez réessayer plus tard.";
         }
         finally
         {
@@ -58,6 +58,6 @@ public partial class NavMenu
                 return string.Join(" ", parts);
         }
 
-        return "Departments could not be loaded.";
+        return "Les départements n’ont pas pu être chargés.";
     }
 }

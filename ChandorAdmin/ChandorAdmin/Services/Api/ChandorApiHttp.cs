@@ -115,7 +115,7 @@ public sealed class ChandorApiHttp
             return new DataResponse<T>
             {
                 Success = false,
-                Message = problemMessage ?? $"Request failed ({(int)response.StatusCode}).",
+                Message = problemMessage ?? $"Échec de la requête ({(int)response.StatusCode}).",
                 Error = [problemMessage ?? response.ReasonPhrase ?? string.Empty]
             };
         }
@@ -132,8 +132,8 @@ public sealed class ChandorApiHttp
         var errorMessage = await TryReadProblemDetailsMessageAsync(response, cancellationToken).ConfigureAwait(false);
         var requestUri = response.RequestMessage?.RequestUri?.ToString();
         var fallbackMessage = string.IsNullOrWhiteSpace(requestUri)
-            ? $"Request failed ({(int)response.StatusCode})."
-            : $"Request failed ({(int)response.StatusCode}) on {requestUri}.";
+            ? $"Échec de la requête ({(int)response.StatusCode})."
+            : $"Échec de la requête ({(int)response.StatusCode}) : {requestUri}.";
         return new DataResponse<T>
         {
             Success = false,

@@ -280,7 +280,7 @@ public partial class DepartmentLeadersGridPanel : IDisposable
 
         _notificationRef.NotificationHeader = "Avertissement";
         _notificationRef.NotificationType = "Warning";
-        _notificationRef.NotificationMessage = "Êtes-vous sûr de vouloir supprimer le responsable sélectionné ?";
+        _notificationRef.NotificationMessage = "Voulez-vous vraiment supprimer le responsable sélectionné ?";
 
         if (!await _notificationRef.ShowAlertDialog())
             return;

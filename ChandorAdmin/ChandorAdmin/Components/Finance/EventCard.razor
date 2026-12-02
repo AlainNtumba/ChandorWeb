@@ -5,7 +5,7 @@
     <div class="event-card__body">
         <div class="event-card__title-row">
             <span class="event-card__title">@Item.Title</span>
-            <time class="event-card__time" datetime="@Item.OccurredAt.ToString("o")">@Item.OccurredAt.ToLocalTime().ToString("MMM d · HH:mm")</time>
+            <time class="event-card__time" datetime="@Item.OccurredAt.ToString("o")">@Item.OccurredAt.ToLocalTime().ToString("d MMM · HH:mm")</time>
         </div>
         <div class="event-card__subtitle">@Item.Subtitle</div>
     </div>

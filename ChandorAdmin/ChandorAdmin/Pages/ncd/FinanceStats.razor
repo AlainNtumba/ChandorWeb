@@ -11,7 +11,7 @@
 <PageTitle>Finance</PageTitle>
 
 <div class="dashboard-page">
-    <DashboardHeader Title="Statistiques Financières"
+    <DashboardHeader Title="Statistiques financières"
                      Subtitle="Statistiques et analyse des revenus et des dépenses"
                      Eyebrow="Aperçu des finances">
         <HeaderActions>
@@ -34,8 +34,8 @@
                     <SfDateRangePicker TValue="DateTime"
                                        AllowEdit="false"
                                        ShowClearButton="false"
-                                       Format="MM/dd/yyyy"
-                                       Placeholder="Select period"
+                                       Format="dd/MM/yyyy"
+                                       Placeholder="Sélectionnez une période"
                                        StartDate="@_pickerStart"
                                        EndDate="@_pickerEnd"
                                        Min="@PickerMinDate"
@@ -48,7 +48,7 @@
         </HeaderActions>
     </DashboardHeader>
 
-    <section class="dashboard-grid finance-stats-dashboard" aria-label="Finance dashboard grid">
+    <section class="dashboard-grid finance-stats-dashboard" aria-label="Tableau de bord financier">
         <div class="dashboard-kpi">
             <StatCard Title="Revenus"
                       Value="@FormatMoney(_summary.TotalIncome)"
@@ -64,7 +64,7 @@
         </div>
 
         <div class="dashboard-kpi">
-            <StatCard Title="Balance"
+            <StatCard Title="Solde"
                       Value="@FormatMoney(_summary.Balance)"
                       Hint="Revenus moins dépenses (période)"
                       ValueColor="#81C868" />
@@ -78,9 +78,9 @@
         </div>
 
         <div class="finance-stats-main-row">
-            <section class="dashboard-card dashboard-card--chart" aria-label="Income vs expenses chart">
+            <section class="dashboard-card dashboard-card--chart" aria-label="Graphique des revenus et des dépenses">
                 <div class="dash-panel-heading">
-                    <h2 class="dash-panel-heading__title">Revenus vs dépenses</h2>
+                    <h2 class="dash-panel-heading__title">Revenus et dépenses</h2>
                     <span class="dash-panel-heading__meta">Six derniers mois (@_barChartPeriodHint) · totaux mensuels</span>
                 </div>
                 <div class="dash-chart-host">
@@ -105,7 +105,7 @@
                         <ChartLegendSettings Visible="true" Position="LegendPosition.Top" Alignment="@Syncfusion.Blazor.Charts.Alignment.Far"></ChartLegendSettings>
                         <ChartSeriesCollection>
                             <ChartSeries DataSource="@_cashflow"
-                                         Name="Income"
+                                         Name="Revenus"
                                          XName="@nameof(CashflowSeriesPointDto.MonthLabel)"
                                          YName="@nameof(CashflowSeriesPointDto.Income)"
                                          Type="ChartSeriesType.Column"
@@ -113,7 +113,7 @@
                                 <ChartMarker Visible="false"></ChartMarker>
                             </ChartSeries>
                             <ChartSeries DataSource="@_cashflow"
-                                         Name="Expenses"
+                                         Name="Dépenses"
                                          XName="@nameof(CashflowSeriesPointDto.MonthLabel)"
                                          YName="@nameof(CashflowSeriesPointDto.Expenses)"
                                          Type="ChartSeriesType.Column"
@@ -125,7 +125,7 @@
                 </div>
             </section>
 
-            <section class="dashboard-card dashboard-card--activity" aria-label="Recent activity">
+            <section class="dashboard-card dashboard-card--activity" aria-label="Activité récente">
                 <div class="dash-panel-heading dash-panel-heading--row">
                     <div>
                         <h2 class="dash-panel-heading__title">Activités financières</h2>
@@ -142,8 +142,8 @@
             </section>
         </div>
 
-        <div class="dashboard-pie-row" aria-label="Composition charts">
-            <section class="dashboard-card dashboard-card--donut" aria-label="Expense composition">
+        <div class="dashboard-pie-row" aria-label="Graphiques de répartition">
+            <section class="dashboard-card dashboard-card--donut" aria-label="Composition des dépenses">
                 <div class="dash-panel-heading">
                     <h2 class="dash-panel-heading__title">Composition des dépenses</h2>
                     <span class="dash-panel-heading__meta">Répartition par catégorie · @_periodLabel</span>
@@ -182,7 +182,7 @@
                 </div>
             </section>
 
-            <section class="dashboard-card dashboard-card--donut" aria-label="Income composition">
+            <section class="dashboard-card dashboard-card--donut" aria-label="Composition des revenus">
                 <div class="dash-panel-heading">
                     <h2 class="dash-panel-heading__title">Composition des revenus</h2>
                     <span class="dash-panel-heading__meta">Répartition par catégorie · @_periodLabel</span>

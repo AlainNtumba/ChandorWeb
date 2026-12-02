@@ -39,7 +39,7 @@ public partial class MemberEditorDialog
     bool _isOptimizingProfileImage;
     bool _deleteProfileImage;
     int _profileInputKey;
-    string _buttonContent = "Add";
+    string _buttonContent = "Ajouter";
     string _dialogHeader = "";
     string _formId = "Member";
     string? _email1;
@@ -123,8 +123,8 @@ public partial class MemberEditorDialog
 
     void UpdateAddDialog()
     {
-        _dialogHeader = "New Member";
-        _buttonContent = "Add";
+        _dialogHeader = "Nouveau membre";
+        _buttonContent = "Ajouter";
         _editModel = new();
         _email1 = null;
         _email2 = null;
@@ -136,8 +136,8 @@ public partial class MemberEditorDialog
 
     void UpdateEditDialog()
     {
-        _dialogHeader = "Edit Member";
-        _buttonContent = "Save";
+        _dialogHeader = "Modifier le membre";
+        _buttonContent = "Enregistrer";
         if (_selectedRecord is null)
             return;
 
@@ -194,8 +194,8 @@ public partial class MemberEditorDialog
 
                 _editModel.Id = savedMember.Id;
                 _isAdd = false;
-                _buttonContent = "Save";
-                _dialogHeader = "Edit Member";
+                _buttonContent = "Enregistrer";
+                _dialogHeader = "Modifier le membre";
             }
             else
             {
@@ -477,14 +477,14 @@ public partial class MemberEditorDialog
     {
         _gridSelectedRecords = selectedRecords;
         var confirm = await DialogService.ConfirmAsync(
-            "Are you sure you want to delete the selected member(s)?",
-            "Delete",
+            "Voulez-vous vraiment supprimer le ou les membres sélectionnés ?",
+            "Supprimer",
             new DialogOptions
             {
                 ShowCloseIcon = true,
                 Width = "40%",
-                PrimaryButtonOptions = new DialogButtonOptions { Content = "Yes" },
-                CancelButtonOptions = new DialogButtonOptions { Content = "No" }
+                PrimaryButtonOptions = new DialogButtonOptions { Content = "Oui" },
+                CancelButtonOptions = new DialogButtonOptions { Content = "Non" }
             });
 
         if (!confirm || ContentRef is null)

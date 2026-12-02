@@ -193,7 +193,7 @@ public partial class FinanceStats
     }
 
     static string FormatPeriodLabel(DateTime start, DateTime end) =>
-        $"{start:MMM d, yyyy} – {end:MMM d, yyyy}";
+        $"{start:d MMM yyyy} – {end:d MMM yyyy}";
 
     static string FormatBarChartPeriodHint(DateTime periodEndDate)
     {

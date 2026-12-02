@@ -22,13 +22,13 @@ public partial class DepartmentMemberAddDialog
     bool _pendingDialogShow;
     bool _saving;
     Guid _departmentId;
-    string _dialogHeader = "Ajouter Membre";
+    string _dialogHeader = "Ajouter un membre";
     string _formId = "DepartmentMemberAdd";
 
     public async Task ShowAddDialog(Guid departmentId)
     {
         _departmentId = departmentId;
-        _dialogHeader = "Ajouter Membre";
+        _dialogHeader = "Ajouter un membre";
         ResetModel();
 
         var hadShell = _createNewDialog;
@@ -166,7 +166,7 @@ public partial class DepartmentMemberAddDialog
                     var message = string.IsNullOrWhiteSpace(response.Message)
                         ? "Membre ajouté au département avec succès."
                         : response.Message;
-                    await NotificationRef.Notify(message, "Success", "Success");
+                    await NotificationRef.Notify(message, "Success", "Succès");
                 }
 
                 if (ContentRef is not null)
@@ -182,13 +182,13 @@ public partial class DepartmentMemberAddDialog
                     errorMessage = "Une erreur est survenue lors de l'ajout du membre.";
 
                 if (NotificationRef is not null)
-                    await NotificationRef.Notify(errorMessage, "Error", "Error");
+                    await NotificationRef.Notify(errorMessage, "Error", "Erreur");
             }
         }
         catch
         {
             if (NotificationRef is not null)
-                await NotificationRef.Notify("Une erreur est survenue lors de l'ajout du membre.", "Error", "Error");
+                await NotificationRef.Notify("Une erreur est survenue lors de l'ajout du membre.", "Error", "Erreur");
         }
         finally
         {
@@ -205,10 +205,10 @@ public partial class DepartmentMemberAddDialog
 
     public sealed class AddDepartmentMemberModel
     {
-        [Required(ErrorMessage = "This field is required.")]
+        [Required(ErrorMessage = "Ce champ est obligatoire.")]
         public string Username { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "This field is required.")]
+        [Required(ErrorMessage = "Ce champ est obligatoire.")]
         public Guid RoleId { get; set; }
 
         public Guid MemberId { get; set; }

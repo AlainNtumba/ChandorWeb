@@ -40,7 +40,7 @@
                                         <div class="member-photo-editor__hint">JPEG, PNG ou WebP — compression automatique avant l’envoi.</div>
                                         <div class="member-photo-editor__actions">
                                             <label class="e-control e-btn e-primary member-photo-editor__upload">
-                                                @(_isOptimizingProfileImage ? "Compression..." : HasVisibleProfileImage ? "Remplacer" : "Ajouter une photo")
+                                                @(_isOptimizingProfileImage ? "Compression…" : HasVisibleProfileImage ? "Remplacer" : "Ajouter une photo")
                                                 <InputFile @key="_profileInputKey"
                                                            OnChange="OnProfileImageSelectedAsync"
                                                            disabled="@_isOptimizingProfileImage"
@@ -92,14 +92,14 @@
                                                 <div class="e-float-input e-control-wrapper">
                                                     <input type="email" class="e-control e-textbox" @bind="_email1" />
                                                     <span class="e-float-line"></span>
-                                                    <label class="e-float-text e-label-top">Email principal</label>
+                                                    <label class="e-float-text e-label-top">E-mail principal</label>
                                                 </div>
                                             </td>
                                             <td class="e-rowcell">
                                                 <div class="e-float-input e-control-wrapper">
                                                     <input type="email" class="e-control e-textbox" @bind="_email2" />
                                                     <span class="e-float-line"></span>
-                                                    <label class="e-float-text e-label-top">Email secondaire</label>
+                                                    <label class="e-float-text e-label-top">E-mail secondaire</label>
                                                 </div>
                                             </td>
                                         </tr>
@@ -133,7 +133,7 @@
                                             <td class="e-rowcell">
                                                 <div>
                                                     <SfTextBox @bind-Value="@_editModel.Postname"
-                                                               Placeholder="Poste nom"
+                                                               Placeholder="Postnom"
                                                                FloatLabelType="FloatLabelType.Always" />
                                                 </div>
                                                 <span class="c-err-msg">
@@ -155,7 +155,7 @@
                                             <td class="e-rowcell">
                                                 <div>
                                                     <SfDatePicker TValue="DateTime"
-                                                                  Placeholder="Anniversaire"
+                                                                  Placeholder="Date de naissance"
                                                                   @bind-Value="@_editModel.Birthday"
                                                                   FloatLabelType="FloatLabelType.Always" />
                                                 </div>
@@ -251,7 +251,7 @@
                                             <td class="e-rowcell">
                                                 <div>
                                                     <SfTextBox @bind-Value="@_editModel.Suburb"
-                                                               Placeholder="Suburb"
+                                                               Placeholder="Commune"
                                                                FloatLabelType="FloatLabelType.Always" />
                                                 </div>
                                                 <span class="c-err-msg">
@@ -263,7 +263,7 @@
                                             <td class="e-rowcell">
                                                 <div>
                                                     <SfTextBox @bind-Value="@_editModel.Address"
-                                                               Placeholder="Address"
+                                                               Placeholder="Adresse"
                                                                FloatLabelType="FloatLabelType.Always" />
                                                 </div>
                                                 <span class="c-err-msg">
@@ -296,10 +296,10 @@
                 <DialogButtons>
                     <DialogButton form="@_formId"
                                   Type="Syncfusion.Blazor.Popups.ButtonType.Submit"
-                                  IsPrimary="true" Disabled="@(_isSaving || _isOptimizingProfileImage)" Content="@(_isSaving ? "Chargement..." : _buttonContent)" />
+                                  IsPrimary="true" Disabled="@(_isSaving || _isOptimizingProfileImage)" Content="@(_isSaving ? "Enregistrement…" : _buttonContent)" />
 
                     <DialogButton Type="Syncfusion.Blazor.Popups.ButtonType.Button"
-                                  Content="Cancel" Disabled="@(_isSaving || _isOptimizingProfileImage)" IsPrimary="true" OnClick="OnClickCancel" />
+                                  Content="Annuler" Disabled="@(_isSaving || _isOptimizingProfileImage)" IsPrimary="true" OnClick="OnClickCancel" />
                 </DialogButtons>
 
                 @* <DialogEvents Created="OnCreate"></DialogEvents> *@

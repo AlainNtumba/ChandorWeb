@@ -49,7 +49,7 @@
 
                         <div class="church-program-editor__tabs" role="tablist" aria-label="Gestion du programme">
                             <button type="button" role="tab" aria-selected="@(_editorTab == "INFORMATION")" class="@EditorTabClass("INFORMATION")" @onclick='() => SelectEditorTab("INFORMATION")'>Informations</button>
-                            <button type="button" role="tab" aria-selected="@(_editorTab == "POSTER")" class="@EditorTabClass("POSTER")" @onclick='() => SelectEditorTab("POSTER")'>Poster</button>
+                            <button type="button" role="tab" aria-selected="@(_editorTab == "POSTER")" class="@EditorTabClass("POSTER")" @onclick='() => SelectEditorTab("POSTER")'>Affiche</button>
                         </div>
 
                         @if (_editorTab == "INFORMATION")

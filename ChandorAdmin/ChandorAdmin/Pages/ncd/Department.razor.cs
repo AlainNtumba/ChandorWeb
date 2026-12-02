@@ -40,7 +40,7 @@ public partial class Department
 
     string PageTitleText => _department?.Name is { Length: > 0 } n
         ? $"{n} | Chandelier d'Or"
-        : "Department | Chandelier d'Or";
+        : "Département | Chandelier d'Or";
 
     protected override async Task OnParametersSetAsync()
     {
@@ -150,7 +150,7 @@ public partial class Department
         }
         catch (Exception)
         {
-            _pageError = "Unable to load this department. Please try again later.";
+            _pageError = "Impossible de charger ce département. Veuillez réessayer plus tard.";
         }
         finally
         {
@@ -178,7 +178,7 @@ public partial class Department
                 return string.Join(" ", parts);
         }
 
-        return "Department was not found or could not be loaded.";
+        return "Ce département est introuvable ou n’a pas pu être chargé.";
     }
 
     public sealed class GenderFilterOption

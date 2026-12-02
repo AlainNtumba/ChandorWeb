@@ -1,10 +1,10 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Welcome | Chandelier d'Or</title>
+    <title>Bienvenue | Chandelier d'Or</title>
     <!-- GitHub Pages: update the production base path below if this repository is renamed. -->
     <script>
         (function () {
@@ -45,14 +45,18 @@
     </div>
 
     <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="." class="reload">Reload</a>
+        Une erreur inattendue s’est produite.
+        <a href="." class="reload">Recharger</a>
         <span class="dismiss">🗙</span>
     </div>
 	<script src="js/church-calendar.js"></script>
 	<script src="js/church-program-image-editor.js"></script>
 	<script src="js/image-compression.js"></script>
-	<script src="_framework/blazor.webassembly.js"></script>
+	<script src="_framework/blazor.webassembly.js" autostart="false"></script>
+	<script>
+        // Charge les données de culture françaises quelle que soit la langue du navigateur.
+        Blazor.start({ applicationCulture: 'fr-FR' });
+    </script>
 	<script>
         function isSidebar(x, y) {
             var sidebarEle = document.elementFromPoint(x, y);
