@@ -4,13 +4,17 @@ using ChandorAdmin.Interfaces.Api;
 using ChandorProject.Shared.DTOs.Department;
 using ChandorProject.Shared.Models;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Syncfusion.Blazor.Inputs;
+using System.Security.Claims;
 
 namespace ChandorAdmin.Pages.ncd;
 
 public partial class Department
 {
     [Inject] private IDepartmentService DepartmentService { get; set; } = null!;
+
+    [Inject] AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
 
     [Parameter] public Guid DepartmentId { get; set; }
 
@@ -29,7 +33,9 @@ public partial class Department
     bool _pageLoading;
     bool _syncingGenderFilter;
     string? _pageError;
+    bool _canAdd;
     bool _invalidDepartmentId;
+    bool _isAuthorized;
 
     readonly List<GenderFilterOption> _genderOptions =
     [
@@ -54,7 +60,16 @@ public partial class Department
             return;
         }
 
+        _isAuthorized = await CurrentUserHasPermissionAsync(DepartmentId.ToString());
+
+        if (!_isAuthorized) return;
+
+        var addPermission = string.Concat(DepartmentId.ToString(), ".Member.Créer");
+
+        _canAdd = await CurrentUserHasPermissionAsync(addPermission);
+
         _invalidDepartmentId = false;
+
         await LoadDepartmentDetailsAsync();
     }
 
@@ -186,4 +201,37 @@ public partial class Department
         public string Value { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
     }
+
+    async Task<bool> CurrentUserHasPermissionAsync(string permission)
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            return authState.User.Claims.Any(claim =>
+                IsPermissionClaim(claim.Type) && PermissionCodeMatches(claim.Value, permission));
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    static bool IsPermissionClaim(string claimType) =>
+        string.Equals(claimType, "role", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(claimType, ClaimTypes.Role, StringComparison.Ordinal);
+
+    static bool PermissionCodeMatches(string? claimValue, string code)
+    {
+        if (string.IsNullOrWhiteSpace(claimValue))
+            return false;
+
+        if (string.Equals(claimValue, code, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var separator = claimValue.LastIndexOf('.');
+        return separator >= 0
+            && separator < claimValue.Length - 1
+            && string.Equals(claimValue[(separator + 1)..], code, StringComparison.OrdinalIgnoreCase);
+    }
+
 }

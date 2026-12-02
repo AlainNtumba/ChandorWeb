@@ -1,14 +1,20 @@
 using ChandorAdmin.Components.GlobalNotification;
 using ChandorProject.Shared.DTOs.Member;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Syncfusion.Blazor.Grids;
 using Syncfusion.Blazor.Navigations;
+using System.Security.Claims;
 
 namespace ChandorAdmin.Components.DepartmentManagement;
 
 public partial class DepartmentMemberGridPanel
 {
     [Parameter] public Guid DepartmentId { get; set; }
+
+    [Parameter] public string DepartmentName { get; set; } = string.Empty;
+
+    [Inject] AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
 
     public IEnumerable<MemberDto> GridData { get; set; } = Array.Empty<MemberDto>();
     public IReadOnlyList<MemberDto> AllMembers { get; private set; } = Array.Empty<MemberDto>();
@@ -17,10 +23,9 @@ public partial class DepartmentMemberGridPanel
     public DepartmentMemberAddDialog? DialogRef { get; set; }
     public NotificationDialog? NotificationRef { get; set; }
 
-    public List<ItemModel> Toolbaritems { get; } =
+    public List<ItemModel> Toolbaritems { get; set; } =
     [
-        new ItemModel { Text = "Delete", PrefixIcon = "e-delete e-icons", TooltipText = "Delete", Id = "Delete", Disabled = true },
-        new ItemModel { Text = "Excel Export", PrefixIcon = "e-excelexport e-icons", TooltipText = "ExcelExport", Id = "Grid_excelexport" }
+        new ItemModel { Text = "Exporter Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "ExcelExport", Id = "Grid_excelexport" }
     ];
 
     bool _renderGrid;
@@ -61,6 +66,7 @@ public partial class DepartmentMemberGridPanel
 
         try
         {
+            await AccessControlAsync();
             var data = await srv.GetDepartmentMembersAsync(DepartmentId);
             if (data is { Success: true, Data: not null })
                 AllMembers = data.Data.ToList();
@@ -84,6 +90,54 @@ public partial class DepartmentMemberGridPanel
         StateHasChanged();
     }
 
+    async Task AccessControlAsync()
+    {
+        var canDelete = string.Concat(DepartmentId.ToString(), ".Member.Supprimer");
+
+        var isValid = await CurrentUserHasPermissionAsync(canDelete);
+
+        if (isValid)
+        {
+            Toolbaritems =
+            [
+                new ItemModel { Text = "Retirer", PrefixIcon = "e-delete e-icons", TooltipText = "Delete", Id = "Delete", Disabled = true },
+                    new ItemModel { Text = "Exporter Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "ExcelExport", Id = "Grid_excelexport" }
+            ];
+        }
+    }
+
+    async Task<bool> CurrentUserHasPermissionAsync(string permission)
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            return authState.User.Claims.Any(claim =>
+                IsPermissionClaim(claim.Type) && PermissionCodeMatches(claim.Value, permission));
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    static bool IsPermissionClaim(string claimType) =>
+        string.Equals(claimType, "role", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(claimType, ClaimTypes.Role, StringComparison.Ordinal);
+
+    static bool PermissionCodeMatches(string? claimValue, string code)
+    {
+        if (string.IsNullOrWhiteSpace(claimValue))
+            return false;
+
+        if (string.Equals(claimValue, code, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var separator = claimValue.LastIndexOf('.');
+        return separator >= 0
+            && separator < claimValue.Length - 1
+            && string.Equals(claimValue[(separator + 1)..], code, StringComparison.OrdinalIgnoreCase);
+    }
+
     public async Task RemoveMember(MemberDto member)
     {
         var delete = await srv.RemoveDepartmentMemberAsync(DepartmentId, member.Id);
@@ -93,10 +147,10 @@ public partial class DepartmentMemberGridPanel
             var status = delete.Success ? "Success" : "Error";
             var message = delete.Success
                 ? delete.Message
-                : $"An error occured while removing the member. \nError: {delete.Message}";
+                : $"Une erreur s’est produite lors de la suppression du membre. \nError: {delete.Message}";
             var checkedMsg = string.IsNullOrWhiteSpace(message) ? string.Empty : message;
             var responseMessage = delete.Success
-                ? $"Member {member.Name} was successfully removed from the department"
+                ? $"Le membre {member.Name} a été retiré du département avec succès."
                 : checkedMsg;
 
             await NotificationRef.Notify(responseMessage, status, status);
@@ -126,7 +180,9 @@ public partial class DepartmentMemberGridPanel
         if (string.Equals(args.Item.Id, "Grid_excelexport", StringComparison.OrdinalIgnoreCase)
             || args.Item.Text?.Contains("Excel", StringComparison.OrdinalIgnoreCase) == true)
         {
-            await MemberGridRef.ExportToExcelAsync();
+            ExcelExportProperties prop = new();
+            prop.FileName = string.Concat("Membre du département_", DepartmentName, "_.xlsx");
+            await MemberGridRef.ExportToExcelAsync(prop);
             return;
         }
 
@@ -136,7 +192,7 @@ public partial class DepartmentMemberGridPanel
         var selectedRecords = await MemberGridRef.GetSelectedRecordsAsync();
         NotificationRef.NotificationHeader = "Warning";
         NotificationRef.NotificationType = "Warning";
-        NotificationRef.NotificationMessage = "Are you sure you want to remove the selected member from this department?";
+        NotificationRef.NotificationMessage = "Êtes-vous sûr de vouloir retirer le membre sélectionné de ce département?";
         var confirm = await NotificationRef.ShowAlertDialog();
 
         var member = selectedRecords.FirstOrDefault();

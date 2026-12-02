@@ -14,7 +14,9 @@
         <nav class="sidebar-app-nav" aria-label="Application menu">
         <ul class="nav flex-column">
             <SidebarAccordionNav ExclusiveExpand="true">
-                <SidebarAccordionSection SectionId="management" Title="Administration" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-scheduler">
+                <AuthorizeView Roles = "Ingénierie, Administration, Pastorale">
+
+                    <SidebarAccordionSection SectionId="management" Title="Administration" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-scheduler">
                         <li class="sidebar-accordion-subitem">
                             <NavLink class="nav-link sidebar-accordion-sublink" href="church-admin">
                                 <span class="displayText">Dashboard</span>
@@ -37,20 +39,26 @@
                         </li>
                     </SidebarAccordionSection>
 
-                <SidebarAccordionSection SectionId="finance" Title="Finance" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-stockchart">
-                    <li class="sidebar-accordion-subitem">
-                        <NavLink class="nav-link sidebar-accordion-sublink" href="finance-stats">
-                            <span class="displayText">Dashboard</span>
-                        </NavLink>
-                    </li>
-                    <li class="sidebar-accordion-subitem">
-                        <NavLink class="nav-link sidebar-accordion-sublink" href="finance-transactions">
-                            <span class="displayText">Transactions</span>
-                        </NavLink>
-                    </li>
-                </SidebarAccordionSection>
+                </AuthorizeView>
+
+                <AuthorizeView Roles = "Ingénierie, Finance, Pastorale">
+                    
+                    <SidebarAccordionSection SectionId="finance" Title="Finance" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-stockchart">
+                        <li class="sidebar-accordion-subitem">
+                            <NavLink class="nav-link sidebar-accordion-sublink" href="finance-stats">
+                                <span class="displayText">Dashboard</span>
+                            </NavLink>
+                        </li>
+                        <li class="sidebar-accordion-subitem">
+                            <NavLink class="nav-link sidebar-accordion-sublink" href="finance-transactions">
+                                <span class="displayText">Transactions</span>
+                            </NavLink>
+                        </li>
+                    </SidebarAccordionSection>
+
+                </AuthorizeView>
                 
-                <SidebarAccordionSection SectionId="departments" Title="Departments" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-diagram">
+                <SidebarAccordionSection SectionId="departments" Title="Départements" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-diagram">
                     @if (_departmentsNavLoading)
                     {
                         <li class="sidebar-accordion-subitem" aria-live="polite">
@@ -73,16 +81,22 @@
                     {
                         @foreach (var dept in _departmentNavItems)
                         {
-                            <li class="sidebar-accordion-subitem">
-                                <NavLink class="nav-link sidebar-accordion-sublink" href="@($"department/{dept.Id}")" Match="NavLinkMatch.All">
-                                    <span class="displayText">@dept.Name</span>
-                                </NavLink>
-                            </li>
+                            <AuthorizeView Roles = "@dept.Name">
+                                
+                                <li class="sidebar-accordion-subitem">
+                                    <NavLink class="nav-link sidebar-accordion-sublink" href="@($"department/{dept.Id}")" Match="NavLinkMatch.All">
+                                        <span class="displayText">@dept.Name</span>
+                                    </NavLink>
+                                </li>
+
+                            </AuthorizeView>
                         }
                     }
                 </SidebarAccordionSection>
+                
+                <AuthorizeView Roles = "Ingénierie, Media">
 
-                <SidebarAccordionSection SectionId="media" Title="Gestion" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-menubar">
+                    <SidebarAccordionSection SectionId="media" Title="Gestion" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-menubar">
 
                         <li class="sidebar-accordion-subitem">
                             <NavLink class="nav-link sidebar-accordion-sublink" href="church-directory-management">
@@ -104,7 +118,11 @@
                                 <span class="displayText">Versets bibliques</span>
                             </NavLink>
                         </li>
-                </SidebarAccordionSection>
+
+                    </SidebarAccordionSection>
+
+                </AuthorizeView>
+
             </SidebarAccordionNav>
         </ul>
         </nav>

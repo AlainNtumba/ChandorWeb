@@ -1,4 +1,5 @@
 @page "/church-admin"
+@attribute [Authorize(Roles = "Ingénierie, Administration, Pastorale")]
 @using ChandorAdmin.Components.Dashboard
 @using ChandorAdmin.Components.ChurchAdmin
 @using ChandorAdmin.Components.Finance

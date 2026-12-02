@@ -1,6 +1,6 @@
 @page "/administration/bible"
 @page "/admin/versets"
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Ingénierie, Media")]
 @using ChandorAdmin.Components.Bible
 @using ChandorProject.Shared.DTOs.Bible
 @using Syncfusion.Blazor.Popups
