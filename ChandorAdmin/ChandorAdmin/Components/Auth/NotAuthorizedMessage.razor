@@ -3,11 +3,11 @@
 
 @if (_state is null)
 {
-    <p class="m-3" role="status">Checking access…</p>
+    <p class="m-3" role="status">Vérification de l’accès…</p>
 }
 else if (_state.User.Identity is { IsAuthenticated: true })
 {
-    <p class="m-3" role="status">You do not have access to this page.</p>
+    <p class="m-3" role="status">Vous n’avez pas accès à cette page.</p>
 }
 else
 {

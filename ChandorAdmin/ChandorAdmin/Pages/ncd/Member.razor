@@ -49,7 +49,7 @@
                             </div>
                             <div class="button-section search-section">
                                 <SfButton id="addexpense" OnClick="OpenAddDialogAsync" IsPrimary="true">Ajouter</SfButton>
-                                <SfButton id="filterExpense" OnClick="OpenFilterMenu">Filter</SfButton>
+                                <SfButton id="filterExpense" OnClick="OpenFilterMenu">Filtrer</SfButton>
                                 <SfButton id="add-btn" IsPrimary="true" OnClick="OpenAddDialogAsync" IconCss="e-icons add-icon add-head-item"></SfButton>
                                 <SfButton id="filter-btn" OnClick="OpenFilterMenu" IconCss="e-icons e-filter"></SfButton>
                             </div>
@@ -94,7 +94,7 @@
 
         var mtypes = await _mtServ.GetAllMemberTypesAsync();
 
-        _memberTypes.Add(new MemberTypeDto { Id = Guid.Empty, Name = "All" });
+        _memberTypes.Add(new MemberTypeDto { Id = Guid.Empty, Name = "Tous" });
 
         if (mtypes != null && mtypes.Success && mtypes.Data != null)
         {

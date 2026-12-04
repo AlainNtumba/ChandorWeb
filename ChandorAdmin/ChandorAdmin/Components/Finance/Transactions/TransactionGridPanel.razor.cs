@@ -1,4 +1,3 @@
-using System.Globalization;
 using ChandorAdmin.Helpers;
 using ChandorAdmin.Interfaces.Api;
 using ChandorProject.Shared.DTOs.Currency;
@@ -32,9 +31,9 @@ public partial class TransactionGridPanel
 
     public List<ItemModel> Toolbaritems { get; } =
     [
-        new ItemModel { Text = "Edit", PrefixIcon = "e-edit e-icons", TooltipText = "Edit", Id = "Edit", Disabled = true },
-        new ItemModel { Text = "Delete", PrefixIcon = "e-delete e-icons", TooltipText = "Delete", Id = "Delete", Disabled = true },
-        new ItemModel { Text = "Excel Export", PrefixIcon = "e-excelexport e-icons", TooltipText = "ExcelExport", Id = "Grid_excelexport" }
+        new ItemModel { Text = "Modifier", PrefixIcon = "e-edit e-icons", TooltipText = "Modifier", Id = "Edit", Disabled = true },
+        new ItemModel { Text = "Supprimer", PrefixIcon = "e-delete e-icons", TooltipText = "Supprimer", Id = "Delete", Disabled = true },
+        new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
     ];
 
     bool _renderGrid;
@@ -225,7 +224,7 @@ public partial class TransactionGridPanel
         var n = incomeSum - expenseSum;
         var sign = n < 0 ? "-" : "";
         n = Math.Abs(n);
-        var body = n.ToString("N0", CultureInfo.InvariantCulture);
+        var body = FrenchDisplayFormat.Integer(n);
         return string.IsNullOrWhiteSpace(symbol)
             ? sign + "$" + body
             : sign + symbol + body;

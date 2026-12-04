@@ -30,7 +30,7 @@
             {
                 <span class="user-profile-initials" aria-hidden="true">@_profile.Initials</span>
             }
-            <span class="visually-hidden">Account menu for @_profile.DisplayName</span>
+            <span class="visually-hidden">Menu du compte de @_profile.DisplayName</span>
         </button>
 
         @if (_open)
@@ -58,11 +58,11 @@
                 <div class="user-profile-actions">
                     <a class="user-profile-link" href="forgot-password" @onclick="Close">
                         <span class="bi bi-key" aria-hidden="true"></span>
-                        Reset password
+                        Réinitialiser le mot de passe
                     </a>
                     <button type="button" class="user-profile-logout" @onclick="LogoutAsync" disabled="@_loggingOut">
                         <span class="bi bi-box-arrow-right" aria-hidden="true"></span>
-                        @(_loggingOut ? "Signing out…" : "Log out")
+                        @(_loggingOut ? "Déconnexion…" : "Se déconnecter")
                     </button>
                 </div>
             </div>

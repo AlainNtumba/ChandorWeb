@@ -34,7 +34,7 @@ public partial class Login
 
         if (string.IsNullOrEmpty(User.Username) || string.IsNullOrEmpty(User.Password))
         {
-            ErrorMsg = "Invalid username or password";
+            ErrorMsg = "Identifiant ou mot de passe incorrect.";
             Errors.Add(nameof(User.Username), new List<string> { "" });
             Errors.Add(nameof(User.Password), new List<string> { "" });
             FormValidator?.DisplayFormErrors(Errors);
@@ -56,7 +56,7 @@ public partial class Login
                 }
                 else
                 {
-                    ErrorMsg = authUser.Message is not null ? authUser.Message : "Failed authentication";
+                    ErrorMsg = authUser.Message is not null ? authUser.Message : "Échec de l’authentification.";
                     Errors.Add(nameof(User.Username), new List<string> { "" });
                     Errors.Add(nameof(User.Password), new List<string> { "" });
                     FormValidator?.DisplayFormErrors(Errors);
@@ -65,7 +65,7 @@ public partial class Login
             }
             else
             {
-                ErrorMsg = "Failed authentication";
+                ErrorMsg = "Échec de l’authentification.";
                 Errors.Add(nameof(User.Username), new List<string> { "" });
                 Errors.Add(nameof(User.Password), new List<string> { "" });
                 FormValidator?.DisplayFormErrors(Errors);

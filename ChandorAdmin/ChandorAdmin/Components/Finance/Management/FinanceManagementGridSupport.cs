@@ -12,8 +12,8 @@ internal static class FinanceManagementGridSupport
     internal static readonly List<object> CrudToolbarItems =
     [
         "Add",
-        new ItemModel { Text = "Edit", PrefixIcon = "e-edit e-icons", TooltipText = "Edit", Id = "Edit" },
-        new ItemModel { Text = "Delete", PrefixIcon = "e-delete e-icons", TooltipText = "Delete", Id = "Delete" },
+        new ItemModel { Text = "Modifier", PrefixIcon = "e-edit e-icons", TooltipText = "Modifier", Id = "Edit" },
+        new ItemModel { Text = "Supprimer", PrefixIcon = "e-delete e-icons", TooltipText = "Supprimer", Id = "Delete" },
         "Update",
         "Cancel",
         "ExcelExport",

@@ -202,7 +202,7 @@ public partial class DepartmentCommissionGridPanel : IDisposable
 
         _notificationRef.NotificationHeader = "Avertissement";
         _notificationRef.NotificationType = "Warning";
-        _notificationRef.NotificationMessage = "Êtes-vous sûr de vouloir supprimer la commission sélectionnée ?";
+        _notificationRef.NotificationMessage = "Voulez-vous vraiment supprimer la commission sélectionnée ?";
 
         if (!await _notificationRef.ShowAlertDialog())
             return;

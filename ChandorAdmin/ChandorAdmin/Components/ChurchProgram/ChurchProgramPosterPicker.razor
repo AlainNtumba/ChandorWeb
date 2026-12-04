@@ -10,7 +10,7 @@
 <section class="poster-picker" aria-labelledby="poster-picker-title">
     <div class="poster-picker__heading">
         <div>
-            <div id="poster-picker-title" class="poster-picker__title">Poster</div>
+            <div id="poster-picker-title" class="poster-picker__title">Affiche</div>
             <div class="poster-picker__hint">JPEG, PNG ou WebP — 5 Mo maximum.</div>
         </div>
         @if (IsCreate)
@@ -22,14 +22,14 @@
     @if (!string.IsNullOrWhiteSpace(PreviewUrl))
     {
         <div class="poster-picker__preview">
-            <img src="@PreviewUrl" alt="Aperçu du poster du programme" />
+            <img src="@PreviewUrl" alt="Aperçu de l’affiche du programme" />
         </div>
     }
     else
     {
         <div class="poster-picker__empty">
             <span class="e-icons e-image" aria-hidden="true"></span>
-            <span>Aucun poster sélectionné</span>
+            <span>Aucune affiche sélectionnée</span>
         </div>
     }
 
@@ -40,7 +40,7 @@
 
     <div class="poster-picker__actions">
         <label class="e-control e-btn e-primary poster-picker__upload">
-            @(HasVisiblePoster ? "Remplacer le poster" : "Ajouter un poster")
+            @(HasVisiblePoster ? "Remplacer l’affiche" : "Ajouter une affiche")
             <InputFile @key="_fileInputKey"
                        OnChange="OnFileSelectedAsync"
                        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
@@ -68,7 +68,7 @@
 
     @if (State.DeleteExistingPoster)
     {
-        <div class="poster-picker__pending">Le poster sera supprimé lors de l’enregistrement.</div>
+        <div class="poster-picker__pending">L’affiche sera supprimée lors de l’enregistrement.</div>
     }
 </section>
 
@@ -78,13 +78,13 @@
         <div class="image-cropper-dialog">
             <div class="image-cropper-header">
                 <div>
-                    <h3 id="image-cropper-title">Recadrer et optimiser le poster</h3>
+                    <h3 id="image-cropper-title">Recadrer et optimiser l’affiche</h3>
                 </div>
                 <button type="button" class="image-cropper-close" title="Fermer" @onclick="CancelCropAsync" disabled="@_isCropping">×</button>
             </div>
 
             <div class="image-cropper-stage">
-                <canvas id="@CropCanvasId" width="400" height="400" aria-label="Zone de recadrage du poster"></canvas>
+                <canvas id="@CropCanvasId" width="400" height="400" aria-label="Zone de recadrage de l’affiche"></canvas>
                 <div class="image-cropper-grid" aria-label="Zone de recadrage redimensionnable">
                     <span class="image-cropper-grid__line image-cropper-grid__line--v1"></span>
                     <span class="image-cropper-grid__line image-cropper-grid__line--v2"></span>
@@ -133,7 +133,7 @@
                     @if (_isCropping)
                     {
                         <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-                        <span>Optimisation...</span>
+                        <span>Optimisation…</span>
                     }
                     else
                     {
@@ -192,7 +192,7 @@
 
         if (file.Size > ChurchProgramPosterEditorState.MaximumFileSize)
         {
-            _error = "Le poster ne peut pas dépasser 5 Mo.";
+            _error = "L’affiche ne peut pas dépasser 5 Mo.";
             return;
         }
 

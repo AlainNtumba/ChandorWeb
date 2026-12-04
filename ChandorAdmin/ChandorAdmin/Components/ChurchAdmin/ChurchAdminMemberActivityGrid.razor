@@ -17,13 +17,13 @@
             </GridSortColumns>
         </GridSortSettings>
         <GridColumns>
-            <GridColumn Field="@nameof(MemberActivityGridRow.MemberId)" HeaderText="Member ID" Width="110" ClipMode="ClipMode.EllipsisWithTooltip"></GridColumn>
-            <GridColumn Field="@nameof(MemberActivityGridRow.FullName)" HeaderText="Full Name" MinWidth="140" ClipMode="ClipMode.EllipsisWithTooltip"></GridColumn>
-            <GridColumn Field="@nameof(MemberActivityGridRow.ActivityType)" HeaderText="Activity Type" Width="160"></GridColumn>
-            <GridColumn Field="@nameof(MemberActivityGridRow.Ministry)" HeaderText="Ministry" Width="120"></GridColumn>
+            <GridColumn Field="@nameof(MemberActivityGridRow.MemberId)" HeaderText="ID membre" Width="110" ClipMode="ClipMode.EllipsisWithTooltip"></GridColumn>
+            <GridColumn Field="@nameof(MemberActivityGridRow.FullName)" HeaderText="Nom complet" MinWidth="140" ClipMode="ClipMode.EllipsisWithTooltip"></GridColumn>
+            <GridColumn Field="@nameof(MemberActivityGridRow.ActivityType)" HeaderText="Type d’activité" Width="160"></GridColumn>
+            <GridColumn Field="@nameof(MemberActivityGridRow.Ministry)" HeaderText="Ministère" Width="120"></GridColumn>
             <GridColumn Field="@nameof(MemberActivityGridRow.ActivityDate)" HeaderText="Date" Type="ColumnType.Date" Format="d" Width="110"></GridColumn>
-            <GridColumn Field="@nameof(MemberActivityGridRow.ResponsibleAdmin)" HeaderText="Responsible Admin" MinWidth="150" ClipMode="ClipMode.EllipsisWithTooltip"></GridColumn>
-            <GridColumn HeaderText="Status" Width="120" AllowFiltering="false">
+            <GridColumn Field="@nameof(MemberActivityGridRow.ResponsibleAdmin)" HeaderText="Responsable" MinWidth="150" ClipMode="ClipMode.EllipsisWithTooltip"></GridColumn>
+            <GridColumn HeaderText="Statut" Width="120" AllowFiltering="false">
                 <Template>
                     @{
                         var row = (MemberActivityGridRow)context;
@@ -47,10 +47,10 @@
 
     static string StatusClass(string status) => status switch
     {
-        "Completed" => "church-admin-status--ok",
-        "Pending" => "church-admin-status--pending",
-        "In review" => "church-admin-status--review",
-        "Scheduled" => "church-admin-status--scheduled",
+        "Terminé" => "church-admin-status--ok",
+        "En attente" => "church-admin-status--pending",
+        "En cours d’examen" => "church-admin-status--review",
+        "Planifié" => "church-admin-status--scheduled",
         _ => "church-admin-status--neutral"
     };
 }

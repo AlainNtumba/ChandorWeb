@@ -13,14 +13,21 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.AspNetCore.Components.Authorization;
 using Syncfusion.Blazor;
+using System.Globalization;
 
 Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjHTQxAR8/V1JHaF5cWWdCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdlWXtednVVRWddWUN3V0dWYEo=");
+
+// Interface entièrement en français : formats de date, nombres et textes Syncfusion.
+var frenchCulture = new CultureInfo("fr-FR");
+CultureInfo.DefaultThreadCurrentCulture = frenchCulture;
+CultureInfo.DefaultThreadCurrentUICulture = frenchCulture;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.Configuration.AddJsonFile("appsettings.json", optional: true, reloadOnChange: false);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddSyncfusionBlazor();
+builder.Services.AddSingleton(typeof(ISyncfusionStringLocalizer), typeof(SyncfusionLocalizer));
 builder.Services.AddScoped<SfDialogService>();
 var chandorApiOptions = builder.Configuration
     .GetSection(ChandorApiOptions.SectionName)

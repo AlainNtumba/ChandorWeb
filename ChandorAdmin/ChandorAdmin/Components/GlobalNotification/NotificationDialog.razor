@@ -34,8 +34,8 @@
             </Content>
         </DialogTemplates>
         <DialogButtons>
-            <DialogButton Content="Yes" IsPrimary="true" OnClick="OnConfirmYesAsync" />
-            <DialogButton Content="No" OnClick="OnConfirmNoAsync" />
+            <DialogButton Content="Oui" IsPrimary="true" OnClick="OnConfirmYesAsync" />
+            <DialogButton Content="Non" OnClick="OnConfirmNoAsync" />
         </DialogButtons>
     </SfDialog>
 }
@@ -86,7 +86,7 @@
             </Content>
         </DialogTemplates>
         <DialogButtons>
-            <DialogButton Content="Close" IsPrimary="true" OnClick="OnCancelAsync" />
+            <DialogButton Content="Fermer" IsPrimary="true" OnClick="OnCancelAsync" />
         </DialogButtons>
     </SfDialog>
 }
@@ -114,7 +114,7 @@
 
         NotificationMessage = message;
         NotificationType = type;
-        NotificationHeader = header;
+        NotificationHeader = TranslateHeader(header);
         _showNotification = true;
 
         await InvokeAsync(StateHasChanged);
@@ -123,6 +123,15 @@
         if (_notificationDialog is not null)
             await _notificationDialog.ShowAsync();
     }
+
+    // Some callers pass the type token ("Success", "Error", "Warning") as the header too.
+    static string TranslateHeader(string header) => header switch
+    {
+        "Success" => "Succès",
+        "Error" => "Erreur",
+        "Warning" => "Avertissement",
+        _ => header
+    };
 
     public async Task<bool> ShowAlertDialog()
     {

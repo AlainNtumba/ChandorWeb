@@ -1,4 +1,5 @@
 using ChandorAdmin.Components.Dashboard;
+using ChandorAdmin.Helpers;
 using ChandorAdmin.Interfaces.ChurchAdmin;
 using ChandorAdmin.ViewModels.ChurchAdmin;
 using Microsoft.AspNetCore.Components;
@@ -87,5 +88,5 @@ public partial class ChurchAdmin
         return (start, end);
     }
 
-    static string FormatInt(int v) => v.ToString("N0");
+    static string FormatInt(int v) => FrenchDisplayFormat.Integer(v);
 }

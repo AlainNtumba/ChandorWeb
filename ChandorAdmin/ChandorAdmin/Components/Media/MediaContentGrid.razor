@@ -1,4 +1,5 @@
 @using ChandorProject.Shared.DTOs.Media
+@using ChandorAdmin.Helpers
 
 <SfGrid TValue="ContentItemDto" DataSource="@Items" AllowPaging="false" Width="100%">
     <GridTemplates>
@@ -6,7 +7,7 @@
     </GridTemplates>
     <GridColumns>
         <GridColumn Field="@nameof(ContentItemDto.Title)" HeaderText="Titre" />
-        <GridColumn Field="@nameof(ContentItemDto.ItemType)" HeaderText="Type" Width="120" />
+        <GridColumn Field="@nameof(ContentItemDto.ItemType)" HeaderText="Type" Width="120"><Template>@MediaLabels.Label((context as ContentItemDto)?.ItemType)</Template></GridColumn>
         <GridColumn Field="@nameof(ContentItemDto.CategoryCode)" HeaderText="Catégorie" Width="140" />
         <GridColumn HeaderText="Collection" Width="160">
             <Template>
@@ -19,7 +20,7 @@
                 @{ var item = context as ContentItemDto; }
                 @if (item is not null)
                 {
-                    <span class="media-status @StatusClass(item.Status)">@item.Status</span>
+                    <span class="media-status @StatusClass(item.Status)">@MediaLabels.Label(item.Status)</span>
                 }
             </Template>
         </GridColumn>

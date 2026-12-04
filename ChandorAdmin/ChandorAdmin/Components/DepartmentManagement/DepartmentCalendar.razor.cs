@@ -39,7 +39,7 @@ public partial class DepartmentCalendar : IDisposable
     readonly ValidationRules LocationValidationRules = new()
     {
         Required = true,
-        RegexPattern = "^[A-Za-z-0-9-,()-/&' ]{5,80}$",
+        RegexPattern = "^[A-Za-zÀ-ÖØ-öø-ÿ0-9\\-,()*+./&'’° ]{5,80}$",
         Messages = ValidationMessages
     };
     readonly ValidationRules DescriptionValidationRules = new()

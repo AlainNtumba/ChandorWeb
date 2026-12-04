@@ -1,4 +1,3 @@
-using System.Globalization;
 using ChandorProject.Shared.DTOs.Currency;
 
 namespace ChandorAdmin.Helpers;
@@ -55,7 +54,7 @@ internal static class FinanceDisplaySupport
     public static string FormatAmount(decimal amount, string? symbol)
     {
         var sign = amount < 0 ? "-" : string.Empty;
-        var body = Math.Abs(amount).ToString("N0", CultureInfo.InvariantCulture);
+        var body = FrenchDisplayFormat.Integer(Math.Abs(amount));
         return string.IsNullOrWhiteSpace(symbol)
             ? sign + body
             : $"{sign}{symbol}{body}";

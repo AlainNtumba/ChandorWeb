@@ -2,7 +2,7 @@
 @using ChandorAdmin.Configuration
 @using ChandorProject.Shared.DTOs.User
 
-<section class="modern-login" aria-label="Login">
+<section class="modern-login" aria-label="Connexion">
     <div class="modern-login__bg" aria-hidden="true">
         <div class="modern-login__orb modern-login__orb--one"></div>
         <div class="modern-login__orb modern-login__orb--two"></div>
@@ -10,7 +10,7 @@
     </div>
 
     <div class="modern-login__container">
-        <div class="modern-login__card" role="region" aria-label="Login form">
+        <div class="modern-login__card" role="region" aria-label="Formulaire de connexion">
             <div class="modern-login__shine" aria-hidden="true"></div>
 
             <div class="modern-login__header">
@@ -40,7 +40,7 @@
                 }
 
                 <div class="modern-login__field">
-                    <label class="modern-login__label" for="@EmailInputId">Email</label>
+                    <label class="modern-login__label" for="@EmailInputId">E-mail</label>
                     <div class="modern-login__control">
                         <span class="modern-login__icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" focusable="false">
@@ -52,7 +52,7 @@
                                autocomplete="username"
                                inputmode="email"
                                aria-describedby="@EmailHelpId"
-                               placeholder="Email"
+                               placeholder="E-mail"
                                @bind="Model.Username" />
                     </div>
                     <div id="@EmailHelpId" class="modern-login__validation">
@@ -145,7 +145,7 @@
     private string EmailHelpId { get; } = $"login-email-help-{Guid.NewGuid():N}";
 
     private string PasswordType => _showPassword ? "text" : "password";
-    private string ToggleAriaLabel => _showPassword ? "Hide password" : "Show password";
+    private string ToggleAriaLabel => _showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe";
 
     private void TogglePassword()
     {

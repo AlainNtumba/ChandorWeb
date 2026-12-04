@@ -1,4 +1,5 @@
 @using ChandorProject.Shared.DTOs.Media
+@using ChandorAdmin.Helpers
 
 <SfGrid TValue="MediaCategoryDto" DataSource="@Items" AllowPaging="false" Width="100%">
     <GridTemplates>
@@ -7,7 +8,7 @@
     <GridColumns>
         <GridColumn Field="@nameof(MediaCategoryDto.Name)" HeaderText="Nom" />
         <GridColumn Field="@nameof(MediaCategoryDto.Code)" HeaderText="Code" Width="140" />
-        <GridColumn Field="@nameof(MediaCategoryDto.ModuleType)" HeaderText="Module" Width="140" />
+        <GridColumn Field="@nameof(MediaCategoryDto.ModuleType)" HeaderText="Module" Width="140"><Template>@MediaLabels.Label((context as MediaCategoryDto)?.ModuleType)</Template></GridColumn>
         <GridColumn Field="@nameof(MediaCategoryDto.CollectionCount)" HeaderText="Collections" Width="130" />
         <GridColumn Field="@nameof(MediaCategoryDto.ItemCount)" HeaderText="Contenus" Width="120" />
         <GridColumn Field="@nameof(MediaCategoryDto.SortOrder)" HeaderText="Ordre" Width="90" />

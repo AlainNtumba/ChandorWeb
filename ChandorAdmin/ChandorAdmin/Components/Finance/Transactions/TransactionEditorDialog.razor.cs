@@ -183,7 +183,7 @@ public partial class TransactionEditorDialog
     void UpdateEditDialog()
     {
         _dialogHeader = "Modifier l'opération";
-        _buttonContent = "Sauvegarder";
+        _buttonContent = "Enregistrer";
         if (_selectedRecord is null)
             return;
 
@@ -221,11 +221,11 @@ public partial class TransactionEditorDialog
         if (_notificationRef is null)
             return;
 
-        _notificationRef.NotificationHeader = "Warning";
+        _notificationRef.NotificationHeader = "Avertissement";
         _notificationRef.NotificationType = "Warning";
         _notificationRef.NotificationMessage = selectedRecords.Count > 1
-            ? "Êtes-vous sûr de vouloir supprimer la transaction sélectionnée?"
-            : "Êtes-vous sûr de vouloir supprimer la transaction sélectionnée?";
+            ? "Voulez-vous vraiment supprimer les transactions sélectionnées ?"
+            : "Voulez-vous vraiment supprimer la transaction sélectionnée ?";
         var confirm = await _notificationRef.ShowAlertDialog();
 
         if (!confirm || ContentRef is null)
@@ -384,7 +384,7 @@ public partial class TransactionEditorDialog
                 : "La transaction a été mise à jour avec succès."
             : string.IsNullOrWhiteSpace(errorMessage)
                 ? $"Une erreur s'est produite pendant {action} de la transaction."
-                : $"Une erreur s'est produite pendant {action} de la transaction.\nError: {errorMessage}";
+                : $"Une erreur s'est produite pendant {action} de la transaction.\nErreur : {errorMessage}";
 
         await _notificationRef.Notify(responseMessage, status, status);
     }
@@ -415,11 +415,11 @@ public partial class TransactionEditorDialog
         var count = _gridSelectedRecords.Count;
         var responseMessage = allSucceeded
             ? count > 1
-                ? $"{count} transactions ont été supprimées avec succès"
+                ? $"{count} transactions ont été supprimées avec succès."
                 : "La transaction a été supprimée avec succès."
             : string.IsNullOrWhiteSpace(lastError)
                 ? "Une erreur s'est produite lors de la suppression de la transaction."
-                : $"Une erreur s'est produite lors de la suppression de la transaction.\nError: {lastError}";
+                : $"Une erreur s'est produite lors de la suppression de la transaction.\nErreur : {lastError}";
 
         var status = allSucceeded ? "Success" : "Error";
         await _notificationRef.Notify(responseMessage, status, status);

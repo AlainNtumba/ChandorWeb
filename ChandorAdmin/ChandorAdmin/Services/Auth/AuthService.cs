@@ -54,7 +54,7 @@ public sealed class AuthService : IAuthService
             return new DataResponse<AuthTokenResponseDto?>
             {
                 Success = false,
-                Message = "Login could not be completed.",
+                Message = "La connexion n’a pas pu aboutir.",
                 Error = [ex.Message]
             };
         }
@@ -178,7 +178,7 @@ public sealed class AuthService : IAuthService
             return new DataResponse<AuthTokenResponseDto?>
             {
                 Success = false,
-                Message = "Empty response from login.",
+                Message = "Réponse vide du serveur lors de la connexion.",
                 Error = [$"HTTP {(int)httpResponse.StatusCode}"]
             };
         }
@@ -233,7 +233,7 @@ public sealed class AuthService : IAuthService
             return new DataResponse<AuthTokenResponseDto?>
             {
                 Success = false,
-                Message = "Could not read login response.",
+                Message = "Impossible de lire la réponse de connexion.",
                 Error = [$"HTTP {(int)httpResponse.StatusCode}"]
             };
         }
@@ -249,7 +249,7 @@ public sealed class AuthService : IAuthService
             return new DataResponse<AuthTokenResponseDto?>
             {
                 Success = false,
-                Message = "Empty response from refresh."
+                Message = "Réponse vide du serveur lors du renouvellement de session."
             };
         }
 

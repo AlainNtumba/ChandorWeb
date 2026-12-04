@@ -153,7 +153,7 @@
                 }
                 else if (_itemSubTab == "DETAILS")
                 {
-                    <div class="directory-detail-heading">Affichage <strong>@CurrentDisplayKind</strong></div>
+                    <div class="directory-detail-heading">Affichage <strong>@ChandorAdmin.Helpers.DirectoryLabels.DisplayKind(CurrentDisplayKind)</strong></div>
                     <div class="directory-form-grid">
                     @if (CurrentDisplayKind == "LOCATION" && _itemModel.LocationDetails is not null)
                     { <label><span>Zone</span><input @bind="_itemModel.LocationDetails.Area" /></label><label><span>Adresse</span><input @bind="_itemModel.LocationDetails.Address" /></label><label class="span-2"><span>Point de repère</span><input @bind="_itemModel.LocationDetails.ReferencePoint" /></label><label><span>Latitude</span><input type="number" step="any" @bind="_itemModel.LocationDetails.Latitude" /></label><label><span>Longitude</span><input type="number" step="any" @bind="_itemModel.LocationDetails.Longitude" /></label> }
@@ -174,7 +174,7 @@
                 </article>
             }
         </Content></DialogTemplates>
-        <DialogButtons>@if (_dialogKind != "PREVIEW") { <DialogButton Content="@(_saving ? "Chargement..." : "Enregistrer")" IsPrimary="true" Disabled="@_saving" OnClick="SaveDialogAsync" /> }<DialogButton Content="Fermer" Disabled="@_saving" OnClick="CloseDialog" /></DialogButtons>
+        <DialogButtons>@if (_dialogKind != "PREVIEW") { <DialogButton Content="@(_saving ? "Enregistrement…" : "Enregistrer")" IsPrimary="true" Disabled="@_saving" OnClick="SaveDialogAsync" /> }<DialogButton Content="Fermer" Disabled="@_saving" OnClick="CloseDialog" /></DialogButtons>
     </SfDialog>
 }
 

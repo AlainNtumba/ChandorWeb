@@ -5,7 +5,7 @@
         <EmptyRecordTemplate><div class="directory-empty">Aucun type.</div></EmptyRecordTemplate>
     </GridTemplates>
     <GridColumns>
-        <GridColumn HeaderText="Hero" Width="90">
+        <GridColumn HeaderText="Image de couverture" Width="90">
             <Template>
                 @{ var item = context as ChurchDirectoryTypeDto; }
                 @if (item is not null)
@@ -22,7 +22,7 @@
             </Template>
         </GridColumn>
         <GridColumn Field="@nameof(ChurchDirectoryTypeDto.Name)" HeaderText="Nom" />
-        <GridColumn Field="@nameof(ChurchDirectoryTypeDto.DisplayKind)" HeaderText="Affichage" Width="140" />
+        <GridColumn Field="@nameof(ChurchDirectoryTypeDto.DisplayKind)" HeaderText="Affichage" Width="140"><Template>@ChandorAdmin.Helpers.DirectoryLabels.DisplayKind((context as ChurchDirectoryTypeDto)?.DisplayKind)</Template></GridColumn>
         <GridColumn Field="@nameof(ChurchDirectoryTypeDto.ItemCount)" HeaderText="Éléments" Width="110" />
         <GridColumn Field="@nameof(ChurchDirectoryTypeDto.ActiveItemCount)" HeaderText="Actifs" Width="100" />
         <GridColumn Field="@nameof(ChurchDirectoryTypeDto.SortOrder)" HeaderText="Ordre" Width="90" />

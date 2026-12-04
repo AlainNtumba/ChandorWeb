@@ -15,7 +15,7 @@
           class="navbar-toggle e-icons e-filter"
           role="button"
           tabindex="0"
-          aria-label="Open filters"
+          aria-label="Ouvrir les filtres"
           @onclick="ShowFilterMenu"
           @onkeydown="OnFilterToggleKey"></span>
 
@@ -24,11 +24,11 @@
         <div class="overlay" @onclick="HideFilterMenu"></div>
     }
 
-    <aside class="transactions-filter-dock @(_mobileDrawerOpen ? "transactions-filter-dock--open" : null)" aria-label="Transaction filters">
+    <aside class="transactions-filter-dock @(_mobileDrawerOpen ? "transactions-filter-dock--open" : null)" aria-label="Filtres des transactions">
         <div class="sidebar-wrapper-filter">
             <div class="filter-head">
                 <span class="e-icon filter-icon filter-head-item"></span>
-                <span class="filter-txt filter-head-item">Opérations Financières</span>
+                <span class="filter-txt filter-head-item">Opérations financières</span>
             </div>
             <div class="expense-filter-container">
                 <label class="label-font">Sélectionnez une période</label>
@@ -36,7 +36,7 @@
                     <SfDateRangePicker TValue="DateTime"
                                        CssClass="DateTime"
                                        ShowClearButton="false"
-                                       Format="MM/dd/yyyy"
+                                       Format="dd/MM/yyyy"
                                        AllowEdit="false"
                                        EndDate="@EndDate"
                                        StartDate="@StartDate"
@@ -96,7 +96,7 @@
                         <MultiSelectFieldSettings Text="Text" Value="Value"></MultiSelectFieldSettings>
                     </SfMultiSelect>
                 </div>
-                <label class="label-font bottom-align">Cashflow</label>
+                <label class="label-font bottom-align">Flux de trésorerie</label>
                 <div class="cashflow filter-item">
                     <SfCheckBox TChecked="bool" Label="Entrée" @bind-Checked="_incomeChecked" CssClass="TransactionType" ValueChange="OnFilterControlChanged"></SfCheckBox>
                     <SfCheckBox TChecked="bool" Label="Sortie" @bind-Checked="_expenseChecked" CssClass="TransactionType" ValueChange="OnFilterControlChanged"></SfCheckBox>

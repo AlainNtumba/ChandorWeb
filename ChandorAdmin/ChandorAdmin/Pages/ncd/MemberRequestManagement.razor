@@ -5,7 +5,7 @@
 @using Syncfusion.Blazor.Popups
 @implements IDisposable
 
-<PageTitle>Demandes membres</PageTitle>
+<PageTitle>Demandes des membres</PageTitle>
 
 <div class="dashboard-page request-page">
     <DashboardHeader Title="Demandes des membres"
@@ -114,7 +114,7 @@
                 <div class="request-form-grid"><label><span>Code *</span><input @bind="_typeModel.Code" placeholder="PRAYER" /></label><label><span>Libellé *</span><input @bind="_typeModel.OptionsName" /></label><label class="span-2"><span>Description</span><textarea rows="5" @bind="_typeModel.Description"></textarea></label><label class="request-check"><input type="checkbox" @bind="_typeModel.IsActive" /> Type actif</label></div>
             }
         </Content></DialogTemplates>
-        <DialogButtons>@if (_dialogKind != "DETAIL") { <DialogButton Content="@(_saving ? "Chargement..." : "Enregistrer")" IsPrimary="true" Disabled="@_saving" OnClick="SaveDialogAsync" /> }<DialogButton Content="Fermer" Disabled="@_saving" OnClick="CloseDialog" /></DialogButtons>
+        <DialogButtons>@if (_dialogKind != "DETAIL") { <DialogButton Content="@(_saving ? "Enregistrement…" : "Enregistrer")" IsPrimary="true" Disabled="@_saving" OnClick="SaveDialogAsync" /> }<DialogButton Content="Fermer" Disabled="@_saving" OnClick="CloseDialog" /></DialogButtons>
     </SfDialog>
 }
 

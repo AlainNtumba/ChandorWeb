@@ -27,8 +27,8 @@ public partial class ManageDepartment
     readonly List<object> _toolbarItems =
     [
         "Add",
-        new ItemModel { Text = "Edit", PrefixIcon = "e-edit e-icons", TooltipText = "Edit", Id = "Edit" },
-        new ItemModel { Text = "Delete", PrefixIcon = "e-delete e-icons", TooltipText = "Delete", Id = "Delete" },
+        new ItemModel { Text = "Modifier", PrefixIcon = "e-edit e-icons", TooltipText = "Modifier", Id = "Edit" },
+        new ItemModel { Text = "Supprimer", PrefixIcon = "e-delete e-icons", TooltipText = "Supprimer", Id = "Delete" },
         "Update",
         "Cancel",
         "ExcelExport",
@@ -180,7 +180,7 @@ public partial class ManageDepartment
 
         _notificationRef.NotificationHeader = "Avertissement";
         _notificationRef.NotificationType = "Warning";
-        _notificationRef.NotificationMessage = "Êtes-vous sûr de vouloir supprimer le département sélectionné ?";
+        _notificationRef.NotificationMessage = "Voulez-vous vraiment supprimer le département sélectionné ?";
 
         if (!await _notificationRef.ShowAlertDialog())
             return;
