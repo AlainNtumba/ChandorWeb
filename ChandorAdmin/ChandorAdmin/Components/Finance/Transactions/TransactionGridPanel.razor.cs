@@ -1,4 +1,3 @@
-using System.Globalization;
 using ChandorAdmin.Helpers;
 using ChandorAdmin.Interfaces.Api;
 using ChandorProject.Shared.DTOs.Currency;
@@ -225,7 +224,7 @@ public partial class TransactionGridPanel
         var n = incomeSum - expenseSum;
         var sign = n < 0 ? "-" : "";
         n = Math.Abs(n);
-        var body = n.ToString("N0", CultureInfo.InvariantCulture);
+        var body = FrenchDisplayFormat.Integer(n);
         return string.IsNullOrWhiteSpace(symbol)
             ? sign + "$" + body
             : sign + symbol + body;

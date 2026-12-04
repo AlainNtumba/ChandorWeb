@@ -204,6 +204,8 @@ public partial class FinanceStats
         return $"{startDisplay:MMM yyyy} – {endDisplay:MMM yyyy}";
     }
 
+    static string FormatCount(int value) => FrenchDisplayFormat.Integer(value);
+
     string FormatMoney(decimal value) =>
         _selectedCurrencyId == Guid.Empty
             ? "—"

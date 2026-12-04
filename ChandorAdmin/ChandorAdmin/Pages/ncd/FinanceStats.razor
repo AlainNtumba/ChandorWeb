@@ -72,7 +72,7 @@
 
         <div class="dashboard-kpi">
             <StatCard Title="Transactions"
-                      Value="@_summary.TransactionCount.ToString("N0")"
+                      Value="@FormatCount(_summary.TransactionCount)"
                       Hint="Somme des transactions"
                       ValueColor="#34D3EB" />
         </div>

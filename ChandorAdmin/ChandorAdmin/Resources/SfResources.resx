@@ -2986,7 +2986,7 @@
     <value>Le regroupement est désactivé pour cette colonne</value>
   </data>
   <data name="Grid_FilterbarTitle" xml:space="preserve">
-    <value>Cellule de barre de filtre "s</value>
+    <value>Cellule de la barre de filtre</value>
   </data>
   <data name="Grid_EmptyDataSourceError" xml:space="preserve">
     <value>DataSource ne doit pas être vide lors du chargement initial car les colonnes sont générées à partir de dataSource dans AutoGenerate Column Grid</value>

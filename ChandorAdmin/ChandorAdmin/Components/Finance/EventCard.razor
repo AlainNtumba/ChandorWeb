@@ -14,11 +14,12 @@
     </div>
 </div>
 
+@using ChandorAdmin.Helpers
 @using ChandorProject.Shared.DTOs.Finance
 
 @code {
     [Parameter, EditorRequired]
     public FinanceActivityItemDto Item { get; set; } = default!;
 
-    static string FormatAmount(decimal amount) => amount.ToString("N0");
+    static string FormatAmount(decimal amount) => FrenchDisplayFormat.Integer(amount);
 }
