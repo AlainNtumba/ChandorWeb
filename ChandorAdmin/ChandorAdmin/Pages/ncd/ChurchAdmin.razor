@@ -11,9 +11,9 @@
 <PageTitle>Administration</PageTitle>
 
 <div class="dashboard-page">
-    <DashboardHeader Title="Church Administration"
-                     Subtitle="Operations, membership, ministries, and events"
-                     Eyebrow="Management overview">
+    <DashboardHeader Title="Administration de l’église"
+                     Subtitle="Opérations, membres, ministères et événements"
+                     Eyebrow="Vue d’ensemble">
         <HeaderActions>
             <div title="@(_model?.Period.Label ?? string.Empty)">
                 @if (_renderRangePicker)
@@ -21,8 +21,8 @@
                     <SfDateRangePicker TValue="DateTime"
                                        AllowEdit="false"
                                        ShowClearButton="false"
-                                       Format="MM/dd/yyyy"
-                                       Placeholder="Select period"
+                                       Format="dd/MM/yyyy"
+                                       Placeholder="Sélectionnez une période"
                                        StartDate="@_pickerStart"
                                        EndDate="@_pickerEnd"
                                        Min="@PickerMinDate"
@@ -38,54 +38,54 @@
     @if (_model is null)
     {
         <div class="p-4 text-center" role="status">
-            <p class="text-muted mb-2">Loading church administration dashboard…</p>
-            <p class="small text-muted mb-0">If this message persists, reload the page or contact support.</p>
+            <p class="text-muted mb-2">Chargement du tableau de bord de l’administration…</p>
+            <p class="small text-muted mb-0">Si ce message persiste, rechargez la page ou contactez le support.</p>
         </div>
     }
     else
     {
-    <section class="dashboard-grid church-admin-dashboard" aria-label="Church administration dashboard">
+    <section class="dashboard-grid church-admin-dashboard" aria-label="Tableau de bord de l’administration de l’église">
         <div class="church-admin-kpi-row">
             <div class="church-admin-kpi">
-                <StatCard Title="Members"
+                <StatCard Title="Membres"
                           Value="@FormatInt(_model.Summary.TotalRegisteredMembers)"
-                          Hint="Total registered membership on file"
+                          Hint="Total des membres enregistrés"
                           ValueColor="#4D80F3" />
             </div>
             <div class="church-admin-kpi">
-                <StatCard Title="Servants"
+                <StatCard Title="Serviteurs"
                           Value="@FormatInt(_model.Summary.TotalServingMembers)"
-                          Hint="Active volunteers & ministry servants"
+                          Hint="Bénévoles actifs et serviteurs des ministères"
                           ValueColor="#A16EE5" />
             </div>
             <div class="church-admin-kpi">
-                <StatCard Title="Souls"
+                <StatCard Title="Âmes"
                           Value="@FormatInt(_model.Summary.TotalOutreachSouls)"
-                          Hint="Outreach contacts & follow-up pipeline"
+                          Hint="Contacts d’évangélisation et suivi"
                           ValueColor="#34D3EB" />
             </div>
             <div class="church-admin-kpi">
-                <StatCard Title="Converts"
+                <StatCard Title="Convertis"
                           Value="@FormatInt(_model.Summary.TotalBornAgain)"
-                          Hint="New believers & baptism readiness"
+                          Hint="Nouveaux croyants et préparation au baptême"
                           ValueColor="#81C868" />
             </div>
             <div class="church-admin-kpi">
-                <StatCard Title="Visitors"
+                <StatCard Title="Visiteurs"
                           Value="@FormatInt(_model.Summary.TotalVisitors)"
-                          Hint="First-time & returning guests (period)"
+                          Hint="Nouveaux visiteurs et visiteurs réguliers (période)"
                           ValueColor="#FB6D9D" />
             </div>
         </div>
 
         <div class="church-admin-charts-row">
-            <section class="dashboard-card church-admin-chart-card" aria-label="Member growth overview">
+            <section class="dashboard-card church-admin-chart-card" aria-label="Évolution des membres">
                 <div class="dash-panel-heading dash-panel-heading--row">
                     <div>
-                        <h2 class="dash-panel-heading__title">Member growth overview</h2>
+                        <h2 class="dash-panel-heading__title">Évolution des membres</h2>
                         <span class="dash-panel-heading__meta">@_model.MemberGrowthChartHint</span>
                     </div>
-                    <span class="dash-chip">Registrations</span>
+                    <span class="dash-chip">Inscriptions</span>
                 </div>
                 <div class="dash-chart-host">
                     <SfChart @key="@($"growth-{ChartRefreshKey}")"
@@ -99,7 +99,7 @@
                             <ChartAxisLineStyle Width="0"></ChartAxisLineStyle>
                             <ChartAxisMajorTickLines Width="0"></ChartAxisMajorTickLines>
                         </ChartPrimaryXAxis>
-                        <ChartPrimaryYAxis Title="Count">
+                        <ChartPrimaryYAxis Title="Nombre">
                             <ChartAxisMajorGridLines Width="1" DashArray="4"></ChartAxisMajorGridLines>
                             <ChartAxisLineStyle Width="0"></ChartAxisLineStyle>
                             <ChartAxisMajorTickLines Width="0"></ChartAxisMajorTickLines>
@@ -108,7 +108,7 @@
                         <ChartLegendSettings Visible="true" Position="LegendPosition.Top" Alignment="@Syncfusion.Blazor.Charts.Alignment.Far"></ChartLegendSettings>
                         <ChartSeriesCollection>
                             <ChartSeries DataSource="@_model.MemberGrowth"
-                                         Name="New registrations"
+                                         Name="Nouvelles inscriptions"
                                          XName="@nameof(MemberGrowthSeriesPoint.MonthLabel)"
                                          YName="@nameof(MemberGrowthSeriesPoint.NewRegistrations)"
                                          Type="ChartSeriesType.Column"
@@ -117,7 +117,7 @@
                                 <ChartMarker Visible="false"></ChartMarker>
                             </ChartSeries>
                             <ChartSeries DataSource="@_model.MemberGrowth"
-                                         Name="Membership trend"
+                                         Name="Total des membres"
                                          XName="@nameof(MemberGrowthSeriesPoint.MonthLabel)"
                                          YName="@nameof(MemberGrowthSeriesPoint.MembershipTotal)"
                                          Type="ChartSeriesType.Column"
@@ -130,10 +130,10 @@
                 </div>
             </section>
 
-            <section class="dashboard-card church-admin-chart-card church-admin-chart-card--ministry" aria-label="Ministry distribution">
+            <section class="dashboard-card church-admin-chart-card church-admin-chart-card--ministry" aria-label="Répartition par ministère">
                 <div class="dash-panel-heading">
-                    <h2 class="dash-panel-heading__title">Ministry distribution</h2>
-                    <span class="dash-panel-heading__meta">Active members by ministry · @_model.Period.Label</span>
+                    <h2 class="dash-panel-heading__title">Répartition par ministère</h2>
+                    <span class="dash-panel-heading__meta">Membres actifs par ministère · @_model.Period.Label</span>
                 </div>
                 <div class="dash-donut-host">
                     <SfAccumulationChart @key="@($"min-{ChartRefreshKey}")"
@@ -160,21 +160,21 @@
             </section>
         </div>
 
-        <section class="dashboard-card church-admin-grid-panel" aria-label="Recent member activities">
+        <section class="dashboard-card church-admin-grid-panel" aria-label="Activités récentes des membres">
             <div class="dash-panel-heading dash-panel-heading--row">
                 <div>
-                    <h2 class="dash-panel-heading__title">Recent member activities</h2>
-                    <span class="dash-panel-heading__meta">Pastoral workflow &amp; registry actions</span>
+                    <h2 class="dash-panel-heading__title">Activités récentes des membres</h2>
+                    <span class="dash-panel-heading__meta">Suivi pastoral et opérations du registre</span>
                 </div>
-                <span class="dash-chip">Mock data</span>
+                <span class="dash-chip">Données fictives</span>
             </div>
             <ChurchAdminMemberActivityGrid Data="@_model.RecentMemberActivities" />
         </section>
 
-        <section class="dashboard-card church-admin-events-panel" aria-label="Upcoming church events">
+        <section class="dashboard-card church-admin-events-panel" aria-label="Événements à venir">
             <div class="dash-panel-heading">
-                <h2 class="dash-panel-heading__title">Upcoming church events</h2>
-                <span class="dash-panel-heading__meta">Coordinators &amp; venues · next 30 days window</span>
+                <h2 class="dash-panel-heading__title">Événements à venir</h2>
+                <span class="dash-panel-heading__meta">Coordinateurs et lieux · 30 prochains jours</span>
             </div>
             <ChurchAdminUpcomingEvents Items="@_model.UpcomingEvents" />
         </section>

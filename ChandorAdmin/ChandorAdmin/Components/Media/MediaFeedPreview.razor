@@ -1,4 +1,5 @@
 @using ChandorProject.Shared.DTOs.Media
+@using ChandorAdmin.Helpers
 
 <div class="media-feed-grid">
     @if (Items.Count == 0) { <div class="media-empty media-feed-empty">Aucun contenu publié pour ces filtres.</div> }
@@ -7,7 +8,7 @@
         <article class="media-feed-card" @onclick="() => Open.InvokeAsync(item)">
             @if (!string.IsNullOrWhiteSpace(item.PosterLink)) { <img src="@item.PosterLink" alt="@item.Title" /> }
             <div class="media-feed-card__body">
-                <div class="media-feed-card__meta"><span>@item.CategoryName</span><span>@item.ItemType</span></div>
+                <div class="media-feed-card__meta"><span>@item.CategoryName</span><span>@MediaLabels.Label(item.ItemType)</span></div>
                 <h3>@item.Title</h3><p>@item.Description</p>
                 <div class="media-feed-card__date">@item.ContentDate.ToLocalTime().ToString("dd MMM yyyy · HH:mm")</div>
             </div>

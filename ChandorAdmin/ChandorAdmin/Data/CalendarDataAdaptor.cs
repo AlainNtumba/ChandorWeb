@@ -70,7 +70,7 @@ public sealed class CalendarDataAdaptor(
         await ApplyCongregationProgramTypeAsync(dto).ConfigureAwait(false);
 
         var poster = posterEditor.SelectedPoster
-            ?? throw new InvalidOperationException("Le poster est obligatoire pour créer un programme.");
+            ?? throw new InvalidOperationException("L’affiche est obligatoire pour créer un programme.");
         var response = await churchPrograms.CreateCongregationProgramAsync(dto, poster).ConfigureAwait(false);
         ThrowIfApiFailed(response);
         if (response?.Data is null)
@@ -95,7 +95,7 @@ public sealed class CalendarDataAdaptor(
         {
             logger.LogError("Update rejected: event Id is empty after coercion. Key: {Key}, keyField: {KeyField}.", key, keyField);
             
-            throw new InvalidOperationException("Identifiant d'événement manquant; impossible d'enregistrer les changements.");
+            throw new InvalidOperationException("Identifiant d’événement manquant : impossible d’enregistrer les modifications.");
         }
 
         item.RecurrenceRule = item.RecurrenceRule ?? "";
@@ -153,7 +153,7 @@ public sealed class CalendarDataAdaptor(
                 await ApplyCongregationProgramTypeAsync(dto).ConfigureAwait(false);
 
                 var poster = posterEditor.SelectedPoster
-                    ?? throw new InvalidOperationException("Le poster est obligatoire pour créer un programme.");
+                    ?? throw new InvalidOperationException("L’affiche est obligatoire pour créer un programme.");
                 var response = await churchPrograms.CreateCongregationProgramAsync(dto, poster).ConfigureAwait(false);
                 ThrowIfApiFailed(response);
                 posterEditor.Reset();
@@ -192,7 +192,7 @@ public sealed class CalendarDataAdaptor(
             logger.LogError(
                 "Delete rejected: could not resolve event id. keyField: {KeyField}, key: {Key}, dataType: {Type}",
                 keyField, key, data?.GetType().FullName ?? "null");
-            throw new InvalidOperationException("Identifiant d'événement introuvable; suppression impossible.");
+            throw new InvalidOperationException("Identifiant d’événement introuvable : suppression impossible.");
         }
 
         var response = await churchPrograms.DeleteProgramAsync((Guid)id).ConfigureAwait(false);
@@ -240,7 +240,7 @@ public sealed class CalendarDataAdaptor(
             if (posterResponse is null || !posterResponse.Success)
             {
                 throw new InvalidOperationException(
-                    "Le programme a été modifié, mais le nouveau poster n’a pas pu être enregistré. Vous pouvez réessayer l’envoi du poster.");
+                    "Le programme a été modifié, mais la nouvelle affiche n’a pas pu être enregistrée. Vous pouvez réessayer l’envoi de l’affiche.");
             }
 
             program.PosterLink = posterResponse.Data?.PosterLink ?? program.PosterLink;
@@ -251,7 +251,7 @@ public sealed class CalendarDataAdaptor(
             if (deleteResponse is null || !deleteResponse.Success)
             {
                 throw new InvalidOperationException(
-                    "Le programme a été modifié, mais le poster n’a pas pu être supprimé. Vous pouvez réessayer la suppression.");
+                    "Le programme a été modifié, mais l’affiche n’a pas pu être supprimée. Vous pouvez réessayer la suppression.");
             }
 
             program.PosterLink = string.Empty;

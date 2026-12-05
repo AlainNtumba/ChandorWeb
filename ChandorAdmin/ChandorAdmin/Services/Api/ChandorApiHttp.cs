@@ -5,6 +5,7 @@ using System.Text.Json;
 using ChandorAdmin.Configuration;
 using ChandorAdmin.Interfaces.Auth;
 using ChandorProject.Shared.Models;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace ChandorAdmin.Services.Api;
@@ -22,17 +23,20 @@ public sealed class ChandorApiHttp
     private readonly HttpClient _http;
     private readonly IAuthState _authState;
     private readonly IAuthService _authService;
+    private readonly ILogger<ChandorApiHttp> _logger;
     private readonly string _versionedRoot;
 
     public ChandorApiHttp(
         IHttpClientFactory httpClientFactory,
         IOptions<ChandorApiOptions> options,
         IAuthState authState,
-        IAuthService authService)
+        IAuthService authService,
+        ILogger<ChandorApiHttp> logger)
     {
         _http = httpClientFactory.CreateClient("ChandorApi");
         _authState = authState;
         _authService = authService;
+        _logger = logger;
         _versionedRoot = options.Value.VersionedRoot;
     }
 
@@ -115,7 +119,7 @@ public sealed class ChandorApiHttp
             return new DataResponse<T>
             {
                 Success = false,
-                Message = problemMessage ?? $"Request failed ({(int)response.StatusCode}).",
+                Message = problemMessage ?? $"Échec de la requête ({(int)response.StatusCode}).",
                 Error = [problemMessage ?? response.ReasonPhrase ?? string.Empty]
             };
         }
@@ -131,9 +135,15 @@ public sealed class ChandorApiHttp
 
         var errorMessage = await TryReadProblemDetailsMessageAsync(response, cancellationToken).ConfigureAwait(false);
         var requestUri = response.RequestMessage?.RequestUri?.ToString();
-        var fallbackMessage = string.IsNullOrWhiteSpace(requestUri)
-            ? $"Request failed ({(int)response.StatusCode})."
-            : $"Request failed ({(int)response.StatusCode}) on {requestUri}.";
+        var fallbackMessage = $"Échec de la requête ({(int)response.StatusCode}).";
+        if (!string.IsNullOrWhiteSpace(requestUri))
+        {
+            _logger.LogWarning(
+                "API request failed with status {StatusCode} for {RequestUri}.",
+                (int)response.StatusCode,
+                requestUri);
+        }
+
         return new DataResponse<T>
         {
             Success = false,

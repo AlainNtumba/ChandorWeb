@@ -193,7 +193,7 @@ public partial class FinanceStats
     }
 
     static string FormatPeriodLabel(DateTime start, DateTime end) =>
-        $"{start:MMM d, yyyy} – {end:MMM d, yyyy}";
+        $"{start:d MMM yyyy} – {end:d MMM yyyy}";
 
     static string FormatBarChartPeriodHint(DateTime periodEndDate)
     {
@@ -203,6 +203,8 @@ public partial class FinanceStats
         var endDisplay = endMonth.AddMonths(1).AddDays(-1);
         return $"{startDisplay:MMM yyyy} – {endDisplay:MMM yyyy}";
     }
+
+    static string FormatCount(int value) => FrenchDisplayFormat.Integer(value);
 
     string FormatMoney(decimal value) =>
         _selectedCurrencyId == Guid.Empty

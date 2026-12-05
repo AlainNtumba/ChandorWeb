@@ -27,7 +27,7 @@ public partial class ForgotPassword
         if (!hasEmail && !hasPhone)
         {
             StatusIsError = true;
-            StatusMessage = "Please enter an email address or a phone number.";
+            StatusMessage = "Veuillez saisir une adresse e-mail ou un numéro de téléphone.";
             return;
         }
 
@@ -38,7 +38,7 @@ public partial class ForgotPassword
             if (response is { Success: true })
             {
                 StatusIsError = false;
-                StatusMessage = "If an account matches the details you entered, reset instructions have been sent.";
+                StatusMessage = "Si un compte correspond aux informations saisies, les instructions de réinitialisation vous ont été envoyées.";
                 Request = new RequestResetPasswordDto();
             }
             else
@@ -46,7 +46,7 @@ public partial class ForgotPassword
                 StatusIsError = true;
                 StatusMessage = response?.Message is { Length: > 0 } m
                     ? m
-                    : "We could not process this request. Please try again later.";
+                    : "Nous n’avons pas pu traiter cette demande. Veuillez réessayer plus tard.";
             }
         }
         finally

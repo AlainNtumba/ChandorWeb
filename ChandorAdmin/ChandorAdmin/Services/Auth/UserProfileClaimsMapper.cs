@@ -12,7 +12,7 @@ public static class UserProfileClaimsMapper
     public static UserDisplayProfile FromClaimsPrincipal(ClaimsPrincipal? user)
     {
         if (user?.Identity is not { IsAuthenticated: true })
-            return new UserDisplayProfile("Signed-in user", "?", null);
+            return new UserDisplayProfile("Utilisateur connecté", "?", null);
 
         var claims = user.Claims.ToList();
         var given = FirstNonEmpty(claims, ClaimTypes.GivenName, JwtRegisteredClaimNames.GivenName, "given_name", "Name");
@@ -28,7 +28,7 @@ public static class UserProfileClaimsMapper
         else
         {
             display = FirstNonEmpty(claims, ClaimTypes.Name, JwtRegisteredClaimNames.Name, "name", "unique_name", JwtRegisteredClaimNames.PreferredUsername, ClaimTypes.Email)
-                      ?? "Signed-in user";
+                      ?? "Utilisateur connecté";
         }
 
         var photo = FirstNonEmpty(claims, "picture", "profile_photo", "avatar_url", "ProfileLink");

@@ -88,7 +88,7 @@ public sealed class DepartmentCalendarDataAdaptor(
         if (item.Id == Guid.Empty)
         {
             logger.LogError("Update rejected: event Id is empty after coercion. Key: {Key}, keyField: {KeyField}.", key, keyField);
-            throw new InvalidOperationException("Identifiant d'événement manquant; impossible d'enregistrer les changements.");
+            throw new InvalidOperationException("Identifiant d’événement manquant : impossible d’enregistrer les modifications.");
         }
 
         EnsureDepartmentId();
@@ -166,7 +166,7 @@ public sealed class DepartmentCalendarDataAdaptor(
             logger.LogError(
                 "Delete rejected: could not resolve event id. keyField: {KeyField}, key: {Key}, dataType: {Type}",
                 keyField, key, data?.GetType().FullName ?? "null");
-            throw new InvalidOperationException("Identifiant d'événement introuvable; suppression impossible.");
+            throw new InvalidOperationException("Identifiant d’événement introuvable : suppression impossible.");
         }
 
         var response = await churchPrograms.DeleteProgramAsync(id).ConfigureAwait(false);
@@ -197,7 +197,7 @@ public sealed class DepartmentCalendarDataAdaptor(
             return;
 
         logger.LogError("Department calendar write rejected: DepartmentId is empty.");
-        throw new InvalidOperationException("Identifiant de département manquant; impossible d'enregistrer le programme.");
+        throw new InvalidOperationException("Identifiant de département manquant : impossible d’enregistrer le programme.");
     }
 
     private static void ThrowIfApiFailed<T>(DataResponse<T>? response)

@@ -25,7 +25,7 @@ public partial class DepartmentMemberGridPanel
 
     public List<ItemModel> Toolbaritems { get; set; } =
     [
-        new ItemModel { Text = "Exporter Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "ExcelExport", Id = "Grid_excelexport" }
+        new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
     ];
 
     bool _renderGrid;
@@ -100,8 +100,8 @@ public partial class DepartmentMemberGridPanel
         {
             Toolbaritems =
             [
-                new ItemModel { Text = "Retirer", PrefixIcon = "e-delete e-icons", TooltipText = "Delete", Id = "Delete", Disabled = true },
-                    new ItemModel { Text = "Exporter Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "ExcelExport", Id = "Grid_excelexport" }
+                new ItemModel { Text = "Retirer", PrefixIcon = "e-delete e-icons", TooltipText = "Retirer", Id = "Delete", Disabled = true },
+                new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
             ];
         }
     }
@@ -147,7 +147,7 @@ public partial class DepartmentMemberGridPanel
             var status = delete.Success ? "Success" : "Error";
             var message = delete.Success
                 ? delete.Message
-                : $"Une erreur s’est produite lors de la suppression du membre. \nError: {delete.Message}";
+                : $"Une erreur s’est produite lors du retrait du membre.\nErreur : {delete.Message}";
             var checkedMsg = string.IsNullOrWhiteSpace(message) ? string.Empty : message;
             var responseMessage = delete.Success
                 ? $"Le membre {member.Name} a été retiré du département avec succès."
@@ -190,9 +190,9 @@ public partial class DepartmentMemberGridPanel
             return;
 
         var selectedRecords = await MemberGridRef.GetSelectedRecordsAsync();
-        NotificationRef.NotificationHeader = "Warning";
+        NotificationRef.NotificationHeader = "Avertissement";
         NotificationRef.NotificationType = "Warning";
-        NotificationRef.NotificationMessage = "Êtes-vous sûr de vouloir retirer le membre sélectionné de ce département?";
+        NotificationRef.NotificationMessage = "Voulez-vous vraiment retirer le membre sélectionné de ce département ?";
         var confirm = await NotificationRef.ShowAlertDialog();
 
         var member = selectedRecords.FirstOrDefault();
@@ -210,7 +210,9 @@ public partial class DepartmentMemberGridPanel
             return;
 
         var selected = await MemberGridRef.GetSelectedRecordsAsync();
-        Toolbaritems[0].Disabled = selected.Count == 0;
+        var removeItem = Toolbaritems.FirstOrDefault(item => item.Id == "Delete");
+        if (removeItem is not null)
+            removeItem.Disabled = selected.Count == 0;
     }
 
     public void Dispose() => MemberGridRef = null;

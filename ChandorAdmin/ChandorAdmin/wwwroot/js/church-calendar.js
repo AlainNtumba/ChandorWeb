@@ -15,12 +15,12 @@ window.chandorCalendar = {
             button.style.pointerEvents = 'none';
             button.innerHTML =
                 '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>' +
-                '<span>Chargement...</span>';
+                '<span>Enregistrement…</span>';
             return;
         }
 
         document.querySelectorAll('[data-chandor-save-loading="true"]').forEach(function (button) {
-            button.innerHTML = button.dataset.chandorOriginalContent || 'Save';
+            button.innerHTML = button.dataset.chandorOriginalContent || 'Enregistrer';
             button.removeAttribute('aria-busy');
             button.removeAttribute('aria-disabled');
             button.style.removeProperty('pointer-events');

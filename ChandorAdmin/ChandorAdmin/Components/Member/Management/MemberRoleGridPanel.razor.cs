@@ -72,13 +72,13 @@ public partial class MemberRoleGridPanel : IDisposable
             {
                 _gridData = [];
                 await NotifyErrorAsync(
-                    MemberManagementGridSupport.FormatApiErrorMessage(response, "Failed to load records."));
+                    MemberManagementGridSupport.FormatApiErrorMessage(response, "Impossible de charger les enregistrements."));
             }
         }
         catch
         {
             _gridData = [];
-            await NotifyErrorAsync("Failed to load records.");
+            await NotifyErrorAsync("Impossible de charger les enregistrements.");
         }
 
         if (_renderGrid)
@@ -137,18 +137,18 @@ public partial class MemberRoleGridPanel : IDisposable
         var selected = await _gridRef.GetSelectedRecordsAsync();
         if (selected.Count == 0)
         {
-            await NotifyWarningAsync("Please select a record.");
+            await NotifyWarningAsync("Veuillez sélectionner un enregistrement.");
             return;
         }
 
         if (_notificationRef is null)
             return;
 
-        _notificationRef.NotificationHeader = "Warning";
+        _notificationRef.NotificationHeader = "Avertissement";
         _notificationRef.NotificationType = "Warning";
         _notificationRef.NotificationMessage = selected.Count > 1
-            ? "Are you sure you want to delete the selected records?"
-            : "Are you sure you want to delete the selected record?";
+            ? "Voulez-vous vraiment supprimer les enregistrements sélectionnés ?"
+            : "Voulez-vous vraiment supprimer l’enregistrement sélectionné ?";
 
         if (!await _notificationRef.ShowAlertDialog())
             return;
@@ -164,13 +164,13 @@ public partial class MemberRoleGridPanel : IDisposable
                 if (response is not { Success: true })
                 {
                     allSucceeded = false;
-                    lastError = MemberManagementGridSupport.FormatApiErrorMessage(response, "Failed to delete record.");
+                    lastError = MemberManagementGridSupport.FormatApiErrorMessage(response, "Impossible de supprimer l’enregistrement.");
                 }
             }
             catch
             {
                 allSucceeded = false;
-                lastError = "Failed to delete record.";
+                lastError = "Impossible de supprimer l’enregistrement.";
             }
         }
 
@@ -179,7 +179,7 @@ public partial class MemberRoleGridPanel : IDisposable
         if (allSucceeded)
             await NotifySuccessAsync("Rôle de membre supprimé avec succès.");
         else
-            await NotifyErrorAsync(lastError ?? "Failed to delete record.");
+            await NotifyErrorAsync(lastError ?? "Impossible de supprimer l’enregistrement.");
     }
 
     async Task HandleEditToolbarAsync()
@@ -190,13 +190,13 @@ public partial class MemberRoleGridPanel : IDisposable
         var selected = await _gridRef.GetSelectedRecordsAsync();
         if (selected.Count == 0)
         {
-            await NotifyWarningAsync("Please select a record.");
+            await NotifyWarningAsync("Veuillez sélectionner un enregistrement.");
             return;
         }
 
         if (selected.Count > 1)
         {
-            await NotifyWarningAsync("Please select only one record to edit.");
+            await NotifyWarningAsync("Veuillez sélectionner un seul enregistrement à modifier.");
             return;
         }
 
@@ -204,13 +204,13 @@ public partial class MemberRoleGridPanel : IDisposable
     }
 
     Task NotifySuccessAsync(string message) =>
-        _notificationRef?.Notify(message, "Success", "Success") ?? Task.CompletedTask;
+        _notificationRef?.Notify(message, "Success", "Succès") ?? Task.CompletedTask;
 
     Task NotifyErrorAsync(string message) =>
-        _notificationRef?.Notify(message, "Error", "Error") ?? Task.CompletedTask;
+        _notificationRef?.Notify(message, "Error", "Erreur") ?? Task.CompletedTask;
 
     Task NotifyWarningAsync(string message) =>
-        _notificationRef?.Notify(message, "Warning", "Warning") ?? Task.CompletedTask;
+        _notificationRef?.Notify(message, "Warning", "Avertissement") ?? Task.CompletedTask;
 
     public void Dispose()
     {

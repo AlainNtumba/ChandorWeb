@@ -19,9 +19,9 @@ public static class DashboardDateRangePresets
 
         return new List<Presets>
         {
-            new() { Label = "This Month", Start = thisMonthStart, End = thisMonthEnd },
-            new() { Label = "Last Month", Start = lastMonthStart, End = lastMonthEnd },
-            new() { Label = "Last 3 Months", Start = last3Start, End = thisMonthEnd },
+            new() { Label = "Ce mois-ci", Start = thisMonthStart, End = thisMonthEnd },
+            new() { Label = "Le mois dernier", Start = lastMonthStart, End = lastMonthEnd },
+            new() { Label = "Les 3 derniers mois", Start = last3Start, End = thisMonthEnd },
         };
     }
 }
