@@ -43,9 +43,9 @@
                                     @bind-CurrentView="CurrentView"
                                     @bind-SelectedDate="SelectedDate">
                             <ScheduleEventSettings TValue="ChurchProgramDto"
-                                                   AllowAdding="true"
-                                                   AllowEditing="true"
-                                                   AllowDeleting="true"
+                                                   AllowAdding="_allowUpdating"
+                                                   AllowEditing="_allowUpdating"
+                                                   AllowDeleting="_allowUpdating"
                                                    EnableIndicator="true"
                                                    EnableTooltip="true">
                                 <SfDataManager AdaptorInstance="@typeof(DepartmentCalendarDataAdaptor)"

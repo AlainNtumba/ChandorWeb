@@ -55,6 +55,7 @@ builder.Services.AddHttpClient("ChandorApi.Auth", ConfigureChandorBase);
 builder.Services.AddScoped<AppNavigation>();
 builder.Services.AddScoped<IAuthState, AuthState>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserPermissionService, UserPermissionService>();
 builder.Services.AddScoped<ChandorApiHttp>();
 
 builder.Services.AddScoped<IAccountService, AccountService>();

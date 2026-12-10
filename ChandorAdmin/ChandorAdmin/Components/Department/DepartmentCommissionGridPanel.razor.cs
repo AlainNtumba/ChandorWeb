@@ -1,5 +1,7 @@
 using ChandorAdmin.Components.GlobalNotification;
 using ChandorAdmin.Interfaces.Api;
+using ChandorAdmin.Interfaces.Auth;
+using ChandorAdmin.Services.Auth;
 using ChandorProject.Shared.DTOs.DepartmentTeamDto;
 using Microsoft.AspNetCore.Components;
 using Syncfusion.Blazor.Grids;
@@ -12,6 +14,8 @@ public partial class DepartmentCommissionGridPanel : IDisposable
 {
     [Inject] IDepartmentTeamService DepartmentTeamService { get; set; } = null!;
 
+    [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
+
     SfDialog? _dialog;
     SfGrid<DepartmentTeamDto>? _gridRef;
     NotificationDialog? _notificationRef;
@@ -20,6 +24,8 @@ public partial class DepartmentCommissionGridPanel : IDisposable
     bool _renderGrid;
     bool _loading;
     bool _saving;
+    bool _hasPermissions;
+
     Guid _departmentId;
     string _dialogHeader = "Commissions du département";
 
@@ -27,7 +33,7 @@ public partial class DepartmentCommissionGridPanel : IDisposable
 
     readonly ValidationRules _requiredRules = new() { Required = true };
 
-    readonly List<object> _toolbarItems = DepartmentManagementGridSupport.CrudToolbarItems;
+    List<object> _toolbarItems = DepartmentManagementGridSupport.CrudToolbarItems;
 
     public async Task ShowAsync(Guid departmentId, string departmentName)
     {
@@ -44,10 +50,25 @@ public partial class DepartmentCommissionGridPanel : IDisposable
         }
 
         _renderGrid = false;
+        await AccessControl();
         await LoadDataAsync(showLoading: true);
 
         if (_dialog is not null)
             await _dialog.ShowAsync();
+    }
+
+    async Task AccessControl()
+    {
+        _hasPermissions = await UserPermissionService.HasAnyPermissionAsync(
+            DepartmentPermissionCodes.SystemAdmin(),
+            DepartmentPermissionCodes.MemberAdmin(_departmentId),
+            DepartmentPermissionCodes.MemberCreate(_departmentId),
+            DepartmentPermissionCodes.SecretariatCreate(_departmentId));
+
+        if (!_hasPermissions)
+        {
+            _toolbarItems = DepartmentManagementGridSupport.ReadOnlyToolbarItems;
+        }
     }
 
     async Task OnDialogOpenedAsync(OpenEventArgs _)

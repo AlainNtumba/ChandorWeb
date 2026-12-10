@@ -1,8 +1,9 @@
 @using ChandorAdmin.Components.Department
 @using ChandorAdmin.Interfaces.Api
+@using ChandorAdmin.Interfaces.Auth
+@using ChandorAdmin.Services.Auth
 @using ChandorProject.Shared.DTOs.Member
 @using Syncfusion.Blazor.Buttons
-@using System.Security.Claims
 @inject IAgeGroupService AgeGroupService
 
 <div class="transactions-filter-root">
@@ -50,7 +51,7 @@
                 <label class="label-font bottom-align">Gestion des informations</label>
                 <div class="transaction-manage-actions">
                     <div><SfButton Content="Programme" OnClick="OnProgrammeClick" /></div>
-                    @if(_isAdmin || _isFinance)
+                    @if (_canViewFinance)
                     {
                         <div><SfButton Content="Finance" OnClick="OnFinanceClick" /></div>
                     }
@@ -65,11 +66,9 @@
 <DepartmentCommissionGridPanel @ref="_commissionPanel" />
 
 @code {
-    [Inject] AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
+    [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
     [Parameter] public Guid DepartmentId { get; set; }
     [Parameter] public string? DepartmentName { get; set; }
-    AuthenticationState? authState;
-
     public DepartmentMemberGridPanel? ContentRef { get; set; }
 
     DepartmentCalendar? _calendarRef;
@@ -78,8 +77,7 @@
     bool _mobileDrawerOpen;
     bool _femaleChecked = true;
     bool _maleChecked = true;
-    bool _isAdmin = false;
-    bool _isFinance = false;
+    bool _canViewFinance;
     readonly HashSet<Guid> _selectedAgeGroupIds = [];
     List<FilterAgeGroupOption> _ageGroupFilterOptions = [];
 
@@ -96,42 +94,10 @@
 
     async Task AccessControl()
     {
-        var finance = string.Concat(DepartmentId.ToString(), ".Finance.Voir");
-        var admin = string.Concat(DepartmentId.ToString(), ".Member.Admin");
-        _isFinance = await CurrentUserHasPermission(finance);
-        _isAdmin = await CurrentUserHasPermission(admin);
-    }
-
-    async Task<bool> CurrentUserHasPermission(string permission)
-    {
-        try
-        {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            return authState.User.Claims.Any(claim =>
-                IsPermissionClaim(claim.Type) && PermissionCodeMatches(claim.Value, permission));
-        }
-        catch
-        {
-            return false;
-        }
-    }
-    
-    static bool IsPermissionClaim(string claimType) =>
-        string.Equals(claimType, "role", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(claimType, ClaimTypes.Role, StringComparison.Ordinal);
-
-    static bool PermissionCodeMatches(string? claimValue, string code)
-    {
-        if (string.IsNullOrWhiteSpace(claimValue))
-            return false;
-
-        if (string.Equals(claimValue, code, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        var separator = claimValue.LastIndexOf('.');
-        return separator >= 0
-            && separator < claimValue.Length - 1
-            && string.Equals(claimValue[(separator + 1)..], code, StringComparison.OrdinalIgnoreCase);
+        _canViewFinance = await UserPermissionService.HasAnyPermissionAsync(
+            DepartmentPermissionCodes.SystemAdmin(),
+            DepartmentPermissionCodes.FinanceView(DepartmentId),
+            DepartmentPermissionCodes.MemberAdmin(DepartmentId));
     }
 
     async Task LoadFilterDataSourcesAsync()

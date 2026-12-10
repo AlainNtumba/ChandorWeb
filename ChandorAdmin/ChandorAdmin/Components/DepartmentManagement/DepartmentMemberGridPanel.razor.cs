@@ -1,10 +1,10 @@
 using ChandorAdmin.Components.GlobalNotification;
+using ChandorAdmin.Interfaces.Auth;
+using ChandorAdmin.Services.Auth;
 using ChandorProject.Shared.DTOs.Member;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Authorization;
 using Syncfusion.Blazor.Grids;
 using Syncfusion.Blazor.Navigations;
-using System.Security.Claims;
 
 namespace ChandorAdmin.Components.DepartmentManagement;
 
@@ -14,7 +14,7 @@ public partial class DepartmentMemberGridPanel
 
     [Parameter] public string DepartmentName { get; set; } = string.Empty;
 
-    [Inject] AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
+    [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
 
     public IEnumerable<MemberDto> GridData { get; set; } = Array.Empty<MemberDto>();
     public IReadOnlyList<MemberDto> AllMembers { get; private set; } = Array.Empty<MemberDto>();
@@ -92,11 +92,10 @@ public partial class DepartmentMemberGridPanel
 
     async Task AccessControlAsync()
     {
-        var canDelete = string.Concat(DepartmentId.ToString(), ".Member.Supprimer");
+        var canDelete = await UserPermissionService.HasPermissionAsync(
+            DepartmentPermissionCodes.MemberDelete(DepartmentId));
 
-        var isValid = await CurrentUserHasPermissionAsync(canDelete);
-
-        if (isValid)
+        if (canDelete)
         {
             Toolbaritems =
             [
@@ -104,38 +103,6 @@ public partial class DepartmentMemberGridPanel
                 new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
             ];
         }
-    }
-
-    async Task<bool> CurrentUserHasPermissionAsync(string permission)
-    {
-        try
-        {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            return authState.User.Claims.Any(claim =>
-                IsPermissionClaim(claim.Type) && PermissionCodeMatches(claim.Value, permission));
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    static bool IsPermissionClaim(string claimType) =>
-        string.Equals(claimType, "role", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(claimType, ClaimTypes.Role, StringComparison.Ordinal);
-
-    static bool PermissionCodeMatches(string? claimValue, string code)
-    {
-        if (string.IsNullOrWhiteSpace(claimValue))
-            return false;
-
-        if (string.Equals(claimValue, code, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        var separator = claimValue.LastIndexOf('.');
-        return separator >= 0
-            && separator < claimValue.Length - 1
-            && string.Equals(claimValue[(separator + 1)..], code, StringComparison.OrdinalIgnoreCase);
     }
 
     public async Task RemoveMember(MemberDto member)

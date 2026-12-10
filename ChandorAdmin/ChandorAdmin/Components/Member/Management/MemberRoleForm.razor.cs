@@ -1,9 +1,8 @@
-using System.Security.Claims;
 using ChandorAdmin.Interfaces.Api;
+using ChandorAdmin.Interfaces.Auth;
 using ChandorProject.Shared.DTOs.MemberRole;
 using ChandorProject.Shared.DTOs.Permission;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace ChandorAdmin.Components.Member.Management;
@@ -23,7 +22,7 @@ public partial class MemberRoleForm : IDisposable
     const string SystemPermissionCode = "System";
 
     [Inject] IMemberRoleService MemberRoleService { get; set; } = null!;
-    [Inject] AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
+    [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
 
     [Parameter]
     public Guid RoleId { get; set; } = new("00000000-0000-0000-0000-000000000000");
@@ -104,7 +103,7 @@ public partial class MemberRoleForm : IDisposable
 
         try
         {
-            _isSystemUser = await CurrentUserHasSystemPermissionAsync();
+            _isSystemUser = await UserPermissionService.HasPermissionAsync(SystemPermissionCode);
             if (IsStale(version, token))
                 return;
 
@@ -222,38 +221,6 @@ public partial class MemberRoleForm : IDisposable
     {
         _cts?.Cancel();
         return OnCancelled.InvokeAsync();
-    }
-
-    async Task<bool> CurrentUserHasSystemPermissionAsync()
-    {
-        try
-        {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            return authState.User.Claims.Any(claim =>
-                IsPermissionClaim(claim.Type) && PermissionCodeMatches(claim.Value, SystemPermissionCode));
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    static bool IsPermissionClaim(string claimType) =>
-        string.Equals(claimType, "role", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(claimType, ClaimTypes.Role, StringComparison.Ordinal);
-
-    static bool PermissionCodeMatches(string? claimValue, string code)
-    {
-        if (string.IsNullOrWhiteSpace(claimValue))
-            return false;
-
-        if (string.Equals(claimValue, code, StringComparison.Ordinal))
-            return true;
-
-        var separator = claimValue.LastIndexOf('.');
-        return separator >= 0
-            && separator < claimValue.Length - 1
-            && string.Equals(claimValue[(separator + 1)..], code, StringComparison.Ordinal);
     }
 
     static string? PermissionTooltip(AssignedPermissionDto permission) =>

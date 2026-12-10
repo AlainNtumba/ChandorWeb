@@ -1,17 +1,17 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
-  <!--
-    Microsoft ResX Schema
-
+  <!-- 
+    Microsoft ResX Schema 
+    
     Version 2.0
-
-    The primary goals of this format is to allow a simple XML format
-    that is mostly human readable. The generation and parsing of the
-    various data types are done through the TypeConverter classes
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
     associated with the data types.
-
+    
     Example:
-
+    
     ... ado.net/XML headers & schema ...
     <resheader name="resmimetype">text/microsoft-resx</resheader>
     <resheader name="version">2.0</resheader>
@@ -26,36 +26,36 @@
         <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
         <comment>This is a comment</comment>
     </data>
-
-    There are any number of "resheader" rows that contain simple
+                
+    There are any number of "resheader" rows that contain simple 
     name/value pairs.
-
-    Each data row contains a name, and value. The row also contains a
-    type or mimetype. Type corresponds to a .NET class that support
-    text/value conversion through the TypeConverter architecture.
-    Classes that don't support this are serialized and stored with the
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
     mimetype set.
-
-    The mimetype is used for serialized objects, and tells the
-    ResXResourceReader how to depersist the object. This is currently not
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
     extensible. For a given mimetype the value must be set accordingly:
-
-    Note - application/x-microsoft.net.object.binary.base64 is the format
-    that the ResXResourceWriter will generate, however the reader can
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
     read any of the formats listed below.
-
+    
     mimetype: application/x-microsoft.net.object.binary.base64
-    value   : The object must be serialized with
+    value   : The object must be serialized with 
             : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
             : and then encoded with base64 encoding.
-
+    
     mimetype: application/x-microsoft.net.object.soap.base64
-    value   : The object must be serialized with
+    value   : The object must be serialized with 
             : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
             : and then encoded with base64 encoding.
 
     mimetype: application/x-microsoft.net.object.bytearray.base64
-    value   : The object must be serialized into a byte array
+    value   : The object must be serialized into a byte array 
             : using a System.ComponentModel.TypeConverter
             : and then encoded with base64 encoding.
     -->
@@ -307,7 +307,7 @@
     <value>Fichier téléchargé avec succès</value>
   </data>
   <data name="FileManager_NewFolder" xml:space="preserve">
-	  <value>Nouveau dossier</value>
+    <value>Nouveau dossier</value>
   </data>
   <data name="FileManager_Upload" xml:space="preserve">
     <value>Téléverser</value>
@@ -460,7 +460,7 @@
     <value>Créer</value>
   </data>
   <data name="FileManager_ButtonSave" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="FileManager_HeaderNewFolder" xml:space="preserve">
     <value>Dossier</value>
@@ -584,7 +584,7 @@
   </data>
   <data name="FileManager_Folder" xml:space="preserve">
     <value>Dossier</value>
-  </data>  
+  </data>
   <data name="Chart_Pan" xml:space="preserve">
     <value>La poêle</value>
   </data>
@@ -619,16 +619,16 @@
     <value>Zoom</value>
   </data>
   <data name="Maps_ZoomIn" xml:space="preserve">
-      <value>Agrandir</value>
+    <value>Agrandir</value>
   </data>
   <data name="Maps_ZoomOut" xml:space="preserve">
-      <value>Dézoomer</value>
+    <value>Dézoomer</value>
   </data>
   <data name="Maps_Reset" xml:space="preserve">
-      <value>Réinitialiser</value>
+    <value>Réinitialiser</value>
   </data>
   <data name="Maps_Pan" xml:space="preserve">
-      <value>La poêle</value>
+    <value>La poêle</value>
   </data>
   <data name="Gantt_EmptyRecord" xml:space="preserve">
     <value>Aucun enregistrement à afficher</value>
@@ -709,7 +709,7 @@
     <value>Informations sur la tâche</value>
   </data>
   <data name="Gantt_SaveButton" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="Gantt_Add" xml:space="preserve">
     <value>Ajouter</value>
@@ -838,7 +838,7 @@
     <value>Convertir</value>
   </data>
   <data name="Gantt_Save" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="Gantt_Above" xml:space="preserve">
     <value>Au dessus</value>
@@ -1927,7 +1927,7 @@
     <value>Fermer</value>
   </data>
   <data name="InPlaceEditor_Save" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="InPlaceEditor_Cancel" xml:space="preserve">
     <value>Annuler</value>
@@ -2023,7 +2023,7 @@
     <value>Réinitialiser</value>
   </data>
   <data name="ImageEditor_SaveBtnTooltip" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="ImageEditor_UndoTooltip" xml:space="preserve">
     <value>annuler</value>
@@ -2290,7 +2290,7 @@
     <value>Voulez-vous vraiment supprimer cette carte?</value>
   </data>
   <data name="Kanban_Save" xml:space="preserve">
-    <value>sauver</value>
+    <value>Sauver</value>
   </data>
   <data name="Kanban_Delete" xml:space="preserve">
     <value>Effacer</value>
@@ -3046,7 +3046,7 @@
     <value>Aucun enregistrement sélectionné pour l'opération de suppression</value>
   </data>
   <data name="Grid_SaveButton" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="Grid_OKButton" xml:space="preserve">
     <value>D'accord</value>
@@ -3661,10 +3661,10 @@
     <value>Deux occurrences du même événement ne peuvent pas se produire le même jour.</value>
   </data>
   <data name="Schedule_Save" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="Schedule_SaveButton" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="Schedule_SelectedItems" xml:space="preserve">
     <value>Articles sélectionnés</value>
@@ -4096,17 +4096,17 @@
     <value>Aller à la page</value>
   </data>
   <data name="PdfViewer_NoMatches" xml:space="preserve">
-   <value>La visionneuse a terminé la recherche du document. Aucune correspondance n'a été trouvée.</value>
- </data>
+    <value>La visionneuse a terminé la recherche du document. Aucune correspondance n'a été trouvée.</value>
+  </data>
   <data name="PdfViewer_NoMoreMatches" xml:space="preserve">
-   <value>La visionneuse a terminé la recherche du document. Aucune autre correspondance n'a été trouvée.</value>
- </data>
+    <value>La visionneuse a terminé la recherche du document. Aucune autre correspondance n'a été trouvée.</value>
+  </data>
   <data name="PdfViewer_NoSearchMatches" xml:space="preserve">
-   <value>Aucune correspondance trouvée</value>
- </data>
+    <value>Aucune correspondance trouvée</value>
+  </data>
   <data name="PdfViewer_NoMoreSearchMatches" xml:space="preserve">
-   <value>Aucune autre correspondance trouvée</value>
- </data>
+    <value>Aucune autre correspondance trouvée</value>
+  </data>
   <data name="PdfViewer_Undo" xml:space="preserve">
     <value>annuler</value>
   </data>
@@ -5365,7 +5365,7 @@
     <value>Type de format</value>
   </data>
   <data name="DocumentEditor_Save" xml:space="preserve">
-    <value>sauvegarder</value>
+    <value>Sauvegarder</value>
   </data>
   <data name="DocumentEditor_Navigation" xml:space="preserve">
     <value>La navigation</value>
@@ -5884,188 +5884,188 @@
     <value>Continuer avec le suivant</value>
   </data>
   <data name="DocumentEditor_ScreenTip" xml:space="preserve">
-       <value>Texte de l'info-bulle</value>
-</data>
+    <value>Texte de l'info-bulle</value>
+  </data>
   <data name="DocumentEditor_KeepSource" xml:space="preserve">
-       <value>Conserver la mise en forme source</value>
-</data>
+    <value>Conserver la mise en forme source</value>
+  </data>
   <data name="DocumentEditor_DestinationFormat" xml:space="preserve">
-       <value>Faire correspondre le format de destination</value>
-</data>
+    <value>Faire correspondre le format de destination</value>
+  </data>
   <data name="DocumentEditor_CommentsOnly" xml:space="preserve">
-       <value>Vous ne pouvez insérer des commentaires que dans cette région.</value>
-</data>
+    <value>Vous ne pouvez insérer des commentaires que dans cette région.</value>
+  </data>
   <data name="DocumentEditor_RowRange" xml:space="preserve">
-       <value>Le nombre de lignes doit être compris entre 1 et 32767</value>
-</data>
+    <value>Le nombre de lignes doit être compris entre 1 et 32767</value>
+  </data>
   <data name="DocumentEditor_ColumnRange" xml:space="preserve">
-       <value>Le nombre de colonnes doit être compris entre 1 et 63</value>
-</data>
+    <value>Le nombre de colonnes doit être compris entre 1 et 63</value>
+  </data>
   <data name="DocumentEditor_Information" xml:space="preserve">
-       <value>Informations</value>
-</data>
+    <value>Informations</value>
+  </data>
   <data name="DocumentEditor_Dot" xml:space="preserve">
-       <value>Point</value>
-</data>
+    <value>Point</value>
+  </data>
   <data name="DocumentEditor_DashSmallGap" xml:space="preserve">
-       <value>Tiret petit écart</value>
-</data>
+    <value>Tiret petit écart</value>
+  </data>
   <data name="DocumentEditor_DashDot" xml:space="preserve">
-       <value>Tiret Point</value>
-</data>
+    <value>Tiret Point</value>
+  </data>
   <data name="DocumentEditor_ThinThickSmallGap" xml:space="preserve">
-       <value>Mince Épais Petit espace</value>
-</data>
+    <value>Mince Épais Petit espace</value>
+  </data>
   <data name="DocumentEditor_ThickThinSmallGap" xml:space="preserve">
-       <value>Épais Mince Petit Écart</value>
-</data>
+    <value>Épais Mince Petit Écart</value>
+  </data>
   <data name="DocumentEditor_ThickThinMediumGap" xml:space="preserve">
-       <value>Épais Mince Moyen Écart</value>
-</data>
+    <value>Épais Mince Moyen Écart</value>
+  </data>
   <data name="DocumentEditor_ThickThinLargeGap" xml:space="preserve">
-       <value>Épais Mince Grand Espace</value>
-</data>
+    <value>Épais Mince Grand Espace</value>
+  </data>
   <data name="DocumentEditor_SingleWavy" xml:space="preserve">
-       <value>Simple ondulé</value>
-</data>
+    <value>Simple ondulé</value>
+  </data>
   <data name="DocumentEditor_DoubleWavy" xml:space="preserve">
-       <value>Double ondulé</value>
-</data>
+    <value>Double ondulé</value>
+  </data>
   <data name="DocumentEditor_Inset" xml:space="preserve">
-       <value>Encart</value>
-</data>
+    <value>Encart</value>
+  </data>
   <data name="DocumentEditor_DashLargeGap" xml:space="preserve">
-       <value>Tiret grand écart</value>
-</data>
+    <value>Tiret grand écart</value>
+  </data>
   <data name="DocumentEditor_DashDotDot" xml:space="preserve">
-       <value>Tiret Point Point</value>
-</data>
+    <value>Tiret Point Point</value>
+  </data>
   <data name="DocumentEditor_Triple" xml:space="preserve">
-       <value>Tripler</value>
-</data>
+    <value>Tripler</value>
+  </data>
   <data name="DocumentEditor_ThinThickThinSmallGap" xml:space="preserve">
-       <value>Mince Épais Mince Petit espace</value>
-</data>
+    <value>Mince Épais Mince Petit espace</value>
+  </data>
   <data name="DocumentEditor_ThinThickThinMediumGap" xml:space="preserve">
-       <value>Mince Épais Mince Moyen Écart</value>
-</data>
+    <value>Mince Épais Mince Moyen Écart</value>
+  </data>
   <data name="DocumentEditor_ThinThickThinLargeGap" xml:space="preserve">
-       <value>Mince Épais Mince Grand Espace</value>
-</data>
+    <value>Mince Épais Mince Grand Espace</value>
+  </data>
   <data name="DocumentEditor_DashDotStroked" xml:space="preserve">
-       <value>Tiret Point Stroke</value>
-</data>
+    <value>Tiret Point Stroke</value>
+  </data>
   <data name="DocumentEditor_Engrave3D" xml:space="preserve">
-       <value>Graver3D</value>
-</data>
+    <value>Graver3D</value>
+  </data>
   <data name="DocumentEditor_Thick" xml:space="preserve">
-       <value>Épais</value>
-</data>
+    <value>Épais</value>
+  </data>
   <data name="DocumentEditor_Outset" xml:space="preserve">
-       <value>Début</value>
-</data>
+    <value>Début</value>
+  </data>
   <data name="DocumentEditor_Emboss3D" xml:space="preserve">
-       <value>Gaufrage 3D</value>
-</data>
+    <value>Gaufrage 3D</value>
+  </data>
   <data name="DocumentEditor_ThinThickLargeGap" xml:space="preserve">
-       <value>Mince Épais Grand espace</value>
-</data>
+    <value>Mince Épais Grand espace</value>
+  </data>
   <data name="DocumentEditor_ThinThickMediumGap" xml:space="preserve">
-       <value>Fin Épais Moyen Écart</value>
-</data>
+    <value>Fin Épais Moyen Écart</value>
+  </data>
   <data name="DocumentEditor_RegularText" xml:space="preserve">
-       <value>Texte normal</value>
-</data>
+    <value>Texte normal</value>
+  </data>
   <data name="DocumentEditor_Date" xml:space="preserve">
-       <value>Date</value>
-</data>
+    <value>Date</value>
+  </data>
   <data name="DocumentEditor_Uppercase" xml:space="preserve">
-       <value>Majuscule</value>
-</data>
+    <value>Majuscule</value>
+  </data>
   <data name="DocumentEditor_Lowercase" xml:space="preserve">
-       <value>Minuscule</value>
-</data>
+    <value>Minuscule</value>
+  </data>
   <data name="DocumentEditor_FirstCapital" xml:space="preserve">
-       <value>Première capitale</value>
-</data>
+    <value>Première capitale</value>
+  </data>
   <data name="DocumentEditor_Titlecase" xml:space="preserve">
-       <value>Casse du titre</value>
-</data>
+    <value>Casse du titre</value>
+  </data>
   <data name="DocumentEditor_MoveFrom" xml:space="preserve">
-       <value>Déplacer de</value>
-</data>
+    <value>Déplacer de</value>
+  </data>
   <data name="DocumentEditor_MoveTo" xml:space="preserve">
-       <value>Déménager à</value>
-</data>
+    <value>Déménager à</value>
+  </data>
   <data name="DocumentEditor_Px" xml:space="preserve">
-       <value>pixels</value>
-</data>
+    <value>pixels</value>
+  </data>
   <data name="DocumentEditor_ReadOnlyProtection" xml:space="preserve">
-       <value>Vous pouvez éditer dans cette région.</value>
-</data>
+    <value>Vous pouvez éditer dans cette région.</value>
+  </data>
   <data name="DocumentEditor_SectionBreakNextPage" xml:space="preserve">
-<value>Saut de section (page suivante)</value>
-</data>
+    <value>Saut de section (page suivante)</value>
+  </data>
   <data name="DocumentEditor_PageBreak" xml:space="preserve">
-<value>Saut de page</value>
-</data>
+    <value>Saut de page</value>
+  </data>
   <data name="DocumentEditor_ColumnBreak" xml:space="preserve">
-<value>Saut de colonne</value>
-</data>
+    <value>Saut de colonne</value>
+  </data>
   <data name="DocumentEditor_One" xml:space="preserve">
-<value>Une</value>
-</data>
+    <value>Une</value>
+  </data>
   <data name="DocumentEditor_Two" xml:space="preserve">
-<value>Deux</value>
-</data>
+    <value>Deux</value>
+  </data>
   <data name="DocumentEditor_Three" xml:space="preserve">
-<value>Trois</value>
-</data>
+    <value>Trois</value>
+  </data>
   <data name="DocumentEditor_Presets" xml:space="preserve">
-<value>Préconfigurations</value>
-</data>
+    <value>Préconfigurations</value>
+  </data>
   <data name="DocumentEditor_Columns" xml:space="preserve">
-<value>Colonnes</value>
-</data>
+    <value>Colonnes</value>
+  </data>
   <data name="DocumentEditor_SplitToColumns" xml:space="preserve">
-<value>Divisez votre texte en deux colonnes ou plus</value>
-</data>
+    <value>Divisez votre texte en deux colonnes ou plus</value>
+  </data>
   <data name="DocumentEditor_LineBetweenColumn" xml:space="preserve">
-<value>Ligne entre colonne</value>
-</data>
+    <value>Ligne entre colonne</value>
+  </data>
   <data name="DocumentEditor_WidthAndSpacing" xml:space="preserve">
-<value>Largeur et espacement</value>
-</data>
+    <value>Largeur et espacement</value>
+  </data>
   <data name="DocumentEditor_EqualColumnWidth" xml:space="preserve">
-<value>Largeur de colonne égale</value>
-</data>
+    <value>Largeur de colonne égale</value>
+  </data>
   <data name="DocumentEditor_Column" xml:space="preserve">
-<value>Colonne</value>
-</data>
+    <value>Colonne</value>
+  </data>
   <data name="DocumentEditor_SectionBreakContinuous" xml:space="preserve">
-<value>Saut de section (continu)</value>
-</data>
+    <value>Saut de section (continu)</value>
+  </data>
   <data name="DocumentEditor_PasteContentDialog" xml:space="preserve">
-  <value>En raison de la politique de sécurité du navigateur, le collage à partir du presse-papiers du système est limité. Sinon, utilisez le raccourci clavier</value>
-</data>
+    <value>En raison de la politique de sécurité du navigateur, le collage à partir du presse-papiers du système est limité. Sinon, utilisez le raccourci clavier</value>
+  </data>
   <data name="DocumentEditor_PasteCheckBoxContentDialog" xml:space="preserve">
-  <value>Ne plus afficher</value>
-</data>
+    <value>Ne plus afficher</value>
+  </data>
   <data name="DocumentEditor_SelectionLocked" xml:space="preserve">
-  <value>Vous ne pouvez pas effectuer cette modification car la sélection est verrouillée</value>
-</data>
+    <value>Vous ne pouvez pas effectuer cette modification car la sélection est verrouillée</value>
+  </data>
   <data name="DocumentEditorContainer_Columns" xml:space="preserve">
-<value>Colonnes</value>
-</data>
+    <value>Colonnes</value>
+  </data>
   <data name="DocumentEditorContainer_ShowHiddenMarks" xml:space="preserve">
-<value>Afficher les caractères cachés comme les espaces, les tabulations, les marques de paragraphe et les sauts.(Ctrl + *)</value>
-</data>
+    <value>Afficher les caractères cachés comme les espaces, les tabulations, les marques de paragraphe et les sauts.(Ctrl + *)</value>
+  </data>
   <data name="DocumentEditorContainer_RegularTooltip" xml:space="preserve">
-       <value>Régulier</value>
-</data>
+    <value>Régulier</value>
+  </data>
   <data name="DocumentEditorContainer_BoldItalicTooltip" xml:space="preserve">
-       <value>Gras italique</value>
-</data>
+    <value>Gras italique</value>
+  </data>
   <data name="DocumentEditorContainer_New" xml:space="preserve">
     <value>Nouveau</value>
   </data>
@@ -6549,7 +6549,7 @@
     <value>Vous pouvez effectuer des modifications dans cette région, mais toutes les modifications seront suivies</value>
   </data>
   <data name="DocumentEditor_UnsupportedFormat" xml:space="preserve">
-  	<value>Le format de fichier que vous avez sélectionné n'est pas pris en charge. Veuillez choisir un format valide.</value>
+    <value>Le format de fichier que vous avez sélectionné n'est pas pris en charge. Veuillez choisir un format valide.</value>
   </data>
   <data name="DocumentEditor_InvalidFile" xml:space="preserve">
     <value>Un problème est survenu lors de l'ouverture de ce document</value>
@@ -6595,22 +6595,22 @@
   </data>
   <data name="DocumentEditorContainer_Changecase" xml:space="preserve">
     <value>Changer de cas</value>
-</data>
+  </data>
   <data name="DocumentEditorContainer_Uppercase" xml:space="preserve">
     <value>MAJUSCULE</value>
-</data>
+  </data>
   <data name="DocumentEditorContainer_Lowercase" xml:space="preserve">
     <value>Minuscule</value>
-</data>
+  </data>
   <data name="DocumentEditorContainer_SentenceCase" xml:space="preserve">
     <value>Cas de peine</value>
-</data>
+  </data>
   <data name="DocumentEditorContainer_CapitalizeEachWord" xml:space="preserve">
     <value>Mettre chaque mot en majuscule</value>
-</data>
+  </data>
   <data name="DocumentEditorContainer_ToggleCase" xml:space="preserve">
     <value>Basculer le cas</value>
-</data>
+  </data>
   <data name="Gantt_Touch_DialogTextOnClickingConnectorPoint" xml:space="preserve">
     <value>Choisissez l'autre tâche</value>
   </data>
@@ -6708,22 +6708,22 @@
     <value>Section</value>
   </data>
   <data name="DocumentEditor_OddPageHeader" xml:space="preserve">
-  <value>En-tête de page impaire</value>
+    <value>En-tête de page impaire</value>
   </data>
   <data name="DocumentEditor_OddPageFooter" xml:space="preserve">
-  <value>Pied de page impair</value>
+    <value>Pied de page impair</value>
   </data>
   <data name="DocumentEditor_EvenPageHeader" xml:space="preserve">
-  <value>En-tête de page pair</value>
+    <value>En-tête de page pair</value>
   </data>
   <data name="DocumentEditor_EvenPageFooter" xml:space="preserve">
-  <value>Pied de page pair</value>
+    <value>Pied de page pair</value>
   </data>
   <data name="DocumentEditor_FirstPageHeader" xml:space="preserve">
-  <value>En-tête de la première page</value>
+    <value>En-tête de la première page</value>
   </data>
   <data name="DocumentEditor_FirstPageFooter" xml:space="preserve">
-  <value>Pied de page de la première page</value>
+    <value>Pied de page de la première page</value>
   </data>
   <data name="DocumentEditor_And" xml:space="preserve">
     <value>et</value>
@@ -6750,83 +6750,83 @@
     <value>Déposez votre image ici ou</value>
   </data>
   <data name="DocumentEditorContainer_TabStopPosition" xml:space="preserve">
-<value>Position d'arrêt de tabulation</value>
-</data>
+    <value>Position d'arrêt de tabulation</value>
+  </data>
   <data name="DocumentEditorContainer_DefaultTabStops" xml:space="preserve">
-<value>Taquets de tabulation par défaut</value>
-</data>
+    <value>Taquets de tabulation par défaut</value>
+  </data>
   <data name="DocumentEditorContainer_TabStopsCleared" xml:space="preserve">
-<value>Les taquets de tabulation doivent être effacés</value>
-</data>
+    <value>Les taquets de tabulation doivent être effacés</value>
+  </data>
   <data name="DocumentEditorContainer_Tabs" xml:space="preserve">
-<value>Onglets</value>
-</data>
+    <value>Onglets</value>
+  </data>
   <data name="DocumentEditor_Set" xml:space="preserve">
-<value>Ensemble</value>
-</data>
+    <value>Ensemble</value>
+  </data>
   <data name="DocumentEditor_Clear" xml:space="preserve">
-<value>Clair</value>
-</data>
+    <value>Clair</value>
+  </data>
   <data name="DocumentEditor_ClearAll" xml:space="preserve">
-<value>Tout effacer</value>
-</data>
+    <value>Tout effacer</value>
+  </data>
   <data name="DocumentEditor_Decimal" xml:space="preserve">
-<value>Décimal</value>
-</data>
+    <value>Décimal</value>
+  </data>
   <data name="DocumentEditor_Bar" xml:space="preserve">
-<value>Bar</value>
-</data>
+    <value>Bar</value>
+  </data>
   <data name="DocumentEditorContainer_Alignment" xml:space="preserve">
-<value>Alignement</value>
-</data>
+    <value>Alignement</value>
+  </data>
   <data name="DocumentEditorContainer_Leader" xml:space="preserve">
-<value>Chef</value>
-</data>
+    <value>Chef</value>
+  </data>
   <data name="DocumentEditorContainer_All" xml:space="preserve">
-<value>Tous</value>
-</data>
+    <value>Tous</value>
+  </data>
   <data name="DocumentEditor_BottomMargin" xml:space="preserve">
-<value>Marge inférieure</value>
-</data>
+    <value>Marge inférieure</value>
+  </data>
   <data name="DocumentEditor_FirstLineIndent" xml:space="preserve">
-<value>Retrait de première ligne</value>
-</data>
+    <value>Retrait de première ligne</value>
+  </data>
   <data name="DocumentEditor_HangingIndent" xml:space="preserve">
-<value>Retrait suspendu</value>
-</data>
+    <value>Retrait suspendu</value>
+  </data>
   <data name="DocumentEditor_LeftIndent" xml:space="preserve">
-<value>Retrait gauche</value>
-</data>
+    <value>Retrait gauche</value>
+  </data>
   <data name="DocumentEditor_LeftMargin" xml:space="preserve">
-<value>Marge de gauche</value>
-</data>
+    <value>Marge de gauche</value>
+  </data>
   <data name="DocumentEditor_MoveTableColumn" xml:space="preserve">
-<value>Déplacer la colonne du tableau</value>
-</data>
+    <value>Déplacer la colonne du tableau</value>
+  </data>
   <data name="DocumentEditor_RightIndent" xml:space="preserve">
-<value>Retrait à droite</value>
-</data>
+    <value>Retrait à droite</value>
+  </data>
   <data name="DocumentEditor_RightMargin" xml:space="preserve">
-<value>Marge droite</value>
-</data>
+    <value>Marge droite</value>
+  </data>
   <data name="DocumentEditor_TopMargin" xml:space="preserve">
-<value>Marge supérieure</value>
-</data>
+    <value>Marge supérieure</value>
+  </data>
   <data name="DocumentEditor_LeftTab" xml:space="preserve">
-<value>Onglet gauche</value>
-</data>
+    <value>Onglet gauche</value>
+  </data>
   <data name="DocumentEditor_CenterTab" xml:space="preserve">
-<value>Onglet Centre</value>
-</data>
+    <value>Onglet Centre</value>
+  </data>
   <data name="DocumentEditor_RightTab" xml:space="preserve">
-<value>Onglet droit</value>
-</data>
+    <value>Onglet droit</value>
+  </data>
   <data name="DocumentEditor_DecimalTab" xml:space="preserve">
-<value>Onglet décimal</value>
-</data>
+    <value>Onglet décimal</value>
+  </data>
   <data name="DocumentEditor_BarTab" xml:space="preserve">
-<value>Onglet barre</value>
-</data>
+    <value>Onglet barre</value>
+  </data>
   <data name="ImageEditor_OkBtnTooltip" xml:space="preserve">
     <value>Appliquer</value>
   </data>
@@ -7046,7 +7046,7 @@
   <data name="Spreadsheet_ANDFormula" xml:space="preserve">
     <value>Renvoie VRAI si tous ses arguments sont VRAI</value>
   </data>
-    <data name="Spreadsheet_AREAS" xml:space="preserve">
+  <data name="Spreadsheet_AREAS" xml:space="preserve">
     <value>Renvoie le nombre de zones dans une référence</value>
   </data>
   <data name="Spreadsheet_ARRAYTOTEXT" xml:space="preserve">
@@ -7316,7 +7316,7 @@
   <data name="Spreadsheet_DAY" xml:space="preserve">
     <value>Convertit un numéro de série en jour du mois</value>
   </data>
-    <data name="Spreadsheet_FORECAST" xml:space="preserve">
+  <data name="Spreadsheet_FORECAST" xml:space="preserve">
     <value>Renvoie une valeur selon une tendance linéaire</value>
   </data>
   <data name="Spreadsheet_FV" xml:space="preserve">
@@ -7989,10 +7989,10 @@
     <value>Calculer le classeur</value>
   </data>
   <data name="Spreadsheet_Description" xml:space="preserve">
-      <value>Description</value>
+    <value>Description</value>
   </data>
   <data name="Spreadsheet_PickCategory" xml:space="preserve">
-      <value>Choisissez une catégorie</value>
+    <value>Choisissez une catégorie</value>
   </data>
   <data name="Spreadsheet_AllUsers" xml:space="preserve">
     <value>Autoriser tous les utilisateurs de cette feuille de calcul à</value>
@@ -8540,10 +8540,10 @@
   <data name="Spreadsheet_AlignCenter" xml:space="preserve">
     <value>AlignCenter</value>
   </data>
-    <data name="Spreadsheet_AlignLeft" xml:space="preserve">
+  <data name="Spreadsheet_AlignLeft" xml:space="preserve">
     <value>Aligner à gauche</value>
   </data>
-   <data name="Spreadsheet_AlignRight" xml:space="preserve">
+  <data name="Spreadsheet_AlignRight" xml:space="preserve">
     <value>Aligner à droite</value>
   </data>
   <data name="Spreadsheet_AlignTop" xml:space="preserve">
@@ -8552,7 +8552,7 @@
   <data name="Spreadsheet_AlignMiddle" xml:space="preserve">
     <value>Aligner au milieu</value>
   </data>
-    <data name="Spreadsheet_Arial" xml:space="preserve">
+  <data name="Spreadsheet_Arial" xml:space="preserve">
     <value>Arial</value>
   </data>
   <data name="Spreadsheet_Calibri" xml:space="preserve">
@@ -8573,7 +8573,7 @@
   <data name="Spreadsheet_ChangeCase" xml:space="preserve">
     <value>Changer de casse</value>
   </data>
-    <data name="Spreadsheet_ChooseTime" xml:space="preserve">
+  <data name="Spreadsheet_ChooseTime" xml:space="preserve">
     <value>Choisissez le temps</value>
   </data>
   <data name="Spreadsheet_Hide" xml:space="preserve">
@@ -8603,34 +8603,34 @@
   <data name="Spreadsheet_Value" xml:space="preserve">
     <value>Valeur</value>
   </data>
-    <data name="Spreadsheet_Currency" xml:space="preserve">
+  <data name="Spreadsheet_Currency" xml:space="preserve">
     <value>Devise</value>
   </data>
-   <data name="Spreadsheet_ExcelExport" xml:space="preserve">
+  <data name="Spreadsheet_ExcelExport" xml:space="preserve">
     <value>Exportation Excel</value>
   </data>
-    <data name="Spreadsheet_Custom" xml:space="preserve">
+  <data name="Spreadsheet_Custom" xml:space="preserve">
     <value>Coutume</value>
   </data>
   <data name="Spreadsheet_NumberFormat" xml:space="preserve">
     <value>Format de nombre</value>
   </data>
-    <data name="Spreadsheet_CustomSort" xml:space="preserve">
+  <data name="Spreadsheet_CustomSort" xml:space="preserve">
     <value>Tri personnalisé</value>
   </data>
-    <data name="Spreadsheet_DataOperations" xml:space="preserve">
+  <data name="Spreadsheet_DataOperations" xml:space="preserve">
     <value>Opérations de données</value>
   </data>
-    <data name="Spreadsheet_DownloadPDF" xml:space="preserve">
+  <data name="Spreadsheet_DownloadPDF" xml:space="preserve">
     <value>Télécharger le PDF</value>
   </data>
-    <data name="Spreadsheet_Fraction" xml:space="preserve">
+  <data name="Spreadsheet_Fraction" xml:space="preserve">
     <value>Fraction</value>
   </data>
   <data name="Spreadsheet_General" xml:space="preserve">
     <value>Général</value>
   </data>
-    <data name="Spreadsheet_Impact" xml:space="preserve">
+  <data name="Spreadsheet_Impact" xml:space="preserve">
     <value>Impact</value>
   </data>
   <data name="Spreadsheet_Justify" xml:space="preserve">
@@ -8639,7 +8639,7 @@
   <data name="Spreadsheet_InsertRowBelow" xml:space="preserve">
     <value>Insérer une ligne ci-dessous</value>
   </data>
-    <data name="Spreadsheet_KeepSourceFormat" xml:space="preserve">
+  <data name="Spreadsheet_KeepSourceFormat" xml:space="preserve">
     <value>Conserver le format source</value>
   </data>
   <data name="Spreadsheet_MergeFormat" xml:space="preserve">
@@ -8657,13 +8657,13 @@
   <data name="Spreadsheet_Percentage" xml:space="preserve">
     <value>Pourcentage</value>
   </data>
-    <data name="Spreadsheet_Print" xml:space="preserve">
+  <data name="Spreadsheet_Print" xml:space="preserve">
     <value>Imprimer</value>
   </data>
   <data name="Spreadsheet_Scientific" xml:space="preserve">
     <value>Scientifique</value>
   </data>
-    <data name="Spreadsheet_SegoePrint" xml:space="preserve">
+  <data name="Spreadsheet_SegoePrint" xml:space="preserve">
     <value>Impression Segoe</value>
   </data>
   <data name="Spreadsheet_SegoeScript" xml:space="preserve">
@@ -8735,90 +8735,90 @@
   <data name="RichTextEditor_SlashMenuHeading1" xml:space="preserve">
     <value>Titre 1</value>
   </data>
-<data name="RichTextEditor_SlashMenuHeading2" xml:space="preserve">
+  <data name="RichTextEditor_SlashMenuHeading2" xml:space="preserve">
     <value>Titre 2</value>
-</data>
-<data name="RichTextEditor_SlashMenuHeading3" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuHeading3" xml:space="preserve">
     <value>Titre 3</value>
-</data>
-<data name="RichTextEditor_SlashMenuHeading4" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuHeading4" xml:space="preserve">
     <value>Titre 4</value>
-</data>
-<data name="RichTextEditor_SlashMenuParagraph" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuParagraph" xml:space="preserve">
     <value>Paragraphe</value>
-</data>
-<data name="RichTextEditor_SlashMenuBlockQuote" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuBlockQuote" xml:space="preserve">
     <value>Citation de bloc</value>
-</data>
-<data name="RichTextEditor_SlashMenuOrderedList" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuOrderedList" xml:space="preserve">
     <value>Liste ordonnée</value>
-</data>
-<data name="RichTextEditor_SlashMenuUnorderedList" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuUnorderedList" xml:space="preserve">
     <value>Liste non ordonnée</value>
-</data>
-<data name="RichTextEditor_SlashMenuCodeBlock" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuCodeBlock" xml:space="preserve">
     <value>Bloc de code</value>
-</data>
-<data name="RichTextEditor_SlashMenuTable" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuTable" xml:space="preserve">
     <value>Tableau</value>
-</data>
-<data name="RichTextEditor_SlashMenuImage" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuImage" xml:space="preserve">
     <value>Image</value>
-</data>
-<data name="RichTextEditor_SlashMenuAudio" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuAudio" xml:space="preserve">
     <value>Audio</value>
-</data>
-<data name="RichTextEditor_SlashMenuVideo" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuVideo" xml:space="preserve">
     <value>Vidéo</value>
-</data>
-<data name="RichTextEditor_SlashMenuLink" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuLink" xml:space="preserve">
     <value>Lien</value>
-</data>
-<data name="RichTextEditor_SlashMenuHeading1Description" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuHeading1Description" xml:space="preserve">
     <value>Utilisez-le pour un en-tête ou un titre de niveau supérieur.</value>
-</data>
-<data name="RichTextEditor_SlashMenuHeading2Description" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuHeading2Description" xml:space="preserve">
     <value>Utilisez-le pour les sections clés.</value>
-</data>
-<data name="RichTextEditor_SlashMenuHeading3Description" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuHeading3Description" xml:space="preserve">
     <value>Utilisez-le pour les sous-sections et les titres de groupe.</value>
-</data>
-<data name="RichTextEditor_SlashMenuHeading4Description" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuHeading4Description" xml:space="preserve">
     <value>Utilisez-le pour les points clés des sous-thèmes.</value>
-</data>
-<data name="RichTextEditor_SlashMenuParagraphDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuParagraphDescription" xml:space="preserve">
     <value>Écrire avec des paragraphes.</value>
-</data>
-<data name="RichTextEditor_SlashMenuBlockQuoteDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuBlockQuoteDescription" xml:space="preserve">
     <value>Créez une citation ou une citation.</value>
-</data>
-<data name="RichTextEditor_SlashMenuOrderedListDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuOrderedListDescription" xml:space="preserve">
     <value>Créez une liste ordonnée.</value>
-</data>
-<data name="RichTextEditor_SlashMenuUnorderedListDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuUnorderedListDescription" xml:space="preserve">
     <value>Créez une liste non ordonnée.</value>
-</data>
-<data name="RichTextEditor_SlashMenuCodeBlockDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuCodeBlockDescription" xml:space="preserve">
     <value>Créez un bloc de code préformaté.</value>
-</data>
-<data name="RichTextEditor_SlashMenuTableDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuTableDescription" xml:space="preserve">
     <value>Insérez un tableau.</value>
-</data>
-<data name="RichTextEditor_SlashMenuImageDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuImageDescription" xml:space="preserve">
     <value>Insérez une image.</value>
-</data>
-<data name="RichTextEditor_SlashMenuAudioDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuAudioDescription" xml:space="preserve">
     <value>Insérez un audio.</value>
-</data>
-<data name="RichTextEditor_SlashMenuVideoDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuVideoDescription" xml:space="preserve">
     <value>Insérez une vidéo.</value>
-</data>
-<data name="RichTextEditor_SlashMenuLinkDescription" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_SlashMenuLinkDescription" xml:space="preserve">
     <value>Insérez un lien.</value>
-</data>
-<data name="RichTextEditor_HorizontalLine" xml:space="preserve">
+  </data>
+  <data name="RichTextEditor_HorizontalLine" xml:space="preserve">
     <value>Ligne Horizontale</value>
-</data>
+  </data>
   <data name="RichTextEditor_CodeBlock" xml:space="preserve">
     <value>Insérer un bloc de code</value>
   </data>
@@ -8871,31 +8871,31 @@
     <value>Marquer pour caviarder</value>
   </data>
   <data name="PdfViewer_RedactPages" xml:space="preserve">
-      <value>Caviarder les pages</value>
+    <value>Caviarder les pages</value>
   </data>
   <data name="PdfViewer_RedactionPanel" xml:space="preserve">
-      <value>Panneau de caviardage</value>
+    <value>Panneau de caviardage</value>
   </data>
   <data name="PdfViewer_Redact" xml:space="preserve">
-      <value>Caviarder</value>
+    <value>Caviarder</value>
   </data>
   <data name="PdfViewer_Redaction" xml:space="preserve">
-      <value>Caviardage</value>
+    <value>Caviardage</value>
   </data>
   <data name="PdfViewer_OverlayText" xml:space="preserve">
-      <value>Texte en superposition</value>
+    <value>Texte en superposition</value>
   </data>
   <data name="PdfViewer_RepeatText" xml:space="preserve">
-      <value>Répéter le texte</value>
+    <value>Répéter le texte</value>
   </data>
   <data name="PdfViewer_UseOverlayText" xml:space="preserve">
-      <value>Utiliser le texte en superposition</value>
+    <value>Utiliser le texte en superposition</value>
   </data>
   <data name="PdfViewer_OutlineColor" xml:space="preserve">
-      <value>Couleur du contour</value>
+    <value>Couleur du contour</value>
   </data>
   <data name="PdfViewer_FillOpacity" xml:space="preserve">
-      <value>Opacité du remplissage</value>
+    <value>Opacité du remplissage</value>
   </data>
   <data name="PdfViewer_MarkPageRange" xml:space="preserve">
     <value>Marquer la plage de pages</value>
@@ -8928,10 +8928,10 @@
     <value>Développer la barre d'outils</value>
   </data>
   <data name="Spreadsheet_EmptyFileName" xml:space="preserve">
-   <value>Le nom de fichier ne peut pas être vide.</value>
+    <value>Le nom de fichier ne peut pas être vide.</value>
   </data>
   <data name="Spreadsheet_InvalidFileNameMessage" xml:space="preserve">
-   <value>Utilisez un nom qui n'inclut pas ces caractères : \ / : * ? " |</value>
+    <value>Utilisez un nom qui n'inclut pas ces caractères : \ / : * ? " |</value>
   </data>
   <data name="Spreadsheet_CircularReference" xml:space="preserve">
     <value>Nous avons constaté que vous avez saisi une formule avec une référence circulaire.</value>
@@ -9018,94 +9018,94 @@
     <value>Effacer</value>
   </data>
   <data name="BlockEditor_Paragraph" xml:space="preserve">
-      <value>Écrivez quelque chose ou '/' pour les commandes.</value>
+    <value>Écrivez quelque chose ou '/' pour les commandes.</value>
   </data>
   <data name="BlockEditor_Heading1" xml:space="preserve">
-      <value>Titre 1</value>
+    <value>Titre 1</value>
   </data>
   <data name="BlockEditor_Heading2" xml:space="preserve">
-      <value>Titre 2</value>
+    <value>Titre 2</value>
   </data>
   <data name="BlockEditor_Heading3" xml:space="preserve">
-      <value>Titre 3</value>
+    <value>Titre 3</value>
   </data>
   <data name="BlockEditor_Heading4" xml:space="preserve">
-      <value>Titre 4</value>
+    <value>Titre 4</value>
   </data>
   <data name="BlockEditor_CollapsibleParagraph" xml:space="preserve">
-      <value>Paragraphe rétractable</value>
+    <value>Paragraphe rétractable</value>
   </data>
   <data name="BlockEditor_CollapsibleHeading1" xml:space="preserve">
-      <value>Titre rétractable 1</value>
+    <value>Titre rétractable 1</value>
   </data>
   <data name="BlockEditor_CollapsibleHeading2" xml:space="preserve">
-      <value>Titre rétractable 2</value>
+    <value>Titre rétractable 2</value>
   </data>
   <data name="BlockEditor_CollapsibleHeading3" xml:space="preserve">
-      <value>Titre rétractable 3</value>
+    <value>Titre rétractable 3</value>
   </data>
   <data name="BlockEditor_CollapsibleHeading4" xml:space="preserve">
-      <value>Titre rétractable 4</value>
+    <value>Titre rétractable 4</value>
   </data>
   <data name="BlockEditor_BulletList" xml:space="preserve">
-      <value>Ajouter un élément</value>
+    <value>Ajouter un élément</value>
   </data>
   <data name="BlockEditor_NumberedList" xml:space="preserve">
-      <value>Ajouter un élément</value>
+    <value>Ajouter un élément</value>
   </data>
   <data name="BlockEditor_Checklist" xml:space="preserve">
-      <value>Tâche</value>
+    <value>Tâche</value>
   </data>
   <data name="BlockEditor_Quote" xml:space="preserve">
-      <value>Écrire une citation</value>
+    <value>Écrire une citation</value>
   </data>
   <data name="BlockEditor_Callout" xml:space="preserve">
-      <value>Écrire une note</value>
+    <value>Écrire une note</value>
   </data>
   <data name="BlockEditor_AddIconTooltip" xml:space="preserve">
-      <value>Cliquez pour insérer ci-dessous</value>
+    <value>Cliquez pour insérer ci-dessous</value>
   </data>
   <data name="BlockEditor_DragIconTooltipActionMenu" xml:space="preserve">
-      <value>Cliquez pour ouvrir</value>
+    <value>Cliquez pour ouvrir</value>
   </data>
   <data name="BlockEditor_DragIconTooltip" xml:space="preserve">
-      <value>(Maintenez pour glisser)</value>
+    <value>(Maintenez pour glisser)</value>
   </data>
   <data name="BlockEditor_InsertLink" xml:space="preserve">
-      <value>Insérer un lien</value>
+    <value>Insérer un lien</value>
   </data>
   <data name="BlockEditor_LinkText" xml:space="preserve">
-      <value>Texte</value>
+    <value>Texte</value>
   </data>
   <data name="BlockEditor_LinkTextPlaceholder" xml:space="preserve">
-      <value>Texte du lien</value>
+    <value>Texte du lien</value>
   </data>
   <data name="BlockEditor_LinkUrl" xml:space="preserve">
-      <value>URL</value>
+    <value>URL</value>
   </data>
   <data name="BlockEditor_LinkUrlPlaceholder" xml:space="preserve">
-      <value>https://exemple.com</value>
+    <value>https://exemple.com</value>
   </data>
   <data name="BlockEditor_LinkTitle" xml:space="preserve">
-      <value>Titre</value>
+    <value>Titre</value>
   </data>
   <data name="BlockEditor_LinkTitlePlaceholder" xml:space="preserve">
-      <value>Titre du lien</value>
+    <value>Titre du lien</value>
   </data>
   <data name="BlockEditor_LinkOpenInNewWindow" xml:space="preserve">
-      <value>Ouvrir dans une nouvelle fenêtre</value>
+    <value>Ouvrir dans une nouvelle fenêtre</value>
   </data>
   <data name="BlockEditor_LinkInsert" xml:space="preserve">
-      <value>Insérer</value>
+    <value>Insérer</value>
   </data>
   <data name="BlockEditor_LinkRemove" xml:space="preserve">
-      <value>Supprimer</value>
+    <value>Supprimer</value>
   </data>
   <data name="BlockEditor_LinkCancel" xml:space="preserve">
-      <value>Annuler</value>
+    <value>Annuler</value>
   </data>
   <data name="BlockEditor_CodeCopyTooltip" xml:space="preserve">
-      <value>Copier le code</value>
+    <value>Copier le code</value>
   </data>
   <data name="ChartWizard_Export" xml:space="preserve">
     <value>Exporter</value>
@@ -9325,8 +9325,5 @@
   </data>
   <data name="DocumentEditor_Resolved" xml:space="preserve">
     <value>Résolu</value>
-  </data>
-  <data name="DocumentEditor_ClickToSeeThisComment" xml:space="preserve">
-    <value>Cliquez pour voir ce commentaire</value>
   </data>
 </root>

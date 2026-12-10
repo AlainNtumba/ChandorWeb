@@ -206,6 +206,7 @@ public partial class DepartmentMemberAddDialog
     public sealed class AddDepartmentMemberModel
     {
         [Required(ErrorMessage = "Ce champ est obligatoire.")]
+        [EmailAddress(ErrorMessage = "Le nom d'utilisateur doit être une adresse e-mail valide.")]
         public string Username { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Ce champ est obligatoire.")]
