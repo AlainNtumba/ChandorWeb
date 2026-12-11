@@ -1,5 +1,6 @@
 using ChandorAdmin.Interfaces.Api;
 using ChandorAdmin.Interfaces.Auth;
+using ChandorAdmin.Services.Auth;
 using ChandorProject.Shared.DTOs.MemberRole;
 using ChandorProject.Shared.DTOs.Permission;
 using Microsoft.AspNetCore.Components;
@@ -55,7 +56,7 @@ public partial class MemberRoleForm : IDisposable
 
             return permissions.Where(permission =>
                 !string.IsNullOrEmpty(permission.Code)
-                && StandardPermissionCodes.Contains(permission.Code));
+                && StandardPermissionCodes.Any(code => PermissionClaimMatcher.Matches(permission.Code, code)));
         }
     }
 

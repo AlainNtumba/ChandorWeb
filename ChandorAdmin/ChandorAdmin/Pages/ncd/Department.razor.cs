@@ -105,7 +105,8 @@ public partial class Department
 
     Task RunSearchAsync() => _gridRef?.SearchAsync(_searchValue) ?? Task.CompletedTask;
 
-    Task OpenAddDialogAsync() => _dialogRef?.ShowAddDialog(DepartmentId) ?? Task.CompletedTask;
+    Task OpenAddDialogAsync() =>
+        _canAdd ? _dialogRef?.ShowAddDialog(DepartmentId) ?? Task.CompletedTask : Task.CompletedTask;
 
     void OpenFilterMenu() => _filterRef?.ShowFilterMenu();
 

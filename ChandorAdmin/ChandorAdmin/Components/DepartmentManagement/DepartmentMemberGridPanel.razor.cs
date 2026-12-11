@@ -29,6 +29,7 @@ public partial class DepartmentMemberGridPanel
     ];
 
     bool _renderGrid;
+    bool _canDelete;
     Guid _loadedDepartmentId;
     string? _lastSearch;
 
@@ -92,21 +93,26 @@ public partial class DepartmentMemberGridPanel
 
     async Task AccessControlAsync()
     {
-        var canDelete = await UserPermissionService.HasPermissionAsync(
+        _canDelete = await UserPermissionService.HasPermissionAsync(
             DepartmentPermissionCodes.MemberDelete(DepartmentId));
 
-        if (canDelete)
-        {
-            Toolbaritems =
+        Toolbaritems = _canDelete
+            ?
             [
                 new ItemModel { Text = "Retirer", PrefixIcon = "e-delete e-icons", TooltipText = "Retirer", Id = "Delete", Disabled = true },
                 new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
+            ]
+            :
+            [
+                new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
             ];
-        }
     }
 
     public async Task RemoveMember(MemberDto member)
     {
+        if (!await UserPermissionService.HasPermissionAsync(DepartmentPermissionCodes.MemberDelete(DepartmentId)))
+            return;
+
         var delete = await srv.RemoveDepartmentMemberAsync(DepartmentId, member.Id);
 
         if (delete is not null && NotificationRef is not null)
@@ -153,7 +159,7 @@ public partial class DepartmentMemberGridPanel
             return;
         }
 
-        if (args.Item.Id != "Delete" || NotificationRef is null)
+        if (args.Item.Id != "Delete" || NotificationRef is null || !_canDelete)
             return;
 
         var selectedRecords = await MemberGridRef.GetSelectedRecordsAsync();

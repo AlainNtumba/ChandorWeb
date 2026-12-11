@@ -65,10 +65,9 @@ public partial class DepartmentCommissionGridPanel : IDisposable
             DepartmentPermissionCodes.MemberCreate(_departmentId),
             DepartmentPermissionCodes.SecretariatCreate(_departmentId));
 
-        if (!_hasPermissions)
-        {
-            _toolbarItems = DepartmentManagementGridSupport.ReadOnlyToolbarItems;
-        }
+        _toolbarItems = _hasPermissions
+            ? DepartmentManagementGridSupport.CrudToolbarItems
+            : DepartmentManagementGridSupport.ReadOnlyToolbarItems;
     }
 
     async Task OnDialogOpenedAsync(OpenEventArgs _)
@@ -120,6 +119,15 @@ public partial class DepartmentCommissionGridPanel : IDisposable
 
     async Task OnActionBeginAsync(ActionEventArgs<DepartmentTeamDto> args)
     {
+        if (!_hasPermissions && args.RequestType is Syncfusion.Blazor.Grids.Action.Add
+                or Syncfusion.Blazor.Grids.Action.BeginEdit
+                or Syncfusion.Blazor.Grids.Action.Save
+                or Syncfusion.Blazor.Grids.Action.Delete)
+        {
+            args.Cancel = true;
+            return;
+        }
+
         if (args.RequestType != Syncfusion.Blazor.Grids.Action.Save || _saving)
             return;
 
@@ -201,6 +209,9 @@ public partial class DepartmentCommissionGridPanel : IDisposable
             await _gridRef.ExportToExcelAsync();
             return;
         }
+
+        if (!_hasPermissions)
+            return;
 
         if (string.Equals(args.Item.Id, "Edit", StringComparison.OrdinalIgnoreCase))
         {
