@@ -140,9 +140,47 @@
     font-size: 14px;
 }
 
-    .reg-pointer.present:before {
+.reg-pointer.present:before {
         content: "\e727";
     }
+}
+
+/* Fix Syncfusion dropdown list item text color */
+.e-dropdownlist .e-list-item,
+.e-dropdownlist .e-list-item.e-hover,
+.e-dropdownlist .e-list-item.e-active,
+.e-dropdownlist .e-list-item.e-selected {
+    color: #0f172a !important;
+}
+
+.e-dropdownlist .e-list-parent .e-list-item,
+.e-dropdownlist .e-list-parent .e-list-item.e-hover,
+.e-dropdownlist .e-list-parent .e-list-item.e-active {
+    color: #0f172a !important;
+}
+
+/* Also fix the popup list */
+.e-drop-down-popup .e-list-item,
+.e-drop-down-popup .e-list-item.e-hover,
+.e-drop-down-popup .e-list-item.e-active,
+.e-drop-down-popup .e-list-item.e-selected {
+    color: #0f172a !important;
+}
+
+/* Fix dropdown popup z-index inside scheduler editor */
+.e-drop-down-popup {
+    z-index: 100000 !important;
+}
+
+.e-dropdownlist.e-popup-open .e-drop-down-popup {
+    z-index: 100000 !important;
+}
+
+/* Ensure dropdown list renders properly in scheduler editor */
+.e-schedule .e-drop-down-popup,
+.e-schedule-popup .e-drop-down-popup {
+    z-index: 100000 !important;
+}
 
 .warning-alert {
     font-size: 70px;
