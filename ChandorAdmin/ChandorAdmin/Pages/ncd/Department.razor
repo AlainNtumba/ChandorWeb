@@ -95,7 +95,11 @@ else
                                        DepartmentName="@_department?.Name" />
 
         <!-- Add Member Dialog -->
-        <DepartmentMemberAddDialog @ref="_dialogRef" />
+        <DepartmentMemberAddDialog @ref="_dialogRef"
+                                   DialogTitle="Ajouter un membre"
+                                   DefaultRoleName="@DepartmentMemberRoleNames.Member"
+                                   AvailableRoleNames="@DepartmentMemberRoleNames.MemberOnly"
+                                   IsRoleSelectionDisabled="true" />
 
         <!-- Notification -->
         <NotificationDialog @ref="_notificationRef" />

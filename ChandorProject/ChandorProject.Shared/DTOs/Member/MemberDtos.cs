@@ -8,6 +8,7 @@ public class MemberDto
     public Guid Id { get; set; }
 
     [Required(ErrorMessage = "This field is required.")]
+    [EmailAddress(ErrorMessage = "Le nom d'utilisateur doit être une adresse e-mail valide.")]
     public string Username { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "This field is required.")]
