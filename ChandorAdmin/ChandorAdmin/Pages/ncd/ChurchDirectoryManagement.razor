@@ -79,7 +79,7 @@
                                 <div><strong>Informations générales</strong><span>Donnez un nom clair à cette section de l’annuaire.</span></div>
                             </div>
                             <div class="directory-form-grid">
-                                <label class="span-2"><span>Nom *</span><InputText @bind-Value="_typeFormModel.Name" placeholder="Ex. Nos cellules" /><ValidationMessage For="@(() => _typeFormModel.Name)" /></label>
+                                <label class="span-2"><span>Nom<span class="form-required">*</span></span><InputText @bind-Value="_typeFormModel.Name" placeholder="Ex. Nos cellules" /><ValidationMessage For="@(() => _typeFormModel.Name)" /></label>
                                 <label class="span-2"><span>Description</span><InputTextArea rows="4" @bind-Value="_typeFormModel.Description" placeholder="Présentez brièvement cette section…" /><ValidationMessage For="@(() => _typeFormModel.Description)" /></label>
                             </div>
                             <h4 class="directory-section-title">Image de couverture</h4>
@@ -124,10 +124,10 @@
                                                 </div>
                                             </div>
                                             <div class="directory-simple-item__fields">
-                                                <label><span>Nom *</span><InputText @bind-Value="item.Name" placeholder="Ex. Cellule Île de Patmos" /></label>
-                                                <label><span>Responsable *</span><select class="directory-responsible-native" @bind="item.ResponsibleMemberId"><option value="@Guid.Empty">Sélectionnez un membre</option>@foreach (var member in _members) { <option value="@member.Id">@MemberDisplayName(member)</option> }</select></label>
-                                                <label><span>Adresse *</span><InputText @bind-Value="item.Address" placeholder="Adresse complète" /></label>
-                                                <label><span>Contact *</span><InputText @bind-Value="item.Contact" placeholder="Téléphone ou autre contact" /></label>
+                                                <label><span>Nom<span class="form-required">*</span></span><InputText @bind-Value="item.Name" placeholder="Ex. Cellule Île de Patmos" /></label>
+                                                <label><span>Responsable<span class="form-required">*</span></span><select class="directory-responsible-native" @bind="item.ResponsibleMemberId"><option value="@Guid.Empty">Sélectionnez un membre</option>@foreach (var member in _members) { <option value="@member.Id">@MemberDisplayName(member)</option> }</select></label>
+                                                <label><span>Adresse<span class="form-required">*</span></span><InputText @bind-Value="item.Address" placeholder="Adresse complète" /></label>
+                                                <label><span>Contact<span class="form-required">*</span></span><InputText @bind-Value="item.Contact" placeholder="Téléphone ou autre contact" /></label>
                                             </div>
                                         </section>
                                     }
@@ -143,11 +143,11 @@
                 @if (_itemSubTab == "GENERAL")
                 {
                     <div class="directory-form-grid">
-                        <label><span>Type *</span><select value="@_itemModel.TypeId" @onchange="OnItemTypeChanged"><option value="@Guid.Empty">Sélectionnez</option>@foreach (var type in _types) { <option value="@type.Id">@type.Name</option> }</select></label>
+                        <label><span>Type<span class="form-required">*</span></span><select value="@_itemModel.TypeId" @onchange="OnItemTypeChanged"><option value="@Guid.Empty">Sélectionnez</option>@foreach (var type in _types) { <option value="@type.Id">@type.Name</option> }</select></label>
                         <label><span>Parent</span><select @bind="_itemModel.ParentId"><option value="">Aucun parent</option>@foreach (var item in ParentOptions) { <option value="@item.Id">@item.Name</option> }</select></label>
                         <label><span>Département associé</span><select @bind="_itemModel.DepartmentId"><option value="">Aucun département</option>@foreach (var department in _departments) { <option value="@department.Id">@department.Name</option> }</select></label>
-                        @if (!_editingId.HasValue) { <label><span>Code *</span><input @bind="_itemModel.Code" /></label> }
-                        <label><span>Nom *</span><input @bind="_itemModel.Name" /></label><label><span>Ordre</span><input type="number" @bind="_itemModel.SortOrder" /></label>
+                        @if (!_editingId.HasValue) { <label><span>Code<span class="form-required">*</span></span><input @bind="_itemModel.Code" /></label> }
+                        <label><span>Nom<span class="form-required">*</span></span><input @bind="_itemModel.Name" /></label><label><span>Ordre</span><input type="number" @bind="_itemModel.SortOrder" /></label>
                         <label class="span-2"><span>Description</span><textarea rows="4" @bind="_itemModel.Description"></textarea></label><label class="directory-check"><input type="checkbox" @bind="_itemModel.IsActive" /> Élément actif</label>
                     </div>
                 }

@@ -4,12 +4,12 @@
     <DataAnnotationsValidator />
     <ValidationSummary class="bible-form-summary" />
     <div class="bible-form-grid">
-        <label><span>Livre *</span><InputText @bind-Value="Model.BookName" placeholder="Ex. Jean" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.BookName)" /></label>
-        <label><span>Chapitre *</span><InputNumber @bind-Value="Model.Chapter" min="1" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.Chapter)" /></label>
-        <label><span>Verset ou plage *</span><InputText @bind-Value="Model.Verse" placeholder="Ex. 16 ou 16-18" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.Verse)" /></label>
-        <label><span>Date de publication *</span><InputDate TValue="DateOnly" @bind-Value="Model.PublicationDate" disabled="@IsSubmitting" /></label>
-        <label class="span-2"><span>Contenu *</span><InputTextArea @bind-Value="Model.Content" rows="6" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.Content)" /></label>
-        <label class="span-2"><span>Pensée du jour *</span><InputTextArea @bind-Value="Model.DailyThought" rows="5" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.DailyThought)" /></label>
+        <label><span>Livre<span class="form-required">*</span></span><InputText @bind-Value="Model.BookName" placeholder="Ex. Jean" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.BookName)" /></label>
+        <label><span>Chapitre<span class="form-required">*</span></span><InputNumber @bind-Value="Model.Chapter" min="1" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.Chapter)" /></label>
+        <label><span>Verset ou plage<span class="form-required">*</span></span><InputText @bind-Value="Model.Verse" placeholder="Ex. 16 ou 16-18" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.Verse)" /></label>
+        <label><span>Date de publication<span class="form-required">*</span></span><InputDate TValue="DateOnly" @bind-Value="Model.PublicationDate" disabled="@IsSubmitting" /></label>
+        <label class="span-2"><span>Contenu<span class="form-required">*</span></span><InputTextArea @bind-Value="Model.Content" rows="6" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.Content)" /></label>
+        <label class="span-2"><span>Pensée du jour<span class="form-required">*</span></span><InputTextArea @bind-Value="Model.DailyThought" rows="5" disabled="@IsSubmitting" /><ValidationMessage For="@(() => Model.DailyThought)" /></label>
     </div>
     <div class="bible-form-actions">
         <SfButton CssClass="secondary" Disabled="@IsSubmitting" OnClick="Cancel">Annuler</SfButton>

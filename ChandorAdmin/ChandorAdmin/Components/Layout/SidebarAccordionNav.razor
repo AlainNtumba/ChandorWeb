@@ -1,3 +1,6 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+
 <CascadingValue Value="this" IsFixed="true">
     @ChildContent
 </CascadingValue>
@@ -13,6 +16,11 @@
     private string? _exclusiveExpandedId;
 
     private readonly HashSet<string> _multiExpandedIds = new(StringComparer.Ordinal);
+
+    // Section id -> the route prefixes of the pages it links to.
+    private readonly Dictionary<string, string[]> _sectionRoutes = new(StringComparer.Ordinal);
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
 
     public bool IsSectionExpanded(string sectionId)
     {
@@ -39,4 +47,53 @@
 
         StateHasChanged();
     }
+
+    /// <summary>
+    /// Called by each section with the routes it contains. If the current page is one of
+    /// them, the section opens, so a refresh keeps the active section expanded.
+    /// </summary>
+    public void RegisterSection(string sectionId, IReadOnlyCollection<string> routes)
+    {
+        _sectionRoutes[sectionId] = routes.Select(NormalizeRoute).Where(r => r.Length > 0).ToArray();
+
+        if (SectionMatches(sectionId, CurrentPath()))
+        {
+            Expand(sectionId);
+            StateHasChanged();
+        }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        var path = CurrentPath();
+        var match = _sectionRoutes.Keys.FirstOrDefault(id => SectionMatches(id, path));
+        if (match is null || IsSectionExpanded(match))
+            return;
+
+        Expand(match);
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Expand(string sectionId)
+    {
+        if (ExclusiveExpand)
+            _exclusiveExpandedId = sectionId;
+        else
+            _multiExpandedIds.Add(sectionId);
+    }
+
+    private bool SectionMatches(string sectionId, string path) =>
+        _sectionRoutes.TryGetValue(sectionId, out var routes)
+        && routes.Any(r => path == r || path.StartsWith(r + "/", StringComparison.Ordinal));
+
+    private string CurrentPath()
+    {
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var cut = relative.IndexOfAny(['?', '#']);
+        return NormalizeRoute(cut >= 0 ? relative[..cut] : relative);
+    }
+
+    private static string NormalizeRoute(string route) => route.Trim().Trim('/').ToLowerInvariant();
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 }

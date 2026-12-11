@@ -57,24 +57,24 @@
                             <div class="church-program-editor__panel" role="tabpanel">
                                 <div class="church-program-editor__grid">
                                     <div class="church-program-editor__field">
-                                        <label>Thème *</label>
+                                        <label>Thème<span class="form-required">*</span></label>
                                         <SfTextBox @bind-Value="program.Theme" CssClass="e-field" Placeholder="Thème du programme" />
                                     </div>
                                     <div class="church-program-editor__field">
-                                        <label>Lieu *</label>
+                                        <label>Lieu<span class="form-required">*</span></label>
                                         <SfTextBox @bind-Value="program.Lieu" CssClass="e-field" Placeholder="Lieu du programme" />
                                     </div>
                                     <div class="church-program-editor__field">
-                                        <label>Début *</label>
+                                        <label>Début<span class="form-required">*</span></label>
                                         <SfDateTimePicker TValue="DateTime" @bind-Value="program.StartTime" CssClass="e-field" />
                                     </div>
                                     <div class="church-program-editor__field">
-                                        <label>Fin *</label>
+                                        <label>Fin<span class="form-required">*</span></label>
                                         <SfDateTimePicker TValue="DateTime" @bind-Value="program.EndTime" CssClass="e-field" />
                                     </div>
                                 </div>
                                 <div class="church-program-editor__field">
-                                    <label>Détails *</label>
+                                    <label>Détails<span class="form-required">*</span></label>
                                     <SfTextBox @bind-Value="program.Description" Multiline="true" CssClass="e-field church-program-editor__description" Placeholder="Description du programme" />
                                 </div>
                                 <label class="church-program-editor__approval">

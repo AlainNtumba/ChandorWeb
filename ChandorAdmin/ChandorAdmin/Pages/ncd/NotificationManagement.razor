@@ -65,10 +65,10 @@
         {
             <div class="notification-subtabs"><button type="button" class='@EditorTabClass("CONTENT")' @onclick='() => _editorTab = "CONTENT"'>Contenu</button><button type="button" class='@EditorTabClass("AUDIENCE")' @onclick='() => _editorTab = "AUDIENCE"'>Audience</button><button type="button" class='@EditorTabClass("SCHEDULE")' @onclick='() => _editorTab = "SCHEDULE"'>Planification</button><button type="button" class='@EditorTabClass("PREVIEW")' @onclick='() => _editorTab = "PREVIEW"'>Aperçu</button></div>
             @if (_editorTab == "CONTENT")
-            { <div class="notification-form"><label><span>Titre *</span><input maxlength="150" @bind="_model.Title" /></label><label><span>Message *</span><textarea rows="10" @bind="_model.Message"></textarea></label></div> }
+            { <div class="notification-form"><label><span>Titre<span class="form-required">*</span></span><input maxlength="150" @bind="_model.Title" /></label><label><span>Message<span class="form-required">*</span></span><textarea rows="10" @bind="_model.Message"></textarea></label></div> }
             else if (_editorTab == "AUDIENCE")
             {
-                <div class="notification-form"><label><span>Type d’audience *</span><select value="@_model.AudienceType" @onchange="OnAudienceChanged">@foreach (var audience in Audiences) { <option value="@audience">@AudienceLabel(audience)</option> }</select></label></div>
+                <div class="notification-form"><label><span>Type d’audience<span class="form-required">*</span></span><select value="@_model.AudienceType" @onchange="OnAudienceChanged">@foreach (var audience in Audiences) { <option value="@audience">@AudienceLabel(audience)</option> }</select></label></div>
                 @if (_model.AudienceType == "GLOBAL") { <div class="notification-global-audience"><strong>Tous les membres</strong><p>Les destinataires seront enregistrés au moment de la création ou de la publication.</p></div> }
                 else if (_model.AudienceType == "SPECIFIC")
                 { <div class="notification-selection"><input type="search" @bind="_memberSearch" @bind:event="oninput" placeholder="Rechercher un membre…" /><div class="notification-check-list">@foreach (var member in FilteredMembers) { <label><input type="checkbox" checked="@_model.MemberIds.Contains(member.Id)" @onchange="e => ToggleSelection(_model.MemberIds, member.Id, (bool)e.Value!)" /><span><strong>@MemberName(member)</strong><small>@member.Username</small></span></label> }</div></div> }

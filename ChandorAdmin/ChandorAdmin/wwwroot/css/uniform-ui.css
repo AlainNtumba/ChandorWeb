@@ -1,90 +1,513 @@
 /*
- * Uniform administration UI
- * This file is intentionally loaded after component-scoped and vendor styles.
+ * Chandor admin form system
+ *
+ * One source of truth for every form control in the admin panel: native
+ * fields, Blazor inputs, the SearchableSelect widget, Syncfusion inputs and
+ * buttons. Pages and components should not restyle controls themselves; they
+ * only lay out fields (see "Form layout" below).
+ *
+ * This file is loaded last (see index.html). `!important` is kept only on the
+ * control box properties (height, border, background, padding, radius) that
+ * the Syncfusion theme and Syncfusion's inline styles would otherwise win.
  */
 
 :root {
+    /* Size */
     --chandor-control-height: 40px;
-    --chandor-control-border: #c7cdd6;
+    --chandor-control-height-sm: 32px;
+    --chandor-control-radius: 0;
+    --chandor-control-padding-x: 14px;
+    --chandor-control-font-size: .9375rem;
+    --chandor-textarea-min-height: 120px;
+    --chandor-check-size: 18px;
+    --chandor-check-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.1 5 8.6l4.5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+    /* Colour */
+    --chandor-control-bg: #fff;
     --chandor-control-text: #293244;
     --chandor-control-placeholder: #7a8495;
-    --chandor-control-focus: #7224a8;
+    --chandor-control-border: #c7cdd6;
+    --chandor-control-border-hover: #9aa6b8;
+    --chandor-control-icon: #5b6577;
+    --chandor-check-border: #7d8797;
+    --chandor-control-focus: var(--brand-primary, #6a239d);
+    --chandor-control-focus-ring: 0 0 0 3px rgba(var(--brand-primary-rgb, 106, 35, 157), .16);
+    --chandor-control-disabled-bg: #f1f3f6;
+    --chandor-control-disabled-border: #dde2e9;
+    --chandor-control-disabled-text: #7a8495;
+    --chandor-control-readonly-bg: #f8f9fb;
+    --chandor-control-error: #b42318;
+    --chandor-control-error-ring: 0 0 0 3px rgba(180, 35, 24, .14);
+
+    /* Labels, help and validation text */
+    --chandor-label-size: .8125rem;
+    --chandor-label-weight: 600;
+    --chandor-label-color: #44516a;
+    --chandor-help-size: .75rem;
+    --chandor-help-color: #68758b;
+
+    /* Spacing */
+    --chandor-field-gap: 6px;
+    --chandor-form-gap: 16px;
 }
 
-/* Native Blazor/HTML fields ------------------------------------------------ */
-input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not(.e-input),
-select:not([multiple]):not(.searchable-select__native),
-.form-control:not(textarea),
-.form-select,
-.searchable-select,
+/* =========================================================================
+   1. Text fields, native selects and the SearchableSelect trigger
+   ========================================================================= */
+
+input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"], .e-input),
+select:not([multiple], .searchable-select__native),
 .searchable-select__trigger {
     box-sizing: border-box !important;
     width: 100% !important;
     height: var(--chandor-control-height) !important;
     min-height: var(--chandor-control-height) !important;
     margin: 0 !important;
-    border-radius: 0 !important;
-}
-
-input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not(.e-input),
-select:not([multiple]):not(.searchable-select__native),
-.form-control:not(textarea),
-.form-select,
-.searchable-select__trigger {
-    padding: 0 18px !important;
+    padding: 0 var(--chandor-control-padding-x) !important;
     border: 1px solid var(--chandor-control-border) !important;
+    border-radius: var(--chandor-control-radius) !important;
     outline: 0 !important;
-    background-color: #fff !important;
+    background-color: var(--chandor-control-bg) !important;
     color: var(--chandor-control-text) !important;
     font-family: inherit !important;
-    font-size: 1rem !important;
+    font-size: var(--chandor-control-font-size) !important;
     font-weight: 400 !important;
     line-height: 1.2 !important;
+    text-align: left;
     box-shadow: none !important;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
 }
 
-textarea,
-textarea.form-control {
+.searchable-select {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--chandor-control-height);
+    min-height: var(--chandor-control-height);
+    margin: 0;
+}
+
+textarea {
     box-sizing: border-box !important;
+    display: block;
     width: 100% !important;
-    min-height: 140px !important;
+    min-height: var(--chandor-textarea-min-height) !important;
     margin: 0 !important;
-    padding: 16px 18px !important;
+    padding: 10px var(--chandor-control-padding-x) !important;
     border: 1px solid var(--chandor-control-border) !important;
-    border-radius: 0 !important;
+    border-radius: var(--chandor-control-radius) !important;
     outline: 0 !important;
-    background: #fff !important;
+    background-color: var(--chandor-control-bg) !important;
     color: var(--chandor-control-text) !important;
     font-family: inherit !important;
-    font-size: 1rem !important;
+    font-size: var(--chandor-control-font-size) !important;
     font-weight: 400 !important;
-    line-height: 1.45 !important;
+    line-height: 1.5 !important;
     box-shadow: none !important;
+    resize: vertical;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
 }
 
 input::placeholder,
 textarea::placeholder,
-.form-control::placeholder {
+.searchable-select__value.is-placeholder {
     color: var(--chandor-control-placeholder) !important;
     opacity: 1 !important;
 }
 
-input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not(.e-input):focus,
-select:not([multiple]):not(.searchable-select__native):focus,
-textarea:focus,
-.form-control:focus,
-.form-select:focus,
-.searchable-select.is-open .searchable-select__trigger,
-.searchable-select__trigger:focus-visible {
+/* Native select: one chevron, matching the SearchableSelect and Syncfusion icons. */
+select:not([multiple], .searchable-select__native) {
+    appearance: none;
+    padding-right: 40px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%235b6577' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+    background-size: 12px 12px !important;
+    cursor: pointer;
+}
+
+/* Native date, time and search affordances. */
+input::-webkit-calendar-picker-indicator {
+    opacity: .7;
+    cursor: pointer;
+}
+
+input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+input[type="color"] {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--chandor-control-height);
+    padding: 4px;
+    border: 1px solid var(--chandor-control-border);
+    border-radius: var(--chandor-control-radius);
+    background: var(--chandor-control-bg);
+    cursor: pointer;
+}
+
+/* --- States -------------------------------------------------------------- */
+
+:is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="image"], .e-input), select:not([multiple], .searchable-select__native), textarea, .searchable-select__trigger):hover:not(:disabled, :focus, [readonly], .invalid, [aria-invalid="true"]) {
+    border-color: var(--chandor-control-border-hover) !important;
+}
+
+:is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="image"], .e-input), select:not([multiple], .searchable-select__native), textarea):focus:not(.invalid, [aria-invalid="true"]),
+.searchable-select__trigger:focus-visible,
+.searchable-select.is-open .searchable-select__trigger {
     border-color: var(--chandor-control-focus) !important;
     outline: 0 !important;
-    box-shadow: 0 0 0 1px var(--chandor-control-focus) !important;
+    box-shadow: var(--chandor-control-focus-ring) !important;
 }
+
+/* Blazor marks failed fields with .invalid; aria-invalid covers hand-written markup. */
+:is(input, select, textarea).invalid,
+:is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--chandor-control-error) !important;
+    outline: 0 !important;
+}
+
+:is(input, select, textarea).invalid:focus,
+:is(input, select, textarea)[aria-invalid="true"]:focus {
+    box-shadow: var(--chandor-control-error-ring) !important;
+}
+
+:is(input, select, textarea)[readonly]:not([type="checkbox"], [type="radio"]) {
+    background-color: var(--chandor-control-readonly-bg) !important;
+}
+
+:is(input, select, textarea):disabled:not([type="checkbox"], [type="radio"]),
+.searchable-select__trigger:disabled {
+    border-color: var(--chandor-control-disabled-border) !important;
+    background-color: var(--chandor-control-disabled-bg) !important;
+    color: var(--chandor-control-disabled-text) !important;
+    cursor: not-allowed;
+}
+
+/* =========================================================================
+   2. File inputs
+   ========================================================================= */
+
+input[type="file"] {
+    max-width: 100%;
+    color: var(--chandor-help-color);
+    font-family: inherit;
+    font-size: .875rem;
+}
+
+input[type="file"]::file-selector-button {
+    height: var(--chandor-control-height);
+    margin-right: 12px;
+    padding: 0 16px;
+    border: 1px solid var(--chandor-control-border);
+    border-radius: var(--chandor-control-radius);
+    background: var(--chandor-control-bg);
+    color: var(--chandor-control-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+    border-color: var(--chandor-control-focus);
+    background: rgba(var(--brand-primary-rgb, 106, 35, 157), .06);
+}
+
+input[type="file"]:focus-visible {
+    outline: 2px solid var(--chandor-control-focus);
+    outline-offset: 2px;
+}
+
+/* =========================================================================
+   3. Checkboxes and radio buttons
+   ========================================================================= */
+
+input:is([type="checkbox"], [type="radio"]):not(.e-checkbox, .e-switch, .e-radio) {
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-grid;
+    place-content: center;
+    flex: 0 0 var(--chandor-check-size);
+    width: var(--chandor-check-size);
+    height: var(--chandor-check-size);
+    min-width: var(--chandor-check-size);
+    min-height: var(--chandor-check-size);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--chandor-check-border);
+    border-radius: var(--chandor-control-radius);
+    background: var(--chandor-control-bg);
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+input[type="radio"]:not(.e-radio) {
+    border-radius: 50%;
+}
+
+input[type="checkbox"]:not(.e-checkbox, .e-switch):checked {
+    background-image: var(--chandor-check-tick);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px 12px;
+}
+
+input[type="radio"]:not(.e-radio)::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    transform: scale(0);
+    transition: transform .12s ease;
+}
+
+input:is([type="checkbox"], [type="radio"]):not(.e-checkbox, .e-switch, .e-radio):hover:not(:disabled) {
+    border-color: var(--chandor-control-focus);
+}
+
+input:is([type="checkbox"], [type="radio"]):not(.e-checkbox, .e-switch, .e-radio):is(:checked, :indeterminate) {
+    border-color: var(--chandor-control-focus);
+    background-color: var(--chandor-control-focus);
+}
+
+input[type="radio"]:not(.e-radio):checked::before {
+    transform: scale(1);
+}
+
+input[type="checkbox"]:not(.e-checkbox, .e-switch):indeterminate:not(:checked)::before {
+    content: "";
+    width: 10px;
+    height: 2px;
+    background: #fff;
+}
+
+input:is([type="checkbox"], [type="radio"]):not(.e-checkbox, .e-switch, .e-radio):focus-visible {
+    outline: 2px solid var(--chandor-control-focus);
+    outline-offset: 2px;
+}
+
+input:is([type="checkbox"], [type="radio"]):not(.e-checkbox, .e-switch, .e-radio):disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* A label that wraps a checkbox or radio reads as one control. */
+label:is(.form-check, .directory-check, .media-check, .notification-check, .request-check, .directory-primary-check, .directory-simple-item__active, .church-program-editor__approval) {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    color: var(--chandor-control-text);
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+/* Syncfusion checkbox: same size, square frame and focus ring as the native one. */
+.e-checkbox-wrapper .e-frame,
+.e-css.e-checkbox-wrapper .e-frame {
+    width: var(--chandor-check-size);
+    height: var(--chandor-check-size);
+    border-color: var(--chandor-check-border);
+    border-radius: var(--chandor-control-radius);
+    line-height: calc(var(--chandor-check-size) - 2px);
+}
+
+.e-checkbox-wrapper .e-frame.e-check,
+.e-checkbox-wrapper .e-frame.e-stop {
+    border-color: var(--chandor-control-focus);
+    background-color: var(--chandor-control-focus);
+    color: #fff;
+}
+
+.e-checkbox-wrapper .e-frame.e-check {
+    background-image: var(--chandor-check-tick);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px 12px;
+}
+
+.e-checkbox-wrapper .e-frame.e-check::before {
+    content: none;
+}
+
+.e-checkbox-wrapper .e-frame + .e-label {
+    margin-left: 10px;
+}
+
+.e-checkbox-wrapper .e-label,
+.e-css.e-checkbox-wrapper .e-label {
+    color: var(--chandor-control-text);
+    font-family: inherit;
+    font-size: .875rem;
+    line-height: var(--chandor-check-size);
+}
+
+.e-checkbox-wrapper .e-checkbox:focus-visible + .e-frame,
+.e-checkbox-wrapper.e-focus .e-frame {
+    outline: 2px solid var(--chandor-control-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.e-checkbox-wrapper.e-checkbox-disabled {
+    opacity: .5;
+}
+
+/* =========================================================================
+   4. Syncfusion inputs (text, dropdown, multi-select, date, time, numeric)
+   ========================================================================= */
+
+.e-input-group,
+.e-control-wrapper.e-input-group {
+    box-sizing: border-box !important;
+    min-height: var(--chandor-control-height) !important;
+    border: 1px solid var(--chandor-control-border) !important;
+    border-radius: var(--chandor-control-radius) !important;
+    background: var(--chandor-control-bg) !important;
+    box-shadow: none !important;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.e-input-group:not(.e-multi-line-input, .e-multiselect),
+.e-control-wrapper.e-input-group:not(.e-multi-line-input, .e-multiselect) {
+    height: var(--chandor-control-height) !important;
+}
+
+.e-input-group input.e-input,
+.e-control-wrapper input.e-input {
+    height: calc(var(--chandor-control-height) - 2px) !important;
+    min-height: calc(var(--chandor-control-height) - 2px) !important;
+    padding: 0 var(--chandor-control-padding-x) !important;
+    background: transparent !important;
+    color: var(--chandor-control-text) !important;
+    font-family: inherit !important;
+    font-size: var(--chandor-control-font-size) !important;
+    font-weight: 400 !important;
+}
+
+.e-input-group input.e-input::placeholder,
+.e-control-wrapper input.e-input::placeholder {
+    color: var(--chandor-control-placeholder) !important;
+}
+
+.e-input-group.e-multi-line-input,
+.e-control-wrapper.e-multi-line-input {
+    min-height: var(--chandor-textarea-min-height) !important;
+}
+
+.e-input-group textarea.e-input,
+.e-control-wrapper textarea.e-input {
+    min-height: calc(var(--chandor-textarea-min-height) - 2px) !important;
+    padding: 10px var(--chandor-control-padding-x) !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    line-height: 1.5 !important;
+    resize: vertical;
+}
+
+.e-input-group .e-input-group-icon,
+.e-control-wrapper .e-input-group-icon {
+    min-width: 40px !important;
+    min-height: calc(var(--chandor-control-height) - 2px) !important;
+    border-radius: 0 !important;
+    color: var(--chandor-control-icon) !important;
+}
+
+.e-input-group:not(.e-disabled, .e-input-focus, .e-error):hover,
+.e-control-wrapper.e-input-group:not(.e-disabled, .e-input-focus, .e-error):hover {
+    border-color: var(--chandor-control-border-hover) !important;
+}
+
+.e-input-group.e-input-focus,
+.e-control-wrapper.e-input-focus {
+    border-color: var(--chandor-control-focus) !important;
+    box-shadow: var(--chandor-control-focus-ring) !important;
+}
+
+.e-input-group.e-error,
+.e-control-wrapper.e-error,
+.e-input-group:has(.invalid) {
+    border-color: var(--chandor-control-error) !important;
+}
+
+.e-input-group.e-error.e-input-focus,
+.e-control-wrapper.e-error.e-input-focus {
+    box-shadow: var(--chandor-control-error-ring) !important;
+}
+
+.e-input-group:has(input.e-input[readonly]):not(.e-ddl, .e-date-wrapper, .e-datetime-wrapper, .e-time-wrapper, .e-daterangepicker) {
+    background: var(--chandor-control-readonly-bg) !important;
+}
+
+.e-input-group.e-disabled,
+.e-control-wrapper.e-disabled {
+    border-color: var(--chandor-control-disabled-border) !important;
+    background: var(--chandor-control-disabled-bg) !important;
+    cursor: not-allowed;
+}
+
+.e-input-group.e-disabled input.e-input,
+.e-control-wrapper.e-disabled input.e-input,
+.e-input-group.e-disabled .e-input-group-icon {
+    color: var(--chandor-control-disabled-text) !important;
+}
+
+/* Labels that Syncfusion floats above the field read like every other label. */
+.e-float-input label.e-float-text.e-label-top,
+.e-float-input.e-control-wrapper label.e-float-text.e-label-top,
+.e-float-input .e-float-text.e-label-top {
+    color: var(--chandor-label-color) !important;
+    font-size: var(--chandor-label-size) !important;
+    font-weight: var(--chandor-label-weight) !important;
+}
+
+.e-float-input.e-input-focus label.e-float-text.e-label-top,
+.e-float-input.e-control-wrapper.e-input-focus label.e-float-text.e-label-top {
+    color: var(--chandor-control-focus) !important;
+}
+
+/* Multi-select chips sit inside the same 40px box. */
+.e-multiselect.e-input-group .e-multi-select-wrapper {
+    min-height: calc(var(--chandor-control-height) - 2px);
+}
+
+.e-multiselect .e-chips {
+    border-radius: var(--chandor-control-radius) !important;
+}
+
+/* Popups */
+.e-popup:not(.e-dialog),
+.e-dropdownbase,
+.e-ddl.e-popup,
+.e-datepicker.e-popup,
+.e-daterangepicker.e-popup {
+    border-radius: 0 !important;
+}
+
+.e-dropdownbase .e-list-item.e-hover,
+.e-dropdownbase .e-list-item.e-item-focus {
+    background-color: rgba(var(--brand-primary-rgb, 106, 35, 157), .06);
+}
+
+.e-dropdownbase .e-list-item.e-active,
+.e-dropdownbase .e-list-item.e-active.e-hover {
+    background-color: rgba(var(--brand-primary-rgb, 106, 35, 157), .12);
+    color: var(--chandor-control-focus);
+}
+
+/* =========================================================================
+   5. SearchableSelect (wwwroot/js/searchable-select.js)
+   ========================================================================= */
 
 /* Keep the native value source accessible to Blazor but visually hidden. */
 select.searchable-select__native,
-select.directory-responsible-native,
-select.directory-responsible-native.searchable-select__native {
+select.directory-responsible-native {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
@@ -101,106 +524,276 @@ select.directory-responsible-native.searchable-select__native {
     pointer-events: none !important;
 }
 
-/* SearchableSelect --------------------------------------------------------- */
-.searchable-select,
-.searchable-select__trigger,
-.searchable-select__panel,
-.searchable-select__search-box,
-.searchable-select__search,
-.searchable-select__clear,
-.searchable-select__option {
-    border-radius: 0 !important;
+.searchable-select__trigger {
+    gap: 12px;
 }
 
 .searchable-select__value {
-    color: inherit !important;
-    font: inherit !important;
+    color: inherit;
+    font: inherit;
+}
+
+.searchable-select__caret {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-right: 1.5px solid var(--chandor-control-icon);
+    border-bottom: 1.5px solid var(--chandor-control-icon);
 }
 
 .searchable-select__panel {
-    border-color: var(--chandor-control-border) !important;
+    border-color: var(--chandor-control-border);
+    border-radius: var(--chandor-control-radius);
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .14);
 }
 
-.searchable-select__search {
-    height: var(--chandor-control-height) !important;
-    min-height: var(--chandor-control-height) !important;
-    padding: 0 48px 0 18px !important;
+.searchable-select__search-box {
+    padding: 8px;
+}
+
+.searchable-select__search-box input.searchable-select__search {
+    padding-right: 44px !important;
 }
 
 .searchable-select__clear {
-    top: 10px !important;
-    width: var(--chandor-control-height) !important;
-    height: var(--chandor-control-height) !important;
+    top: 8px;
+    right: 8px;
+    width: var(--chandor-control-height);
+    height: var(--chandor-control-height);
+    border-radius: var(--chandor-control-radius);
+    font-size: 24px;
 }
 
-/* Syncfusion fields use the same dimensions as native fields. */
-.e-input-group,
-.e-control-wrapper.e-input-group,
-.e-ddl.e-input-group,
-.e-date-wrapper.e-input-group,
-.e-daterangepicker.e-input-group,
-.e-numeric.e-input-group {
-    box-sizing: border-box !important;
+.searchable-select__option {
+    min-height: var(--chandor-control-height);
+    padding: 8px var(--chandor-control-padding-x);
+    border-radius: 0;
+    font-size: var(--chandor-control-font-size);
+    font-weight: 400;
+}
+
+.searchable-select__option:hover,
+.searchable-select__option:focus-visible {
+    background: rgba(var(--brand-primary-rgb, 106, 35, 157), .06);
+}
+
+.searchable-select__option:focus-visible {
+    outline-offset: -2px;
+}
+
+.searchable-select__option[aria-selected="true"] {
+    background: rgba(var(--brand-primary-rgb, 106, 35, 157), .12);
+    color: var(--chandor-control-focus);
+    font-weight: 600;
+}
+
+/* =========================================================================
+   6. Fields with a leading icon
+   ========================================================================= */
+
+:is(.input-with-icon, .directory-member-search) {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+:is(.input-with-icon, .directory-member-search) > .e-icons {
+    position: absolute;
+    z-index: 1;
+    left: var(--chandor-control-padding-x);
+    color: var(--chandor-control-icon);
+    font-size: 15px;
+    pointer-events: none;
+}
+
+:is(.input-with-icon, .directory-member-search) > input:not(.e-input) {
+    padding-left: calc(var(--chandor-control-padding-x) + 24px) !important;
+}
+
+/* =========================================================================
+   7. Labels, required marker, help text and validation messages
+   ========================================================================= */
+
+.form-field,
+:where(.directory-form-grid, .media-form-grid, .request-form-grid, .notification-form, .notification-form-grid, .bible-form-grid, .directory-simple-item__fields) > label,
+:where(.request-status-editor) label,
+.directory-contact-field,
+.directory-member-role {
+    display: flex;
+    flex-direction: column;
+    gap: var(--chandor-field-gap);
+    min-width: 0;
+}
+
+.form-label,
+:where(.directory-form-grid, .media-form-grid, .request-form-grid, .notification-form, .notification-form-grid, .bible-form-grid, .directory-simple-item__fields) > label,
+:where(.request-status-editor) label,
+.directory-contact-field > span,
+.directory-member-role > span,
+.church-program-editor__field > label {
+    color: var(--chandor-label-color);
+    font-size: var(--chandor-label-size);
+    font-weight: var(--chandor-label-weight);
+    line-height: 1.35;
+}
+
+.church-program-editor__field > label {
+    display: block;
+    margin-bottom: var(--chandor-field-gap);
+}
+
+.form-required {
+    margin-left: 2px;
+    color: var(--chandor-control-error);
+    font-weight: 700;
+}
+
+.form-help,
+.church-program-editor__video-link small {
+    display: block;
+    margin-top: 2px;
+    color: var(--chandor-help-color);
+    font-size: var(--chandor-help-size);
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.validation-message,
+.c-err-msg,
+.form-error {
+    display: block;
+    margin-top: 4px;
+    color: var(--chandor-control-error);
+    font-family: inherit;
+    font-size: var(--chandor-help-size);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.c-err-msg:empty,
+.c-err-msg:not(:has(.validation-message)) {
+    margin-top: 0;
+}
+
+.c-err-msg .validation-message {
+    margin-top: 0;
+}
+
+/* =========================================================================
+   8. Form layout
+   ========================================================================= */
+
+.form-grid,
+.directory-form-grid,
+.media-form-grid,
+.request-form-grid,
+.notification-form-grid,
+.bible-form-grid,
+.directory-simple-item__fields,
+.church-program-editor__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--chandor-form-gap);
+}
+
+.notification-form {
+    display: grid;
+    gap: var(--chandor-form-gap);
+}
+
+:is(.form-grid, .directory-form-grid, .media-form-grid, .request-form-grid, .notification-form-grid, .bible-form-grid) > :is(.span-2, .media-span-2, .form-span-2) {
+    grid-column: 1 / -1;
+}
+
+/* A lone checkbox in a field grid lines up with the bottom of its neighbours. */
+:is(.form-grid, .directory-form-grid, .media-form-grid, .request-form-grid, .notification-form-grid) > label:is(.form-check, .directory-check, .media-check, .notification-check, .request-check) {
+    align-self: end;
+    min-height: var(--chandor-control-height);
+}
+
+.church-program-editor__field,
+.church-program-editor__grid {
+    margin-bottom: var(--chandor-form-gap);
+}
+
+.church-program-editor__grid > .church-program-editor__field {
+    margin-bottom: 0;
+}
+
+@media (max-width: 720px) {
+    .form-grid,
+    .directory-form-grid,
+    .media-form-grid,
+    .request-form-grid,
+    .notification-form-grid,
+    .bible-form-grid,
+    .directory-simple-item__fields,
+    .church-program-editor__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* =========================================================================
+   9. Buttons: the same height as fields
+   ========================================================================= */
+
+:is(.e-btn, .btn, input:is([type="button"], [type="submit"], [type="reset"]),
+    .directory-add-button, .directory-remove-button, .directory-member-add button,
+    .directory-file-button, .directory-image-picker__actions button, .bible-form-actions button,
+    .directory-pagination button, .media-pagination button, .notification-pagination button,
+    .request-pagination button, .bible-admin-pagination button):not(.e-dlg-closeicon-btn, .e-tbar-btn, .e-rowcell *, .e-toolbar *, .e-schedule *, .e-quick-popup-wrapper *, .e-popup:not(.e-dialog) *, .modern-login *) {
+    box-sizing: border-box;
+    height: var(--chandor-control-height) !important;
     min-height: var(--chandor-control-height) !important;
-    border: 1px solid var(--chandor-control-border) !important;
-    border-radius: 0 !important;
-    background: #fff !important;
-    box-shadow: none !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-radius: var(--chandor-control-radius) !important;
+    line-height: calc(var(--chandor-control-height) - 2px) !important;
+    white-space: nowrap;
 }
 
-.e-input-group:not(.e-multi-line-input),
-.e-control-wrapper.e-input-group:not(.e-multi-line-input) {
+.e-btn:not(.e-icon-btn, .e-dlg-closeicon-btn, .e-tbar-btn, .e-rowcell *, .e-toolbar *, .e-schedule *, .e-quick-popup-wrapper *, .e-popup:not(.e-dialog) *, .modern-login *) {
+    padding-right: 16px;
+    padding-left: 16px;
+}
+
+/* Icon-only buttons are square. */
+.e-btn.e-icon-btn:not(.e-dlg-closeicon-btn, .e-tbar-btn, .e-rowcell *, .e-toolbar *, .e-schedule *, .e-quick-popup-wrapper *, .e-popup:not(.e-dialog) *, .modern-login *) {
+    width: var(--chandor-control-height) !important;
+    min-width: var(--chandor-control-height) !important;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+}
+
+/* Grid row actions stay compact so rows do not grow. */
+.e-grid .e-rowcell .e-btn {
+    height: var(--chandor-control-height-sm) !important;
+    min-height: var(--chandor-control-height-sm) !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: calc(var(--chandor-control-height-sm) - 2px) !important;
+}
+
+/* Grid toolbars: buttons line up with the 40px search box beside them. */
+.e-grid .e-toolbar,
+.e-grid .e-toolbar .e-toolbar-items,
+.e-grid .e-toolbar .e-toolbar-item {
+    height: auto !important;
+    min-height: calc(var(--chandor-control-height) + 8px) !important;
+}
+
+.e-grid .e-toolbar .e-toolbar-item .e-tbar-btn.e-btn {
     height: var(--chandor-control-height) !important;
+    min-height: var(--chandor-control-height) !important;
+    border-radius: var(--chandor-control-radius) !important;
 }
 
-.e-input-group input.e-input,
-.e-control-wrapper input.e-input {
-    height: calc(var(--chandor-control-height) - 2px) !important;
-    min-height: calc(var(--chandor-control-height) - 2px) !important;
-    padding: 0 18px !important;
-    color: var(--chandor-control-text) !important;
-    font-family: inherit !important;
-    font-size: 1rem !important;
-    font-weight: 400 !important;
+/* Keyboard focus is always visible on buttons. */
+:is(button, .e-btn, .btn, [role="button"]):focus-visible {
+    outline: 2px solid var(--chandor-control-focus);
+    outline-offset: 2px;
 }
 
-.e-input-group textarea.e-input,
-.e-control-wrapper textarea.e-input,
-.e-input-group.e-multi-line-input,
-.e-control-wrapper.e-multi-line-input {
-    min-height: 140px !important;
-    border-radius: 0 !important;
-}
-
-.e-input-group textarea.e-input,
-.e-control-wrapper textarea.e-input {
-    padding: 16px 18px !important;
-    line-height: 1.45 !important;
-}
-
-.e-input-group .e-input-group-icon,
-.e-control-wrapper .e-input-group-icon {
-    min-width: 48px !important;
-    min-height: calc(var(--chandor-control-height) - 2px) !important;
-    border-radius: 0 !important;
-}
-
-.e-input-group.e-input-focus,
-.e-control-wrapper.e-input-focus {
-    border-color: var(--chandor-control-focus) !important;
-    box-shadow: 0 0 0 1px var(--chandor-control-focus) !important;
-}
-
-.e-popup,
-.e-popup-open,
-.e-dropdownbase,
-.e-ddl.e-popup,
-.e-datepicker.e-popup,
-.e-daterangepicker.e-popup {
-    border-radius: 0 !important;
-}
-
-/* Buttons ------------------------------------------------------------------ */
 button,
 input[type="button"],
 input[type="submit"],
@@ -208,10 +801,24 @@ input[type="reset"],
 .btn,
 .e-btn,
 [role="button"] {
-    border-radius: 0 !important;
+    border-radius: var(--chandor-control-radius) !important;
 }
 
-/* Forms, dialogs, cards and grids ----------------------------------------- */
+/* =========================================================================
+   10. Small screens: larger touch targets and 16px text (no iOS zoom)
+   ========================================================================= */
+
+@media (max-width: 640px) {
+    :root {
+        --chandor-control-height: 52px;
+        --chandor-control-font-size: 1rem;
+    }
+}
+
+/* =========================================================================
+   11. Square corners for surfaces (forms, dialogs, cards, grids)
+   ========================================================================= */
+
 form,
 .modal,
 .modal-dialog,
@@ -267,11 +874,6 @@ form,
     border-radius: 0 !important;
 }
 
-@media (max-width: 640px) {
-    :root {
-        --chandor-control-height: 52px;
-    }
-}
 
 /* Login exception: keep its icons inside the fields and use a softer card. */
 .modern-login__card,
@@ -337,29 +939,85 @@ form,
     transform: translateY(-50%) !important;
 }
 
-/* Directory item fields: the searchable member control matches every input. */
-#app .directory-simple-item__fields .searchable-select {
-    display: block !important;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    height: var(--chandor-control-height) !important;
-    min-height: var(--chandor-control-height) !important;
-    max-height: var(--chandor-control-height) !important;
-    margin: 0 !important;
+
+/* =========================================================================
+   Export buttons: show a download icon instead of the Excel "X" sheet glyph
+   ========================================================================= */
+
+.e-grid .e-excelexport::before,
+.e-grid-menu .e-excelexport::before,
+.e-grid-toolbarmenu .e-responsivetoolbar-menu .e-menu-icon.e-excelexport::before,
+.e-contextmenu-container .e-menu-item .e-menu-icon.e-excelexport::before,
+.e-icons.e-excelexport::before {
+    content: "\e7a1";
 }
 
-#app .directory-simple-item__fields .searchable-select__trigger {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    height: var(--chandor-control-height) !important;
-    min-height: var(--chandor-control-height) !important;
-    max-height: var(--chandor-control-height) !important;
-    margin: 0 !important;
-    padding: 0 18px !important;
-    border: 1px solid var(--chandor-control-border) !important;
-    line-height: 1.2 !important;
+/* =========================================================================
+   Buttons with an icon: icon and label share one vertical centre line
+   ========================================================================= */
+
+/* Grid toolbar buttons (Ajouter, Modifier, Supprimer, Export…). */
+.e-grid .e-toolbar .e-toolbar-item .e-tbar-btn.e-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1 !important;
+    padding-left: 15px;
+    padding-right: 15px;
 }
 
-#app .directory-simple-item__fields .searchable-select__value {
-    line-height: 1.2 !important;
+.e-grid .e-toolbar .e-toolbar-item .e-tbar-btn .e-icons.e-btn-icon,
+.e-grid .e-toolbar .e-toolbar-item .e-tbar-btn .e-tbar-btn-text {
+    display: inline-flex;
+    align-items: center;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+}
+
+.e-grid .e-toolbar .e-toolbar-item .e-tbar-btn .e-icons.e-btn-icon {
+    font-size: 14px;
+}
+
+/* Page and dialog buttons with a leading icon (SfButton IconCss, .e-icons spans). */
+/* No !important on display: page rules such as #add-btn { display: none; } must still hide buttons. */
+:is(.e-btn, .btn, .directory-add-button):has(> .e-btn-icon, > .e-icons):not(.e-tbar-btn, .e-dlg-closeicon-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+:is(.e-btn, .btn, .directory-add-button):not(.e-tbar-btn, .e-dlg-closeicon-btn) > :is(.e-btn-icon, .e-icons) {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 !important;
+    line-height: 1 !important;
+    font-size: 14px;
+}
+
+/* =========================================================================
+   Buttons: smooth hover in and out
+   The transition sits on the resting state, so it plays both when the
+   cursor arrives and when it leaves.
+   ========================================================================= */
+
+:is(button, .e-btn, .btn, .e-tbar-btn, input:is([type="button"], [type="submit"], [type="reset"]), [role="button"]),
+:is(button, .e-btn, .btn, .e-tbar-btn) :is(.e-btn-icon, .e-icons, .e-tbar-btn-text) {
+    transition:
+        background-color .2s ease,
+        border-color .2s ease,
+        color .2s ease,
+        box-shadow .2s ease,
+        opacity .2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(button, .e-btn, .btn, .e-tbar-btn, input:is([type="button"], [type="submit"], [type="reset"]), [role="button"]),
+    :is(button, .e-btn, .btn, .e-tbar-btn) :is(.e-btn-icon, .e-icons, .e-tbar-btn-text) {
+        transition: none;
+    }
 }

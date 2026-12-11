@@ -99,10 +99,10 @@
             else if (_dialogKind == "EDIT")
             {
                 <div class="request-form-grid">
-                    <label><span>Type *</span><select @bind="_requestModel.RequestTypeId"><option value="@Guid.Empty">Sélectionnez</option>@foreach (var type in _allTypes) { <option value="@type.Id">@type.OptionsName</option> }</select></label><label><span>Statut *</span><select @bind="_requestModel.Status">@foreach (var status in _statuses) { <option value="@status">@StatusLabel(status)</option> }</select></label>
-                    <label><span>Nom *</span><input @bind="_requestModel.LastName" /></label><label><span>Postnom</span><input @bind="_requestModel.MiddleName" /></label><label><span>Prénom *</span><input @bind="_requestModel.FirstName" /></label><label><span>Téléphone *</span><input type="tel" @bind="_requestModel.Phone" /></label>
+                    <label><span>Type<span class="form-required">*</span></span><select @bind="_requestModel.RequestTypeId"><option value="@Guid.Empty">Sélectionnez</option>@foreach (var type in _allTypes) { <option value="@type.Id">@type.OptionsName</option> }</select></label><label><span>Statut<span class="form-required">*</span></span><select @bind="_requestModel.Status">@foreach (var status in _statuses) { <option value="@status">@StatusLabel(status)</option> }</select></label>
+                    <label><span>Nom<span class="form-required">*</span></span><input @bind="_requestModel.LastName" /></label><label><span>Postnom</span><input @bind="_requestModel.MiddleName" /></label><label><span>Prénom<span class="form-required">*</span></span><input @bind="_requestModel.FirstName" /></label><label><span>Téléphone<span class="form-required">*</span></span><input type="tel" @bind="_requestModel.Phone" /></label>
                     <label class="span-2"><span>Membre lié</span><select @bind="_requestModel.MemberId"><option value="">Visiteur / aucun membre</option>@foreach (var member in _members) { <option value="@member.Id">@MemberName(member.Id)</option> }</select></label>
-                    <label class="span-2"><span>Adresse</span><input @bind="_requestModel.Address" /></label><label class="span-2"><span>Sujet *</span><input @bind="_requestModel.Subject" /></label><label class="span-2"><span>Message *</span><textarea rows="7" @bind="_requestModel.Message"></textarea></label>
+                    <label class="span-2"><span>Adresse</span><input @bind="_requestModel.Address" /></label><label class="span-2"><span>Sujet<span class="form-required">*</span></span><input @bind="_requestModel.Subject" /></label><label class="span-2"><span>Message<span class="form-required">*</span></span><textarea rows="7" @bind="_requestModel.Message"></textarea></label>
                 </div>
             }
             else if (_dialogKind == "STATUS" && _selectedRequest is not null)
@@ -111,7 +111,7 @@
             }
             else if (_dialogKind == "TYPE")
             {
-                <div class="request-form-grid"><label><span>Code *</span><input @bind="_typeModel.Code" placeholder="PRAYER" /></label><label><span>Libellé *</span><input @bind="_typeModel.OptionsName" /></label><label class="span-2"><span>Description</span><textarea rows="5" @bind="_typeModel.Description"></textarea></label><label class="request-check"><input type="checkbox" @bind="_typeModel.IsActive" /> Type actif</label></div>
+                <div class="request-form-grid"><label><span>Code<span class="form-required">*</span></span><input @bind="_typeModel.Code" placeholder="PRAYER" /></label><label><span>Libellé<span class="form-required">*</span></span><input @bind="_typeModel.OptionsName" /></label><label class="span-2"><span>Description</span><textarea rows="5" @bind="_typeModel.Description"></textarea></label><label class="request-check"><input type="checkbox" @bind="_typeModel.IsActive" /> Type actif</label></div>
             }
         </Content></DialogTemplates>
         <DialogButtons>@if (_dialogKind != "DETAIL") { <DialogButton Content="@(_saving ? "Enregistrement…" : "Enregistrer")" IsPrimary="true" Disabled="@_saving" OnClick="SaveDialogAsync" /> }<DialogButton Content="Fermer" Disabled="@_saving" OnClick="CloseDialog" /></DialogButtons>
