@@ -189,7 +189,7 @@ public partial class DepartmentMemberAddDialog
                 ["Un nom d'utilisateur valide est requis."];
         }
 
-        if (_editModel.RoleId == Guid.Empty)
+        if (_editModel.RoleId == Guid.Empty || _roles.All(role => role.Id != _editModel.RoleId))
         {
             errors[nameof(AddDepartmentMemberModel.RoleId)] =
                 ["Veuillez sélectionner un rôle."];
