@@ -2,6 +2,7 @@
 @page "/church-calendar"
 @using Syncfusion.Blazor.Data
 @using Syncfusion.Blazor.Schedule
+@using Syncfusion.Blazor.DropDowns
 @using ChandorAdmin.Data
 @using ChandorAdmin.Components.ChurchProgram
 @using ChandorAdmin.Services
@@ -30,6 +31,8 @@
                 <FieldSubject Name="Theme" Title="Thème" Validation="@ValidationRules" />
                 <FieldLocation Name="Lieu" Title="Lieu" Validation="@LocationValidationRules" />
                 <FieldDescription Name="Description" Title="Détails" Validation="@DescriptionValidationRules"></FieldDescription>
+                <FieldRecurrenceRule Name="RecurrenceRule" />
+                <FieldRecurrenceException Name="RecurrenceException" />
             </ScheduleField>
         </ScheduleEventSettings>
         <ScheduleTemplates>
@@ -66,14 +69,25 @@
                                     </div>
                                     <div class="church-program-editor__field">
                                         <label>Début *</label>
-                                        <SfDateTimePicker TValue="DateTime" @bind-Value="program.StartTime" CssClass="e-field" />
+                                        <SfDateTimePicker TValue="DateTime" @bind-Value="program.StartTime" CssClass="e-field" Locale="fr-FR" />
                                     </div>
-                                    <div class="church-program-editor__field">
-                                        <label>Fin *</label>
-                                        <SfDateTimePicker TValue="DateTime" @bind-Value="program.EndTime" CssClass="e-field" />
-                                    </div>
+                                <div class="church-program-editor__field">
+                                    <label>Fin *</label>
+                                    <SfDateTimePicker TValue="DateTime" @bind-Value="program.EndTime" CssClass="e-field" Locale="fr-FR" />
                                 </div>
                                 <div class="church-program-editor__field">
+                                    <label>Règle de récurrence</label>
+                                    <SfDropDownList TValue="string" TItem="RecurrenceOption" @bind-Value="program.RecurrenceRule" DataSource="RecurrenceOptions" Placeholder="Sélectionnez une récurrence" CssClass="e-field" Width="100%" EnableVirtualization="false">
+                                        <DropDownListFieldSettings Text="Label" Value="Value" />
+                                    </SfDropDownList>
+                                </div>
+                                <div class="church-program-editor__field">
+                                    <label>Exceptions de récurrence</label>
+                                    <SfDateTimePicker TValue="DateTime?" @bind-Value="RecurrenceExceptionDate" CssClass="e-field" Locale="fr-FR" Placeholder="Date à exclure" />
+                                    <small>Date unique à exclure de la récurrence. Pour plusieurs dates, utilisez le champ personnalisé.</small>
+                                </div>
+                            </div>
+                            <div class="church-program-editor__field">
                                     <label>Détails *</label>
                                     <SfTextBox @bind-Value="program.Description" Multiline="true" CssClass="e-field church-program-editor__description" Placeholder="Description du programme" />
                                 </div>
