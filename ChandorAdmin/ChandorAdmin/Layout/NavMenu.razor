@@ -17,7 +17,7 @@
             <SidebarAccordionNav ExclusiveExpand="true">
                 <AuthorizeView Roles = "Ingénierie, Administration, Pastorale">
 
-                    <SidebarAccordionSection SectionId="management" Title="Administration" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-scheduler">
+                    <SidebarAccordionSection SectionId="management" ActiveRoutes="@(new[] { "church-admin", "church-members", "departments", "member-requests" })" Title="Administration" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-scheduler">
                         <li class="sidebar-accordion-subitem">
                             <NavLink class="nav-link sidebar-accordion-sublink" href="church-admin">
                                 <span class="displayText">Tableau de bord</span>
@@ -44,7 +44,7 @@
 
                 <AuthorizeView Roles = "Ingénierie, Finance, Pastorale">
 
-                    <SidebarAccordionSection SectionId="finance" Title="Finance" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-stockchart">
+                    <SidebarAccordionSection SectionId="finance" ActiveRoutes="@(new[] { "finance-stats", "finance-transactions" })" Title="Finance" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-stockchart">
                         <li class="sidebar-accordion-subitem">
                             <NavLink class="nav-link sidebar-accordion-sublink" href="finance-stats">
                                 <span class="displayText">Tableau de bord</span>
@@ -59,7 +59,7 @@
 
                 </AuthorizeView>
                 
-                <SidebarAccordionSection SectionId="departments" Title="Départements" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-diagram">
+                <SidebarAccordionSection SectionId="departments" ActiveRoutes="@(new[] { "department" })" Title="Départements" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-diagram">
                     @if (_departmentsNavLoading)
                     {
                         <li class="sidebar-accordion-subitem" aria-live="polite">
@@ -97,7 +97,7 @@
                 
                 <AuthorizeView Roles = "Ingénierie, Media">
 
-                    <SidebarAccordionSection SectionId="media" Title="Gestion" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-menubar">
+                    <SidebarAccordionSection SectionId="media" ActiveRoutes="@(new[] { "church-directory-management", "media-management", "administration/notifications", "administration/bible" })" Title="Gestion" IconCssClass="syncfusion-blazor-icons syncfusion-blazor-icon-menubar">
 
                         <li class="sidebar-accordion-subitem">
                             <NavLink class="nav-link sidebar-accordion-sublink" href="church-directory-management">

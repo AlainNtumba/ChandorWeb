@@ -175,6 +175,7 @@
 }
 
 #search {
+    position: relative;
     display: inline-flex;
     width: 100%;
     height: 38px;
@@ -189,7 +190,7 @@
 
 #search .e-input-group.search input.e-input {
     font-size: 15px;
-    text-indent: 35px;
+    text-indent: 23px;
 }
 
 #search .e-input-group::before, #search .e-input-group::after {
@@ -229,13 +230,22 @@
 }
 
 .expense-search-icon {
-    height: 34px;
     position: absolute;
-    padding: 10px;
+    z-index: 1;
+    top: 7px;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    margin: 0;
+    padding: 0;
     font-size: 15px;
+    line-height: 1;
     color: black;
     opacity: .6;
-    margin: 2px 0;
+    cursor: pointer;
 }
 
 .expense-head-padding .search-wrapper .e-input-group.e-control-wrapper.search {
@@ -243,7 +253,7 @@
 }
 
 .e-search-icon::before {
-    content: '\e993';
+    content: '\e754';
 }
 
 .expense-page .page-title {
@@ -388,17 +398,12 @@
     overflow-x: hidden;
 }
 
-.label-font,
-span.e-label {
-    font-size: 12px;
-    font-weight: normal;
-}
-
 .label-font {
-    font-family: "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif;
     padding: 35px 0 10px 0;
     margin: 0;
-    color: #759df5;
+    color: var(--chandor-label-color);
+    font-size: var(--chandor-label-size);
+    font-weight: var(--chandor-label-weight);
     width: 100%;
 }
 
@@ -436,12 +441,6 @@ span.e-label {
     padding-bottom: 16px;
 }
 
-.e-checkbox-wrapper .e-label {
-    font-size: 14px;
-    font-weight: 400;
-    color: #485058;
-}
-
 .cashflow .e-checkbox-wrapper.TransactionType:nth-child(even) {
     margin-left: 36px;
 }
@@ -458,13 +457,6 @@ span.e-label {
 .search-section {
     display: inline-flex;
     align-items: center;
-}
-
-#addexpense.e-btn,
-#filterExpense.e-btn,
-#filter-btn.e-btn {
-    height: 34px;
-    line-height: 24px;
 }
 
 .e-grid.e-default {
@@ -557,31 +549,16 @@ span.e-label {
     color: #485058;
 }
 
-#add-btn {
-    width: 36px;
-    padding: 10px 0;
-    height: 34px;
-}
-
-#filter-btn {
-    width: 36px;
-    padding: 0;
-    height: 34px;
-    padding-top: 3px;
-}
-
 @media (max-width: 768px) {
     #addexpense { display: none; }
     #filter-btn {
         display: inline-block;
         float: right;
-        min-width: 36px;
     }
 
     #add-btn {
         display: inline-block;
         float: left;
-        min-width: 36px;
     }
 }
 
@@ -860,4 +837,60 @@ span.e-label {
 
 .finance-mgmt-dialog.department-calendar-dialog .department-calendar-host .e-schedule {
     height: 680px !important;
+}
+
+/* =========================================================================
+   Header row: type dropdown, Recherche field and Ajouter/Filtrer buttons
+   sit on one line, same height, vertically centred.
+   ========================================================================= */
+
+.expense-head-padding {
+    height: auto;
+    min-height: var(--chandor-control-height, 40px);
+}
+
+.expense-head-padding .search-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.expense-head-padding .toolbar-type,
+.expense-head-padding .button-section {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0;
+    float: none;
+}
+
+.expense-head-padding .button-section {
+    gap: 5px;
+}
+
+.expense-head-padding #filterExpense {
+    margin-left: 0;
+}
+
+.expense-head-padding #search {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--chandor-control-height, 40px);
+    align-items: center;
+}
+
+.expense-head-padding #search .e-input-group,
+.expense-head-padding .search-wrapper .e-input-group.e-control-wrapper.search {
+    width: 100%;
+    margin: 0;
+}
+
+.expense-head-padding :is(.toolbar-type .e-input-group, #search .e-input-group),
+.expense-head-padding .button-section .e-btn {
+    box-sizing: border-box;
+    height: var(--chandor-control-height, 40px) !important;
+    min-height: var(--chandor-control-height, 40px) !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
 }

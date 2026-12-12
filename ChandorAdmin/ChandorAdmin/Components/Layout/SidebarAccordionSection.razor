@@ -38,6 +38,14 @@
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Routes of the pages in this section (e.g. "finance-transactions", "department").
+    /// When the current page starts with one of them, the section opens on load.
+    /// </summary>
+    [Parameter] public string[] ActiveRoutes { get; set; } = [];
+
+    protected override void OnInitialized() => Accordion?.RegisterSection(SectionId, ActiveRoutes);
+
     private string TriggerDomId => $"{SectionId}-accordion-trigger";
 
     private string PanelDomId => $"{SectionId}-accordion-panel";

@@ -242,7 +242,7 @@
 
 .image-cropper-controls input[type="range"] {
     flex: 1 1 160px;
-    accent-color: #2563eb;
+    accent-color: var(--brand-primary);
 }
 
 .image-cropper-error {

@@ -11,7 +11,7 @@
         <div class="directory-contact-row">
             <label class="directory-contact-field"><span>Type</span><select @bind="contact.Type" @bind:after="() => NormalizePrimary(contact)">@foreach (var type in ContactTypes) { <option value="@type">@ContactTypeLabel(type)</option> }</select></label>
             <label class="directory-contact-field"><span>Libellé</span><input placeholder="Ex. Bureau" @bind="contact.Label" /></label>
-            <label class="directory-contact-field directory-contact-field--value"><span>Coordonnée *</span><input placeholder="Téléphone, email, lien…" @bind="contact.Value" /></label>
+            <label class="directory-contact-field directory-contact-field--value"><span>Coordonnée<span class="form-required">*</span></span><input placeholder="Téléphone, email, lien…" @bind="contact.Value" /></label>
             <label class="directory-primary-check"><input type="checkbox" checked="@contact.IsPrimary" @onchange="args => SetPrimary(contact, (bool)args.Value!)" /><span>Principal</span></label>
             <button type="button" class="directory-remove-button" title="Supprimer ce contact" aria-label="Supprimer ce contact" @onclick="() => Remove(contact)"><span class="e-icons e-trash" aria-hidden="true"></span><span>Supprimer</span></button>
         </div>

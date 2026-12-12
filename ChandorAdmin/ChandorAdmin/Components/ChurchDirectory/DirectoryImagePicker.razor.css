@@ -69,8 +69,7 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
-    min-height: 38px;
-    padding: 8px 12px;
+    padding: 0 14px;
     border: 1px solid transparent;
     border-radius: 0;
     font-size: .77rem;
@@ -79,7 +78,7 @@
 }
 
 .directory-file-button { color: #fff; background: var(--brand-primary); }
-.directory-file-button:hover { background: #252f63; }
+.directory-file-button:hover { background: var(--brand-primary-2); }
 .directory-file-button ::deep input[type="file"] {
     position: absolute !important;
     width: 1px !important;

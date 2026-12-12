@@ -16,12 +16,6 @@
     padding: 0px !important;
 }
 
-.c-err-msg {
-    font-size: 12px;
-    font-family: inherit;
-    color: red;
-}
-
 /* Alert / notification popups (above finance management modals at 100100) */
 .e-dlg-overlay:has(+ .e-dlg-container .notification-popup),
 .e-dlg-container:has(.notification-popup) {
