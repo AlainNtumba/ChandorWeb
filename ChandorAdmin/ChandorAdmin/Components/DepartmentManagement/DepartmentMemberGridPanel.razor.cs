@@ -1,4 +1,6 @@
 using ChandorAdmin.Components.GlobalNotification;
+using ChandorAdmin.Interfaces.Auth;
+using ChandorAdmin.Services.Auth;
 using ChandorProject.Shared.DTOs.Member;
 using Microsoft.AspNetCore.Components;
 using Syncfusion.Blazor.Grids;
@@ -10,6 +12,10 @@ public partial class DepartmentMemberGridPanel
 {
     [Parameter] public Guid DepartmentId { get; set; }
 
+    [Parameter] public string DepartmentName { get; set; } = string.Empty;
+
+    [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
+
     public IEnumerable<MemberDto> GridData { get; set; } = Array.Empty<MemberDto>();
     public IReadOnlyList<MemberDto> AllMembers { get; private set; } = Array.Empty<MemberDto>();
     public SfGrid<MemberDto>? MemberGridRef { get; set; }
@@ -17,13 +23,13 @@ public partial class DepartmentMemberGridPanel
     public DepartmentMemberAddDialog? DialogRef { get; set; }
     public NotificationDialog? NotificationRef { get; set; }
 
-    public List<ItemModel> Toolbaritems { get; } =
+    public List<ItemModel> Toolbaritems { get; set; } =
     [
-        new ItemModel { Text = "Supprimer", PrefixIcon = "e-delete e-icons", TooltipText = "Supprimer", Id = "Delete", Disabled = true },
         new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
     ];
 
     bool _renderGrid;
+    bool _canDelete;
     Guid _loadedDepartmentId;
     string? _lastSearch;
 
@@ -61,6 +67,7 @@ public partial class DepartmentMemberGridPanel
 
         try
         {
+            await AccessControlAsync();
             var data = await srv.GetDepartmentMembersAsync(DepartmentId);
             if (data is { Success: true, Data: not null })
                 AllMembers = data.Data.ToList();
@@ -84,8 +91,28 @@ public partial class DepartmentMemberGridPanel
         StateHasChanged();
     }
 
+    async Task AccessControlAsync()
+    {
+        _canDelete = await UserPermissionService.HasPermissionAsync(
+            DepartmentPermissionCodes.MemberDelete(DepartmentId));
+
+        Toolbaritems = _canDelete
+            ?
+            [
+                new ItemModel { Text = "Retirer", PrefixIcon = "e-delete e-icons", TooltipText = "Retirer", Id = "Delete", Disabled = true },
+                new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
+            ]
+            :
+            [
+                new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
+            ];
+    }
+
     public async Task RemoveMember(MemberDto member)
     {
+        if (!await UserPermissionService.HasPermissionAsync(DepartmentPermissionCodes.MemberDelete(DepartmentId)))
+            return;
+
         var delete = await srv.RemoveDepartmentMemberAsync(DepartmentId, member.Id);
 
         if (delete is not null && NotificationRef is not null)
@@ -126,11 +153,13 @@ public partial class DepartmentMemberGridPanel
         if (string.Equals(args.Item.Id, "Grid_excelexport", StringComparison.OrdinalIgnoreCase)
             || args.Item.Text?.Contains("Excel", StringComparison.OrdinalIgnoreCase) == true)
         {
-            await MemberGridRef.ExportToExcelAsync();
+            ExcelExportProperties prop = new();
+            prop.FileName = string.Concat("Membre du département_", DepartmentName, "_.xlsx");
+            await MemberGridRef.ExportToExcelAsync(prop);
             return;
         }
 
-        if (args.Item.Id != "Delete" || NotificationRef is null)
+        if (args.Item.Id != "Delete" || NotificationRef is null || !_canDelete)
             return;
 
         var selectedRecords = await MemberGridRef.GetSelectedRecordsAsync();
@@ -154,7 +183,9 @@ public partial class DepartmentMemberGridPanel
             return;
 
         var selected = await MemberGridRef.GetSelectedRecordsAsync();
-        Toolbaritems[0].Disabled = selected.Count == 0;
+        var removeItem = Toolbaritems.FirstOrDefault(item => item.Id == "Delete");
+        if (removeItem is not null)
+            removeItem.Disabled = selected.Count == 0;
     }
 
     public void Dispose() => MemberGridRef = null;

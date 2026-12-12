@@ -1,6 +1,8 @@
 using ChandorAdmin.Components.DepartmentManagement;
 using ChandorAdmin.Components.GlobalNotification;
 using ChandorAdmin.Interfaces.Api;
+using ChandorAdmin.Interfaces.Auth;
+using ChandorAdmin.Services.Auth;
 using ChandorProject.Shared.DTOs.Department;
 using ChandorProject.Shared.Models;
 using Microsoft.AspNetCore.Components;
@@ -11,6 +13,8 @@ namespace ChandorAdmin.Pages.ncd;
 public partial class Department
 {
     [Inject] private IDepartmentService DepartmentService { get; set; } = null!;
+
+    [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
 
     [Parameter] public Guid DepartmentId { get; set; }
 
@@ -29,7 +33,9 @@ public partial class Department
     bool _pageLoading;
     bool _syncingGenderFilter;
     string? _pageError;
+    bool _canAdd;
     bool _invalidDepartmentId;
+    bool _isAuthorized;
 
     readonly List<GenderFilterOption> _genderOptions =
     [
@@ -54,7 +60,17 @@ public partial class Department
             return;
         }
 
+        _isAuthorized = await UserPermissionService.HasPermissionAsync(
+            DepartmentPermissionCodes.Access(DepartmentId));
+
+        if (!_isAuthorized) return;
+
+        _canAdd = await UserPermissionService.HasAnyPermissionAsync(
+            DepartmentPermissionCodes.MemberCreate(DepartmentId),
+            DepartmentPermissionCodes.MemberAdmin(DepartmentId));
+
         _invalidDepartmentId = false;
+
         await LoadDepartmentDetailsAsync();
     }
 
@@ -89,7 +105,8 @@ public partial class Department
 
     Task RunSearchAsync() => _gridRef?.SearchAsync(_searchValue) ?? Task.CompletedTask;
 
-    Task OpenAddDialogAsync() => _dialogRef?.ShowAddDialog(DepartmentId) ?? Task.CompletedTask;
+    Task OpenAddDialogAsync() =>
+        _canAdd ? _dialogRef?.ShowAddDialog(DepartmentId) ?? Task.CompletedTask : Task.CompletedTask;
 
     void OpenFilterMenu() => _filterRef?.ShowFilterMenu();
 

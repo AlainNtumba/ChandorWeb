@@ -28,10 +28,11 @@
             <GridSelectionSettings Type="Syncfusion.Blazor.Grids.SelectionType.Multiple"></GridSelectionSettings>
             <GridColumns>
                 <GridColumn Type="ColumnType.CheckBox" Width="40"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Name)" HeaderText="Nom" Width="120"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Surname)" HeaderText="Nom de famille" Width="120"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Postname)" HeaderText="Postnom" Width="120"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Gender)" HeaderText="Genre" ClipMode="ClipMode.Ellipsis">
+                <GridColumn Field="@nameof(MemberDto.Username)" HeaderText="Nom d'utilisateur" Width="190"></GridColumn>
+                <GridColumn Field="@nameof(MemberDto.Name)" HeaderText="Nom" Width="130"></GridColumn>
+                <GridColumn Field="@nameof(MemberDto.Surname)" HeaderText="Nom de famille" Width="130"></GridColumn>
+                <GridColumn Field="@nameof(MemberDto.Postname)" HeaderText="Postnom" Width="130"></GridColumn>
+                <GridColumn Field="@nameof(MemberDto.Gender)" HeaderText="Genre" Width="110" ClipMode="ClipMode.Ellipsis">
                     <Template>
                         @{
                             var row = (MemberDto)context;
@@ -40,8 +41,6 @@
                         }
                     </Template>
                 </GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Town)" HeaderText="Ville" ClipMode="ClipMode.Ellipsis"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Country)" HeaderText="Pays" ClipMode="ClipMode.Ellipsis"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Address)" HeaderText="Adresse" ClipMode="ClipMode.Ellipsis"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Id)" HeaderText="Identifiant unique" IsPrimaryKey="true" Visible="false"></GridColumn>
             </GridColumns>

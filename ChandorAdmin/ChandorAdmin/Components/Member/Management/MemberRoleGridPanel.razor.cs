@@ -14,17 +14,24 @@ public partial class MemberRoleGridPanel : IDisposable
 
     SfDialog? _dialog;
     SfGrid<MemberRoleDto>? _gridRef;
+    MemberRoleForm? _roleForm;
     NotificationDialog? _notificationRef;
 
     bool _dialogShell;
     bool _renderGrid;
-    bool _saving;
 
     List<MemberRoleDto> _gridData = [];
 
-    readonly ValidationRules _requiredRules = new() { Required = true };
-
     readonly List<object> _toolbarItems = MemberManagementGridSupport.CrudToolbarItems;
+
+    readonly DialogSettings _editDialogSettings = new()
+    {
+        Width = "520px",
+        MinHeight = "280px",
+        ZIndex = 100150,
+        ShowCloseIcon = true,
+        CloseOnEscape = false
+    };
 
     public async Task ShowAsync()
     {
@@ -80,69 +87,32 @@ public partial class MemberRoleGridPanel : IDisposable
 
     async Task OnActionBeginAsync(ActionEventArgs<MemberRoleDto> args)
     {
-        if (args.RequestType != Syncfusion.Blazor.Grids.Action.Save || _saving)
+        if (args.RequestType != Syncfusion.Blazor.Grids.Action.Save)
             return;
 
         args.Cancel = true;
 
-        var row = args.Data;
-        if (row is null || string.IsNullOrWhiteSpace(row.Name))
-        {
-            await NotifyWarningAsync("Veuillez remplir tous les champs obligatoires.");
-            return;
-        }
-
-        _saving = true;
-        try
-        {
-            if (MemberManagementGridSupport.IsSaveAddAction(args.Action))
-            {
-                var request = new NewMemberRoleDto
-                {
-                    Name = row.Name.Trim(),
-                    Description = row.Description?.Trim() ?? string.Empty
-                };
-
-                var response = await MemberRoleService.CreateMemberRoleAsync(request);
-                if (response is { Success: true })
-                {
-                    await NotifySuccessAsync("Rôle de membre créé avec succès.");
-                    await LoadDataAsync();
-                    if (_gridRef is not null)
-                        await _gridRef.CloseEditAsync();
-                }
-                else
-                {
-                    await NotifyErrorAsync(
-                        MemberManagementGridSupport.FormatApiErrorMessage(response, "Impossible d’enregistrer les modifications."));
-                }
-            }
-            else if (MemberManagementGridSupport.IsSaveEditAction(args.Action))
-            {
-                var response = await MemberRoleService.UpdateMemberRoleAsync(row);
-                if (response is { Success: true })
-                {
-                    await NotifySuccessAsync("Rôle de membre mis à jour avec succès.");
-                    await LoadDataAsync();
-                    if (_gridRef is not null)
-                        await _gridRef.CloseEditAsync();
-                }
-                else
-                {
-                    await NotifyErrorAsync(
-                        MemberManagementGridSupport.FormatApiErrorMessage(response, "Impossible d’enregistrer les modifications."));
-                }
-            }
-        }
-        catch
-        {
-            await NotifyErrorAsync("Impossible d’enregistrer les modifications.");
-        }
-        finally
-        {
-            _saving = false;
-        }
+        if (_roleForm is not null)
+            await _roleForm.SubmitAsync();
     }
+
+    async Task OnRoleFormSavedAsync(string message)
+    {
+        await LoadDataAsync();
+        if (_gridRef is not null)
+            await _gridRef.CloseEditAsync();
+        await NotifySuccessAsync(message);
+    }
+
+    async Task OnRoleFormCancelledAsync()
+    {
+        if (_gridRef is not null)
+            await _gridRef.CloseEditAsync();
+    }
+
+    Task OnRoleFormErrorAsync(string message) => NotifyErrorAsync(message);
+
+    Task OnRoleFormWarningAsync(string message) => NotifyWarningAsync(message);
 
     async Task OnToolbarClickAsync(ClickEventArgs args)
     {
@@ -246,5 +216,6 @@ public partial class MemberRoleGridPanel : IDisposable
     {
         _dialog = null;
         _gridRef = null;
+        _roleForm = null;
     }
 }

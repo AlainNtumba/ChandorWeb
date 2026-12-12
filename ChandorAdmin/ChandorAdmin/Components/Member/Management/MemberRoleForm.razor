@@ -1,0 +1,80 @@
+@using ChandorProject.Shared.DTOs.Permission
+
+@if (_loading)
+{
+    <div class="d-flex justify-content-center p-4" aria-busy="true">
+        <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+    </div>
+}
+else if (_role is null)
+{
+    <div class="member-role-form-error" role="alert">@_loadError</div>
+}
+else if (_editContext is not null)
+{
+    <EditForm EditContext="_editContext" OnValidSubmit="OnValidSubmitAsync" OnInvalidSubmit="OnInvalidSubmitAsync">
+        <DataAnnotationsValidator />
+        <div class="member-role-form">
+            <section class="member-role-form-section">
+                <h3>Informations du rôle</h3>
+                <div class="mb-3">
+                    <SfTextBox @bind-Value="_role.Name"
+                               Placeholder="Nom"
+                               FloatLabelType="FloatLabelType.Always"
+                               Readonly="@_submitting"
+                               Width="100%" />
+                    <span class="c-err-msg">
+                        <ValidationMessage For="@(() => _role.Name)" />
+                    </span>
+                </div>
+                <div>
+                    <SfTextBox @bind-Value="_role.Description"
+                               Placeholder="Description"
+                               FloatLabelType="FloatLabelType.Always"
+                               Readonly="@_submitting"
+                               Width="100%" />
+                    <span class="c-err-msg">
+                        <ValidationMessage For="@(() => _role.Description)" />
+                    </span>
+                </div>
+            </section>
+
+            <section class="member-role-form-section">
+                <h3>Permissions</h3>
+                @if (!VisiblePermissions.Any())
+                {
+                    <p class="member-role-form-empty">Aucune permission disponible.</p>
+                }
+                else
+                {
+                    <div class="member-role-permissions">
+                        @foreach (var permission in VisiblePermissions)
+                        {
+                            <div class="member-role-permission-row" title="@PermissionTooltip(permission)">
+                                <span class="member-role-permission-code">@permission.Code</span>
+                                <SfCheckBox TChecked="bool"
+                                            @bind-Checked="permission.IsAssigned"
+                                            Disabled="@_submitting" />
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <div class="member-role-form-actions">
+                <button type="button" class="e-btn e-outline" disabled="@_submitting" @onclick="OnCancelClickAsync">Annuler</button>
+                <button type="submit" class="e-btn e-primary" disabled="@_submitting">
+                    @if (_submitting)
+                    {
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        <span>Chargement...</span>
+                    }
+                    else
+                    {
+                        <span>Enregistrer</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </EditForm>
+}

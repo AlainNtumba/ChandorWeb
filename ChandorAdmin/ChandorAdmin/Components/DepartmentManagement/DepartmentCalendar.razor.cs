@@ -1,5 +1,7 @@
 using ChandorAdmin.Data;
 using ChandorAdmin.Interfaces.Api;
+using ChandorAdmin.Interfaces.Auth;
+using ChandorAdmin.Services.Auth;
 using ChandorProject.Shared.DTOs.ChurchProgram;
 using ChandorProject.Shared.DTOs.DepartmentTeamDto;
 using ChandorProject.Shared.DTOs.ProgramType;
@@ -12,6 +14,7 @@ namespace ChandorAdmin.Components.DepartmentManagement;
 public partial class DepartmentCalendar : IDisposable
 {
     [Inject] private ILogger<DepartmentCalendar> Logger { get; set; } = default!;
+    [Inject] public IUserPermissionService UserPermissionService { get; set; } = null!;
     [Inject] private DepartmentCalendarDataAdaptor DataAdaptor { get; set; } = default!;
     [Inject] public IDepartmentTeamService DepartmentTeamService { get; set; } = default!;
     [Inject] public IProgramTypeService ProgramTypeService { get; set; } = default!;
@@ -26,6 +29,7 @@ public partial class DepartmentCalendar : IDisposable
     string _dialogHeader = "Programme du département";
     string? _userMessage;
     bool _isError;
+    bool _allowUpdating;
 
     public View CurrentView { get; set; } = View.Month;
     public DateTime SelectedDate { get; set; } = DateTime.Today;
@@ -63,6 +67,8 @@ public partial class DepartmentCalendar : IDisposable
         CurrentView = View.Month;
         SelectedDate = DateTime.Today;
 
+        await AccessControl();
+
         var _programType = await ProgramTypeService.GetAllProgramTypesAsync();
         ProgramTypes = _programType?.Data?.ToList() ?? new List<ProgramTypeDto>();
         var _departmentTeams = await DepartmentTeamService.GetDepartmentTeamsByDepartmentIdAsync(DepartmentId);
@@ -82,6 +88,14 @@ public partial class DepartmentCalendar : IDisposable
 
         if (_dialog is not null)
             await _dialog.ShowAsync();
+    }
+
+    async Task AccessControl()
+    {
+        _allowUpdating = await UserPermissionService.HasAnyPermissionAsync(
+            DepartmentPermissionCodes.SystemAdmin(),
+            DepartmentPermissionCodes.MemberAdmin(DepartmentId),
+            DepartmentPermissionCodes.SecretariatCreate(DepartmentId));
     }
 
     async Task OnDialogOpenedAsync(OpenEventArgs _)

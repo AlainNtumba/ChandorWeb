@@ -2,10 +2,10 @@
 @using ChandorAdmin.Components.Finance.Management
 @using ChandorAdmin.Helpers
 @using ChandorAdmin.Interfaces.Api
+@using ChandorAdmin.Interfaces.Auth
 @using Syncfusion.Blazor.Calendars
 @using Syncfusion.Blazor.DropDowns
 @using Syncfusion.Blazor.Buttons
-@using Syncfusion.Blazor.Inputs
 @using ChandorProject.Shared.DTOs.Currency
 @using ChandorProject.Shared.DTOs.Transaction
 @inject ICurrencyService CurrencyService;
@@ -96,34 +96,14 @@
                         <MultiSelectFieldSettings Text="Text" Value="Value"></MultiSelectFieldSettings>
                     </SfMultiSelect>
                 </div>
-                <label class="label-font bottom-align">Flux de trésorerie</label>
-                <div class="cashflow filter-item">
-                    <SfCheckBox TChecked="bool" Label="Entrée" @bind-Checked="_incomeChecked" CssClass="TransactionType" ValueChange="OnFilterControlChanged"></SfCheckBox>
-                    <SfCheckBox TChecked="bool" Label="Sortie" @bind-Checked="_expenseChecked" CssClass="TransactionType" ValueChange="OnFilterControlChanged"></SfCheckBox>
-                </div>
-                <div>
-                    <label class="label-font">Montant</label>
-                    <div class="amount-filter">
-                        <div class="min-numeric amt-filter">
-                            <label class="inlineAlign minLabel">Min :</label>
-                            <SfNumericTextBox TValue="double?" CssClass="inlineAlign" Width="55px" Format="n0" ShowSpinButton="false" @bind-Value="_minAmount" Min="0">
-                                <NumericTextBoxEvents TValue="double?" ValueChange="OnFilterControlChanged"></NumericTextBoxEvents>
-                            </SfNumericTextBox>
-                        </div>
-                        <span class="amt-filter separateLine"></span>
-                        <div class="max-numeric amt-filter">
-                            <label class="inlineAlign maxLabel">Max :</label>
-                            <SfNumericTextBox TValue="double?" CssClass="inlineAlign" Width="55px" Format="n0" ShowSpinButton="false" @bind-Value="_maxAmount" Min="0">
-                                <NumericTextBoxEvents TValue="double?" ValueChange="OnFilterControlChanged"></NumericTextBoxEvents>
-                            </SfNumericTextBox>
-                        </div>
-                    </div>
-                </div>
                 <label class="label-font bottom-align">Gérer les comptes, devises et types</label>
                 <div class="transaction-manage-actions">
                     <div><SfButton Content="Comptes" OnClick="OpenAccountsPanelAsync" /></div>
                     <div><SfButton Content="Devises" OnClick="OpenCurrenciesPanelAsync" /></div>
-                    <div><SfButton Content="Types" OnClick="OpenTransactionTypesPanelAsync" /></div>
+                    @if(_isSystemAdmin)
+                    {
+                        <div><SfButton Content="Types" OnClick="OpenTransactionTypesPanelAsync" /></div>
+                    }
                     <div><SfButton Content="Catégories" OnClick="OpenCategoriesPanelAsync" /></div>
                 </div>
             </div>
@@ -137,6 +117,9 @@
 <TransactionCategoryGridPanel @ref="_categoryPanel" Changed="OnLookupsChangedAsync" />
 
 @code {
+
+    [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
+
     public TransactionGridPanel? ContentRef { get; set; }
 
     AccountGridPanel? _accountPanel;
@@ -153,8 +136,7 @@
     bool _mobileDrawerOpen;
     bool _incomeChecked = true;
     bool _expenseChecked = true;
-    double? _minAmount;
-    double? _maxAmount;
+    bool _isSystemAdmin = false;
     readonly List<string> _categoryValues = new();
     readonly List<string> _accountValues = new();
     List<FilterOption> _filterCategoryList = new();
@@ -166,8 +148,7 @@
     protected override async Task OnInitializedAsync()
     {
         (StartDate, EndDate) = TransactionGridPanel.GetCalendarMonthBounds(DateTime.Today);
-        _minAmount = 0;
-        _maxAmount = null;
+        _isSystemAdmin = await UserPermissionService.HasPermissionAsync("System");
         await LoadCurrenciesAsync();
     }
 
@@ -211,6 +192,9 @@
 
         if (CurrencyId is { } id && _currencies.All(c => c.Id != id))
             CurrencyId = null;
+
+        if (CurrencyId is null)
+            CurrencyId = FinanceDisplaySupport.SelectDefaultCurrency(_currencies)?.Id;
     }
 
     async Task OnCurrenciesChangedAsync()
@@ -298,8 +282,6 @@
         ContentRef.UpdateTotalBalance();
     }
 
-    void OnFilterControlChanged() => UpdateGrid();
-
     public void RebuildCategoryList()
     {
         if (ContentRef is null)
@@ -321,18 +303,6 @@
             .OrderBy(a => a)
             .Select(a => new FilterOption { Text = a, Value = a })
             .ToList();
-
-        MinMaxAmount(rows);
-    }
-
-    void MinMaxAmount(IEnumerable<TransactionView> rows)
-    {
-        var slice = rows.ToList();
-        if (slice.Count > 0)
-        {
-            _minAmount = (double)slice.Min(s => s.Amount);
-            _maxAmount = (double)slice.Max(s => s.Amount);
-        }
     }
 
     public IEnumerable<TransactionView> RefreshData()
@@ -341,10 +311,6 @@
             return Array.Empty<TransactionView>();
 
         IEnumerable<TransactionView> rows = ContentRef.AllTransactions;
-
-        var min = (decimal)(_minAmount ?? 0);
-        var max = _maxAmount.HasValue ? (decimal)_maxAmount.Value : decimal.MaxValue;
-        rows = rows.Where(s => s.Amount >= min && s.Amount <= max);
 
         if (_incomeChecked || _expenseChecked)
         {
