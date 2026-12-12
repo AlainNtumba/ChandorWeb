@@ -43,7 +43,7 @@ public partial class TransactionEditorDialog
     bool _saving;
     bool _lookupsLoaded;
     DateTime _editorMinDate => new(2015, 1, 1, 0, 0, 0);
-    DateTime _editorMaxDate => new(DateTime.Today.Year + 5, 12, 31, 23, 59, 59);
+    DateTime _editorMaxDateTime => DateTime.Now;
     TransactionView? _selectedRecord;
     string _buttonContent = "Ajouter";
     string _dialogHeader = "";
@@ -57,9 +57,7 @@ public partial class TransactionEditorDialog
         await EnsureLookupsLoadedAsync();
         ResetDependentLists();
         _editModel.TransactionNote = "";
-        var (_, end) = TransactionGridPanel.GetCalendarMonthBounds(DateTime.Today);
-        _editModel.DateValue = end;
-        _editModel.TimeValue = end;
+        _editModel.DateValue = DateTime.Now;
         ApplyDefaultSelections();
     }
 
@@ -146,8 +144,7 @@ public partial class TransactionEditorDialog
         _buttonContent = "Ajouter";
         _editModel.Id = Guid.Empty;
         _editModel.Amount = 0;
-        var (_, end) = TransactionGridPanel.GetCalendarMonthBounds(DateTime.Today);
-        _editModel.DateValue = _editModel.TimeValue = end;
+        _editModel.DateValue = DateTime.Now;
         _editModel.TransactionNote = "";
         _editModel.TransactionTypeId = _transactionTypes.FirstOrDefault()?.Id;
         _editModel.CurrencyId = ContentRef?.CurrencyId
@@ -193,7 +190,7 @@ public partial class TransactionEditorDialog
             ? _selectedRecord.CurrencyId
             : FinanceDisplaySupport.SelectDefaultCurrency(_currencies)?.Id;
         ResetDependentLists();
-        _editModel.DateValue = _editModel.TimeValue = _selectedRecord.TransactionDate;
+        _editModel.DateValue = _selectedRecord.TransactionDate;
         _editModel.TransactionNote = _selectedRecord.TransactionNote;
         _editModel.Amount = _selectedRecord.Amount;
         _editModel.DepartmentId = _selectedRecord.DepartmentId;
@@ -256,6 +253,7 @@ public partial class TransactionEditorDialog
         _customFormValidator?.ClearFormErrors();
 
         if (ContentRef is null
+            || _editModel.DateValue is not { } transactionDate
             || _editModel.Amount is null
             || _editModel.CategoryId is null
             || _editModel.AccountId is null
@@ -263,9 +261,15 @@ public partial class TransactionEditorDialog
             || _editModel.TransactionTypeId is null)
             return;
 
-        var dtBase = _editModel.DateValue ?? DateTime.Today;
-        var tm = _editModel.TimeValue ?? DateTime.Today;
-        var combined = dtBase.Date.Add(tm.TimeOfDay);
+        if (transactionDate > DateTime.Now)
+        {
+            _customFormValidator?.DisplayFormErrors(new Dictionary<string, List<string>>
+            {
+                [nameof(FinanceTransactionEditorModel.DateValue)] =
+                    ["La date et l'heure ne peuvent pas être postérieures à maintenant."]
+            });
+            return;
+        }
 
         _saving = true;
         try
@@ -284,7 +288,7 @@ public partial class TransactionEditorDialog
             {
                 var request = new NewTransactionDto
                 {
-                    TransactionDate = combined,
+                    TransactionDate = transactionDate,
                     Amount = _editModel.Amount.Value,
                     TransactionNote = _editModel.TransactionNote ?? string.Empty,
                     CurrencyId = _editModel.CurrencyId.Value,
@@ -309,7 +313,7 @@ public partial class TransactionEditorDialog
                 var transaction = new TransactionDto
                 {
                     Id = _editModel.Id,
-                    TransactionDate = combined,
+                    TransactionDate = transactionDate,
                     Amount = _editModel.Amount.Value,
                     TransactionNote = _editModel.TransactionNote ?? string.Empty,
                     CurrencyId = _editModel.CurrencyId.Value,

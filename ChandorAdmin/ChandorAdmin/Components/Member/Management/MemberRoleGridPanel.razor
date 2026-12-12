@@ -39,14 +39,36 @@
                                               AllowEditing="true"
                                               AllowDeleting="false"
                                               AllowEditOnDblClick="true"
-                                              Mode="EditMode.Normal"
-                                              ShowDeleteConfirmDialog="false" />
+                                              Mode="EditMode.Dialog"
+                                              Dialog="@_editDialogSettings"
+                                              ShowDeleteConfirmDialog="false">
+                                <HeaderTemplate>
+                                    @{
+                                        var editRow = context as MemberRoleDto;
+                                        @(editRow is null || editRow.Id == Guid.Empty ? "Nouveau rôle" : "Modifier le rôle")
+                                    }
+                                </HeaderTemplate>
+                                <Template>
+                                    @{
+                                        var row = (MemberRoleDto)context;
+                                    }
+                                    <MemberRoleForm @key="row.Id"
+                                                    @ref="_roleForm"
+                                                    RoleId="row.Id"
+                                                    OnSaved="OnRoleFormSavedAsync"
+                                                    OnCancelled="OnRoleFormCancelledAsync"
+                                                    OnError="OnRoleFormErrorAsync"
+                                                    OnWarning="OnRoleFormWarningAsync" />
+                                </Template>
+                                <FooterTemplate>
+                                </FooterTemplate>
+                            </GridEditSettings>
                             <GridPageSettings PageSize="10" />
                             <GridSelectionSettings Type="Syncfusion.Blazor.Grids.SelectionType.Multiple" />
                             <GridColumns>
                                 <GridColumn Type="ColumnType.CheckBox" Width="40" />
                                 <GridColumn Field="@nameof(MemberRoleDto.Id)" IsPrimaryKey="true" Visible="false" />
-                                <GridColumn Field="@nameof(MemberRoleDto.Name)" HeaderText="Nom" ValidationRules="@_requiredRules" />
+                                <GridColumn Field="@nameof(MemberRoleDto.Name)" HeaderText="Nom" />
                                 <GridColumn Field="@nameof(MemberRoleDto.Description)" HeaderText="Description" />
                             </GridColumns>
                         </SfGrid>

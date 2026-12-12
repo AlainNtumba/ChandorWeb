@@ -45,7 +45,7 @@ public sealed class MemberService(ChandorApiHttp api) : IMemberService
         => api.GetDataResponseAsync<MemberDto>($"{C}/get-member/{id}", cancellationToken);
 
     public Task<DataResponse<MemberDto>?> GetMemberByUsernameAsync(string username, CancellationToken cancellationToken = default)
-        => api.GetDataResponseAsync<MemberDto>($"{C}/get-member-by-username/{Uri.EscapeDataString(username)}", cancellationToken);
+        => api.GetDataResponseAsync<MemberDto>($"{C}/search?username={Uri.EscapeDataString(username)}", cancellationToken);
 
     public Task<DataResponse<MemberDto>?> GetMemberByPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default)
         => api.GetDataResponseAsync<MemberDto>($"{C}/get-member-by-phone-number/{Uri.EscapeDataString(phoneNumber)}", cancellationToken);

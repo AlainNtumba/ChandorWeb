@@ -15,11 +15,8 @@ public sealed class FinanceTransactionEditorModel
     [Required(ErrorMessage = "Choisissez un type de transaction.")]
     public Guid? TransactionTypeId { get; set; }
 
-    [Required(ErrorMessage = "La date est obligatoire.")]
+    [Required(ErrorMessage = "La date et l'heure sont obligatoires.")]
     public DateTime? DateValue { get; set; }
-
-    [Required(ErrorMessage = "L’heure est obligatoire.")]
-    public DateTime? TimeValue { get; set; }
 
     [Required(ErrorMessage = "La catégorie est obligatoire.")]
     public Guid? CategoryId { get; set; }

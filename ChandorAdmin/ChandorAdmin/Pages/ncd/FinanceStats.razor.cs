@@ -135,8 +135,10 @@ public partial class FinanceStats
             var summariesTask = TransactionService.GetFinanceSummariesAsync(requestedStart, requestedEnd, currencyId, _departmentId);
             var cashflowTask = TransactionService.GetCashflowSeriesAsync(requestedStart, cashFlowEndDate, currencyId, _departmentId);
             var activitiesTask = TransactionService.GetFinanceActivitiesAsync(requestedStart, requestedEnd, _departmentId);
-            var incomeTask = TransactionService.GetIncomeByCategoriesAsync(requestedStart, requestedEnd, currencyId, _departmentId);
-            var expensesTask = TransactionService.GetExpensesByCategoriesAsync(requestedStart, requestedEnd, currencyId, _departmentId);
+            var categoryStart = new DateTime(requestedStart.Year, requestedStart.Month, 1);
+            var categoryEnd = new DateTime(requestedEnd.Year, requestedEnd.Month, 1).AddMonths(1);
+            var incomeTask = TransactionService.GetIncomeByCategoriesAsync(categoryStart, categoryEnd, currencyId, _departmentId);
+            var expensesTask = TransactionService.GetExpensesByCategoriesAsync(categoryStart, categoryEnd, currencyId, _departmentId);
 
             await Task.WhenAll(summariesTask, cashflowTask, activitiesTask, incomeTask, expensesTask);
 

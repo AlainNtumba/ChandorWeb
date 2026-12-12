@@ -27,6 +27,8 @@ public static class JwtClaimsMapper
             claims.Add(c);
             if (c.Type is JwtRegisteredClaimNames.Sub)
                 claims.Add(new Claim(ClaimTypes.NameIdentifier, c.Value, c.ValueType, c.Issuer, c.OriginalIssuer));
+            else if (string.Equals(c.Type, "role", StringComparison.OrdinalIgnoreCase))
+                claims.Add(new Claim(ClaimTypes.Role, c.Value, c.ValueType, c.Issuer, c.OriginalIssuer));
         }
 
         var id = new ClaimsIdentity(claims, authenticationType, ClaimTypes.Name, ClaimTypes.Role);

@@ -41,10 +41,10 @@
                             <GridEvents TValue="DepartmentTeamDto"
                                         OnActionBegin="OnActionBeginAsync"
                                         OnToolbarClick="OnToolbarClickAsync" />
-                            <GridEditSettings AllowAdding="true"
-                                              AllowEditing="true"
+                            <GridEditSettings AllowAdding="@_hasPermissions"
+                                              AllowEditing="@_hasPermissions"
                                               AllowDeleting="false"
-                                              AllowEditOnDblClick="true"
+                                              AllowEditOnDblClick="@_hasPermissions"
                                               Mode="EditMode.Normal"
                                               ShowDeleteConfirmDialog="false" />
                             <GridPageSettings PageSize="10" />

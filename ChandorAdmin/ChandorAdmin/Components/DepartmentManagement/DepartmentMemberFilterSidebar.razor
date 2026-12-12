@@ -1,4 +1,7 @@
+@using ChandorAdmin.Components.Department
 @using ChandorAdmin.Interfaces.Api
+@using ChandorAdmin.Interfaces.Auth
+@using ChandorAdmin.Services.Auth
 @using ChandorProject.Shared.DTOs.Member
 @using Syncfusion.Blazor.Buttons
 @inject IAgeGroupService AgeGroupService
@@ -48,7 +51,11 @@
                 <label class="label-font bottom-align">Gestion des informations</label>
                 <div class="transaction-manage-actions">
                     <div><SfButton Content="Programme" OnClick="OnProgrammeClick" /></div>
-                    <div><SfButton Content="Finance" OnClick="OnFinanceClick" /></div>
+                    @if (_canViewFinance)
+                    {
+                        <div><SfButton Content="Finance" OnClick="OnFinanceClick" /></div>
+                    }
+                    <div><SfButton Content="Commissions" OnClick="OnCommissionsClick" /></div>
                 </div>
             </div>
         </div>
@@ -56,18 +63,21 @@
 </div>
 
 <DepartmentCalendar @ref="_calendarRef" DepartmentId="DepartmentId" />
+<DepartmentCommissionGridPanel @ref="_commissionPanel" />
 
 @code {
+    [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
     [Parameter] public Guid DepartmentId { get; set; }
     [Parameter] public string? DepartmentName { get; set; }
-
     public DepartmentMemberGridPanel? ContentRef { get; set; }
 
     DepartmentCalendar? _calendarRef;
+    DepartmentCommissionGridPanel? _commissionPanel;
 
     bool _mobileDrawerOpen;
     bool _femaleChecked = true;
     bool _maleChecked = true;
+    bool _canViewFinance;
     readonly HashSet<Guid> _selectedAgeGroupIds = [];
     List<FilterAgeGroupOption> _ageGroupFilterOptions = [];
 
@@ -78,7 +88,16 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await AccessControl();
         await LoadFilterDataSourcesAsync();
+    }
+
+    async Task AccessControl()
+    {
+        _canViewFinance = await UserPermissionService.HasAnyPermissionAsync(
+            DepartmentPermissionCodes.SystemAdmin(),
+            DepartmentPermissionCodes.FinanceView(DepartmentId),
+            DepartmentPermissionCodes.MemberAdmin(DepartmentId));
     }
 
     async Task LoadFilterDataSourcesAsync()
@@ -117,6 +136,9 @@
 
     Task OnProgrammeClick() =>
         _calendarRef?.ShowAsync(DepartmentId, DepartmentName) ?? Task.CompletedTask;
+
+    Task OnCommissionsClick() =>
+        _commissionPanel?.ShowAsync(DepartmentId, DepartmentName ?? string.Empty) ?? Task.CompletedTask;
 
     void OnFinanceClick()
     {

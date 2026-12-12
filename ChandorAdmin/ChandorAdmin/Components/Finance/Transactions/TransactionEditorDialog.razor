@@ -104,20 +104,20 @@
                                         </tr>
 
                                         <tr>
-                                            <td class="e-rowcell">
+                                            <td class="e-rowcell" colspan="2">
                                                 <div>
-                                                    <SfDatePicker TValue="DateTime?" Placeholder="Date de transaction" Width="100%" FloatLabelType="FloatLabelType.Always" @bind-Value="_editModel.DateValue" Min="@_editorMinDate" Max="@_editorMaxDate"></SfDatePicker>
+                                                    <SfDateTimePicker TValue="DateTime?"
+                                                                      Placeholder="Date de transaction"
+                                                                      CssClass="e-field"
+                                                                      FloatLabelType="FloatLabelType.Always"
+                                                                      Width="100%"
+                                                                      @bind-Value="_editModel.DateValue"
+                                                                      Min="@_editorMinDate"
+                                                                      Max="@_editorMaxDateTime">
+                                                    </SfDateTimePicker>
                                                 </div>
                                                 <span class="c-err-msg">
                                                     <span><ValidationMessage For="@(() => _editModel.DateValue)" /></span>
-                                                </span>
-                                            </td>
-                                            <td class="e-rowcell">
-                                                <div>
-                                                    <SfTimePicker TValue="DateTime?" Placeholder="Heure" Width="100%" FloatLabelType="FloatLabelType.Always" @bind-Value="_editModel.TimeValue"></SfTimePicker>
-                                                </div>
-                                                <span class="c-err-msg">
-                                                    <span><ValidationMessage For="@(() => _editModel.TimeValue)" /></span>
                                                 </span>
                                             </td>
                                         </tr>

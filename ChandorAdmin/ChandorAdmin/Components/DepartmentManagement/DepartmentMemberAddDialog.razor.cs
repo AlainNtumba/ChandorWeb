@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using ChandorAdmin.Components.GlobalNotification;
 using ChandorAdmin.Configuration;
+using ChandorProject.Shared.DTOs.MemberRole;
 using Microsoft.AspNetCore.Components;
 using Syncfusion.Blazor.Inputs;
 using Syncfusion.Blazor.Popups;
-using ChandorProject.Shared.DTOs.MemberRole;
 
 namespace ChandorAdmin.Components.DepartmentManagement;
 
@@ -12,6 +12,15 @@ public partial class DepartmentMemberAddDialog
 {
     public DepartmentMemberGridPanel? ContentRef { get; set; }
     public NotificationDialog? NotificationRef { get; set; }
+
+    [Parameter] public string DialogTitle { get; set; } = "Ajouter un membre";
+    [Parameter] public string? DefaultRoleName { get; set; }
+    [Parameter] public IReadOnlyList<string>? AvailableRoleNames { get; set; }
+    [Parameter] public bool IsRoleSelectionDisabled { get; set; }
+    [Parameter] public IReadOnlyList<MemberRoleDto>? RoleSource { get; set; }
+    [Parameter] public string? SuccessMessage { get; set; }
+    [Parameter] public int DialogZIndex { get; set; } = 100100;
+    [Parameter] public EventCallback OnSaved { get; set; }
 
     SfDialog? _dialog;
     CustomFormValidator? _customFormValidator;
@@ -22,18 +31,20 @@ public partial class DepartmentMemberAddDialog
     bool _pendingDialogShow;
     bool _saving;
     Guid _departmentId;
+    int _openingVersion;
     string _dialogHeader = "Ajouter un membre";
     string _formId = "DepartmentMemberAdd";
 
     public async Task ShowAddDialog(Guid departmentId)
     {
         _departmentId = departmentId;
-        _dialogHeader = "Ajouter un membre";
+        _dialogHeader = string.IsNullOrWhiteSpace(DialogTitle) ? "Ajouter un membre" : DialogTitle.Trim();
         ResetModel();
+        await LoadRolesAsync();
+        ApplyDefaultRole();
+        _openingVersion++;
 
         var hadShell = _createNewDialog;
-        await LoadRolesAsync();
-
         if (!hadShell)
         {
             _createNewDialog = true;
@@ -61,17 +72,59 @@ public partial class DepartmentMemberAddDialog
 
     async Task LoadRolesAsync()
     {
-        try
+        IReadOnlyList<MemberRoleDto> source;
+        if (RoleSource is not null)
         {
-            var response = await MemberRoleService.GetAllMemberRolesAsync();
-            _roles = response is { Success: true, Data: not null }
-                ? response.Data.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList()
-                : [];
+            source = RoleSource;
         }
-        catch
+        else
         {
-            _roles = [];
+            try
+            {
+                var response = await MemberRoleService.GetAllMemberRolesAsync();
+                source = response is { Success: true, Data: not null }
+                    ? response.Data.ToList()
+                    : [];
+            }
+            catch
+            {
+                source = [];
+            }
         }
+
+        _roles = SelectRoles(source);
+    }
+
+    List<MemberRoleDto> SelectRoles(IReadOnlyList<MemberRoleDto> source)
+    {
+        if (AvailableRoleNames is not { Count: > 0 })
+        {
+            return source
+                .OrderBy(role => role.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        var selected = new List<MemberRoleDto>(AvailableRoleNames.Count);
+        foreach (var name in AvailableRoleNames)
+        {
+            var match = source.FirstOrDefault(role =>
+                DepartmentMemberRoleNames.Matches(role.Name, name)
+                && selected.All(existing => existing.Id != role.Id));
+            if (match is not null)
+                selected.Add(match);
+        }
+
+        return selected;
+    }
+
+    void ApplyDefaultRole()
+    {
+        if (string.IsNullOrWhiteSpace(DefaultRoleName))
+            return;
+
+        var match = _roles.FirstOrDefault(role => DepartmentMemberRoleNames.Matches(role.Name, DefaultRoleName));
+        if (match is not null)
+            _editModel.RoleId = match.Id;
     }
 
     void ResetModel()
@@ -136,7 +189,7 @@ public partial class DepartmentMemberAddDialog
                 ["Un nom d'utilisateur valide est requis."];
         }
 
-        if (_editModel.RoleId == Guid.Empty)
+        if (_editModel.RoleId == Guid.Empty || _roles.All(role => role.Id != _editModel.RoleId))
         {
             errors[nameof(AddDepartmentMemberModel.RoleId)] =
                 ["Veuillez sélectionner un rôle."];
@@ -154,36 +207,7 @@ public partial class DepartmentMemberAddDialog
         _saving = true;
         try
         {
-            var response = await DepartmentService.AddDepartmentMemberAsync(
-                _departmentId,
-                _editModel.MemberId,
-                _editModel.RoleId);
-
-            if (response is { Success: true })
-            {
-                if (NotificationRef is not null)
-                {
-                    var message = string.IsNullOrWhiteSpace(response.Message)
-                        ? "Membre ajouté au département avec succès."
-                        : response.Message;
-                    await NotificationRef.Notify(message, "Success", "Succès");
-                }
-
-                if (ContentRef is not null)
-                    await ContentRef.LoadData();
-
-                if (_dialog is not null)
-                    await _dialog.HideAsync();
-            }
-            else
-            {
-                var errorMessage = response?.Message;
-                if (string.IsNullOrWhiteSpace(errorMessage))
-                    errorMessage = "Une erreur est survenue lors de l'ajout du membre.";
-
-                if (NotificationRef is not null)
-                    await NotificationRef.Notify(errorMessage, "Error", "Erreur");
-            }
+            await SaveMemberAsync();
         }
         catch
         {
@@ -196,6 +220,52 @@ public partial class DepartmentMemberAddDialog
         }
     }
 
+    async Task SaveMemberAsync()
+    {
+        var response = await DepartmentService.AddDepartmentMemberAsync(
+            _departmentId,
+            _editModel.MemberId,
+            _editModel.RoleId);
+
+        if (response is { Success: true })
+        {
+            var fallback = string.IsNullOrWhiteSpace(SuccessMessage)
+                ? "Membre ajouté au département avec succès."
+                : SuccessMessage;
+            await NotifySuccessAsync(response.Message, fallback);
+            await FinishSaveAsync();
+            return;
+        }
+
+        var errorMessage = response?.Message;
+        if (string.IsNullOrWhiteSpace(errorMessage))
+            errorMessage = "Une erreur est survenue lors de l'ajout du membre.";
+
+        if (NotificationRef is not null)
+            await NotificationRef.Notify(errorMessage, "Error", "Erreur");
+    }
+
+    async Task NotifySuccessAsync(string? apiMessage, string fallback)
+    {
+        if (NotificationRef is null)
+            return;
+
+        var message = string.IsNullOrWhiteSpace(apiMessage) ? fallback : apiMessage;
+        await NotificationRef.Notify(message, "Success", "Succès");
+    }
+
+    async Task FinishSaveAsync()
+    {
+        if (ContentRef is not null)
+            await ContentRef.LoadData();
+
+        if (OnSaved.HasDelegate)
+            await OnSaved.InvokeAsync();
+
+        if (_dialog is not null)
+            await _dialog.HideAsync();
+    }
+
     async Task OnClickCancelAsync()
     {
         _customFormValidator?.ClearFormErrors();
@@ -206,6 +276,7 @@ public partial class DepartmentMemberAddDialog
     public sealed class AddDepartmentMemberModel
     {
         [Required(ErrorMessage = "Ce champ est obligatoire.")]
+        [EmailAddress(ErrorMessage = "Le nom d'utilisateur doit être une adresse e-mail valide.")]
         public string Username { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Ce champ est obligatoire.")]

@@ -1,3 +1,4 @@
+using ChandorAdmin.Components.DepartmentManagement;
 using ChandorAdmin.Components.GlobalNotification;
 using ChandorAdmin.Interfaces.Api;
 using ChandorProject.Shared.DTOs.DepartmentTeamDto;
@@ -20,6 +21,7 @@ public partial class DepartmentLeadersGridPanel : IDisposable
 
     SfDialog? _dialog;
     SfGrid<MemberResponsibilityDto>? _gridRef;
+    DepartmentMemberAddDialog? _leaderAddDialog;
     NotificationDialog? _notificationRef;
 
     bool _dialogShell;
@@ -33,7 +35,7 @@ public partial class DepartmentLeadersGridPanel : IDisposable
     List<DepartmentTeamDto> _teams = [];
     List<MemberRoleDto> _roles = [];
 
-    readonly List<object> _toolbarItems = DepartmentManagementGridSupport.CrudToolbarItems;
+    readonly List<object> _toolbarItems = LeaderToolbarItems();
 
     readonly DialogSettings _editDialogSettings = new() { Width = "320px", ZIndex = 100150 };
 
@@ -253,6 +255,12 @@ public partial class DepartmentLeadersGridPanel : IDisposable
         if (_gridRef is null)
             return;
 
+        if (string.Equals(args.Item.Id, "AddLeader", StringComparison.OrdinalIgnoreCase))
+        {
+            await ShowLeaderAddDialogAsync();
+            return;
+        }
+
         if (DepartmentManagementGridSupport.IsExcelExport(args))
         {
             await _gridRef.ExportToExcelAsync();
@@ -303,6 +311,40 @@ public partial class DepartmentLeadersGridPanel : IDisposable
         {
             await NotifyErrorAsync(DepartmentManagementGridSupport.DeleteErrorMessage);
         }
+    }
+
+    async Task ShowLeaderAddDialogAsync()
+    {
+        if (_leaderAddDialog is null || _departmentId == Guid.Empty)
+            return;
+
+        _leaderAddDialog.NotificationRef = _notificationRef;
+        await _leaderAddDialog.ShowAddDialog(_departmentId);
+    }
+
+    Task OnLeaderSavedAsync() => LoadDataAsync();
+
+    static List<object> LeaderToolbarItems()
+    {
+        var items = new List<object>();
+        foreach (var item in DepartmentManagementGridSupport.CrudToolbarItems)
+        {
+            if (item is string name && name.Equals("Add", StringComparison.OrdinalIgnoreCase))
+            {
+                items.Add(new ItemModel
+                {
+                    Text = "Ajouter",
+                    PrefixIcon = "e-add e-icons",
+                    TooltipText = "Ajouter",
+                    Id = "AddLeader"
+                });
+                continue;
+            }
+
+            items.Add(item);
+        }
+
+        return items;
     }
 
     async Task HandleEditToolbarAsync()

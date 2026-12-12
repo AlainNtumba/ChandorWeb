@@ -1,3 +1,4 @@
+@using ChandorAdmin.Components.DepartmentManagement
 @using ChandorAdmin.Components.GlobalNotification
 @using ChandorProject.Shared.DTOs.DepartmentTeamDto
 @using ChandorProject.Shared.DTOs.MemberActivity
@@ -43,7 +44,7 @@
                             <GridEvents TValue="MemberResponsibilityDto"
                                         OnActionBegin="OnActionBeginAsync"
                                         OnToolbarClick="OnToolbarClickAsync" />
-                            <GridEditSettings AllowAdding="true"
+                            <GridEditSettings AllowAdding="false"
                                               AllowEditing="true"
                                               AllowDeleting="false"
                                               AllowEditOnDblClick="true"
@@ -116,4 +117,11 @@
         </DialogTemplates>
     </SfDialog>
 }
+<DepartmentMemberAddDialog @ref="_leaderAddDialog"
+                           DialogTitle="Ajouter un responsable"
+                           AvailableRoleNames="@DepartmentMemberRoleNames.Leadership"
+                           RoleSource="_roles"
+                           SuccessMessage="Responsable ajouté avec succès."
+                           DialogZIndex="100180"
+                           OnSaved="OnLeaderSavedAsync" />
 <NotificationDialog @ref="_notificationRef" />
