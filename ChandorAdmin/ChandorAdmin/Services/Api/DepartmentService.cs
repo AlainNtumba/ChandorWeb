@@ -37,4 +37,7 @@ public sealed class DepartmentService(ChandorApiHttp api) : IDepartmentService
 
     public Task<DataResponse<ChurchDepartmentKeyDto>?> GetChurchDepartmentKeysAsync(CancellationToken cancellationToken = default)
         => api.GetDataResponseAsync<ChurchDepartmentKeyDto>($"{C}/get-church-department-keys", cancellationToken);
+
+    public Task<DataResponse<ChurchDepartmentKeyDto>?> GetDepartmentKeysAsync(Guid departmentId, CancellationToken cancellationToken = default)
+        => api.GetDataResponseAsync<ChurchDepartmentKeyDto>($"{C}/get-department-keys?departementId={departmentId}", cancellationToken);
 }

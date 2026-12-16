@@ -52,7 +52,13 @@
                     {
                         <span class="user-profile-panel-initials" aria-hidden="true">@_profile.Initials</span>
                     }
-                    <p class="user-profile-name">@_profile.DisplayName</p>
+                    <div class="user-profile-identity">
+                        <p class="user-profile-name">@_profile.DisplayName</p>
+                        @if (!string.IsNullOrWhiteSpace(_profile.Username))
+                        {
+                            <p class="user-profile-username">@_profile.Username</p>
+                        }
+                    </div>
                 </div>
 
                 <div class="user-profile-actions">

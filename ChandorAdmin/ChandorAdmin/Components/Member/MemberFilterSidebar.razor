@@ -162,13 +162,19 @@
             ShowFilterMenu();
     }
 
-    void OnMemberTypeFilterChanged(MultiSelectChangeEventArgs<string[]>? _ = null)
+    void OnMemberTypeFilterChanged(MultiSelectChangeEventArgs<string[]>? args = null)
     {
+        var incoming = args?.Value ?? _memberTypeSelectedValues;
+        _memberTypeSelectedValues = incoming?
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray()
+            ?? [];
         UpdateGrid();
         ToolbarSyncRequested?.Invoke();
     }
 
-    public IReadOnlyList<string> GetSelectedMemberTypeNames() => _memberTypeSelectedValues;
+    public IReadOnlyList<string> GetSelectedMemberTypeNames() => _memberTypeSelectedValues ?? [];
 
     public void SetMemberTypeFilter(string? memberTypeName)
     {
@@ -227,8 +233,9 @@
         if (_selectedAgeGroups.Count > 0)
             rows = rows.Where(m => _selectedAgeGroups.Contains(m.AgeGroup));
 
-        if (_memberTypeSelectedValues.Length > 0)
-            rows = rows.Where(m => _memberTypeSelectedValues.Contains(m.MemberType));
+        var selectedTypes = _memberTypeSelectedValues ?? [];
+        if (selectedTypes.Length > 0)
+            rows = rows.Where(m => selectedTypes.Contains(m.MemberType));
 
         return rows.ToList();
     }

@@ -2,7 +2,6 @@ using ChandorAdmin.Data;
 using ChandorAdmin.Interfaces.Api;
 using ChandorAdmin.Interfaces.Auth;
 using ChandorAdmin.Services.Auth;
-using ChandorProject.Shared.DTOs.ChurchProgram;
 using ChandorProject.Shared.DTOs.DepartmentTeamDto;
 using ChandorProject.Shared.DTOs.ProgramType;
 using Microsoft.AspNetCore.Components;
@@ -16,12 +15,8 @@ public partial class DepartmentCalendar : IDisposable
     [Inject] private ILogger<DepartmentCalendar> Logger { get; set; } = default!;
     [Inject] public IUserPermissionService UserPermissionService { get; set; } = null!;
     [Inject] private DepartmentCalendarDataAdaptor DataAdaptor { get; set; } = default!;
-    [Inject] public IDepartmentTeamService DepartmentTeamService { get; set; } = default!;
-    [Inject] public IProgramTypeService ProgramTypeService { get; set; } = default!;
 
     [Parameter] public Guid DepartmentId { get; set; }
-    public List<ProgramTypeDto> ProgramTypes { get; set; } = new List<ProgramTypeDto>();
-    public List<DepartmentTeamDto> DepartmentTeams { get; set; } = new List<DepartmentTeamDto>();
 
     SfDialog? _dialog;
     bool _dialogShell;
@@ -69,11 +64,6 @@ public partial class DepartmentCalendar : IDisposable
 
         await AccessControl();
 
-        var _programType = await ProgramTypeService.GetAllProgramTypesAsync();
-        ProgramTypes = _programType?.Data?.ToList() ?? new List<ProgramTypeDto>();
-        var _departmentTeams = await DepartmentTeamService.GetDepartmentTeamsByDepartmentIdAsync(DepartmentId);
-        DepartmentTeams = _departmentTeams?.Data?.ToList() ?? new List<DepartmentTeamDto>();
-
         if (!_dialogShell)
         {
             _dialogShell = true;
@@ -115,7 +105,7 @@ public partial class DepartmentCalendar : IDisposable
         return Task.CompletedTask;
     }
 
-    void OnScheduleActionFailure(ActionEventArgs<ChurchProgramDto> args)
+    void OnScheduleActionFailure(ActionEventArgs<DepartmentScheduleEvent> args)
     {
         var ex = args.Error;
         if (ex is not null)
@@ -126,7 +116,7 @@ public partial class DepartmentCalendar : IDisposable
         StateHasChanged();
     }
 
-    void OnScheduleActionCompleted(ActionEventArgs<ChurchProgramDto> args)
+    void OnScheduleActionCompleted(ActionEventArgs<DepartmentScheduleEvent> args)
     {
         if (args.ActionType is ActionType.EventCreate or ActionType.EventChange or ActionType.EventRemove)
         {

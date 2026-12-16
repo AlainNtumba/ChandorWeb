@@ -839,6 +839,65 @@
     height: 680px !important;
 }
 
+/* Default schedule editor: French recurrence labels are longer than the
+   English column widths, so the dialog is widened and clipping is removed. */
+.e-schedule-dialog.e-popup {
+    width: min(880px, 96vw) !important;
+    max-width: 96vw !important;
+}
+
+.e-schedule-dialog .e-recurrenceeditor label.e-float-text,
+.e-schedule-dialog .e-recurrenceeditor .e-float-text,
+.e-schedule-dialog .e-start-container label.e-float-text,
+.e-schedule-dialog .e-end-container label.e-float-text {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+
+.e-schedule-dialog .e-datetime-wrapper .e-input,
+.e-schedule-dialog .e-recurrenceeditor .e-ddl .e-input,
+.e-schedule-dialog .e-recurrenceeditor .e-dropdownlist {
+    text-overflow: clip;
+}
+
+.e-schedule-dialog .e-recurrenceeditor .e-recurrence-table.e-repeat-content-wrapper td:last-child {
+    width: 46%;
+}
+
+.e-schedule-dialog .e-recurrenceeditor .e-week-position {
+    min-width: 9.5rem;
+    right: 0;
+}
+
+.e-schedule-dialog .e-recurrenceeditor .e-day-position {
+    min-width: 9.5rem;
+}
+
+.e-schedule-dialog .e-recurrenceeditor .e-repeat-content {
+    white-space: nowrap;
+}
+
+/* All-day checkbox must show its tick, and the time icon must return when it is cleared. */
+.e-schedule-dialog .e-all-day-container .e-frame.e-check {
+    border-color: var(--chandor-control-focus, #6a239d) !important;
+    background-color: var(--chandor-control-focus, #6a239d) !important;
+    background-image: var(--chandor-check-tick) !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 12px 12px !important;
+}
+
+.e-schedule-dialog .e-datetime-wrapper:not(.disable-time) .e-time-icon.e-icons::before {
+    content: "\e705";
+    font-family: "e-icons";
+}
+
+.e-schedule-dialog .e-datetime-wrapper.disable-time .e-time-icon,
+.e-schedule-dialog .e-time-icon.e-icon-disable {
+    display: none !important;
+}
+
 /* =========================================================================
    Header row: type dropdown, Recherche field and Ajouter/Filtrer buttons
    sit on one line, same height, vertically centred.

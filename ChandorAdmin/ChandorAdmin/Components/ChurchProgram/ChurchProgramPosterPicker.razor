@@ -13,10 +13,6 @@
             <div id="poster-picker-title" class="poster-picker__title">Affiche</div>
             <div class="poster-picker__hint">JPEG, PNG ou WebP — 5 Mo maximum.</div>
         </div>
-        @if (IsCreate)
-        {
-            <span class="poster-picker__required">Obligatoire</span>
-        }
     </div>
 
     @if (!string.IsNullOrWhiteSpace(PreviewUrl))
@@ -162,7 +158,6 @@
     private bool _isCropping;
     private int _fileInputKey;
 
-    private bool IsCreate => State.ProgramId == Guid.Empty;
     private bool HasExistingPoster => !string.IsNullOrWhiteSpace(State.ExistingPosterLink);
     private bool HasVisiblePoster => State.SelectedPoster is not null || (HasExistingPoster && !State.DeleteExistingPoster);
 

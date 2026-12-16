@@ -295,7 +295,7 @@ input:is([type="checkbox"], [type="radio"]):not(.e-checkbox, .e-switch, .e-radio
 }
 
 /* A label that wraps a checkbox or radio reads as one control. */
-label:is(.form-check, .directory-check, .media-check, .notification-check, .request-check, .directory-primary-check, .directory-simple-item__active, .church-program-editor__approval) {
+label:is(.form-check, .directory-check, .media-check, .notification-check, .request-check, .directory-primary-check, .directory-simple-item__active, .church-program-editor__approval, .church-program-editor__all-day) {
     display: inline-flex;
     flex-direction: row;
     align-items: center;
@@ -720,6 +720,27 @@ select.directory-responsible-native {
     margin-bottom: 0;
 }
 
+.church-program-editor__all-day {
+    margin: 0 0 var(--chandor-form-gap);
+}
+
+.e-schedule-dialog.e-popup {
+    width: min(880px, 96vw) !important;
+    max-width: 96vw !important;
+}
+
+.e-schedule-dialog .e-recurrenceeditor label.e-float-text,
+.e-schedule-dialog .e-recurrenceeditor .e-float-text,
+.e-schedule-dialog .church-program-editor .e-float-text {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+
+.e-schedule-dialog .e-recurrenceeditor .e-repeat-content {
+    white-space: nowrap;
+}
+
 @media (max-width: 720px) {
     .form-grid,
     .directory-form-grid,
@@ -794,13 +815,13 @@ select.directory-responsible-native {
     outline-offset: 2px;
 }
 
-button,
+button:not(.user-profile-trigger),
 input[type="button"],
 input[type="submit"],
 input[type="reset"],
 .btn,
 .e-btn,
-[role="button"] {
+[role="button"]:not(.user-profile-trigger) {
     border-radius: var(--chandor-control-radius) !important;
 }
 

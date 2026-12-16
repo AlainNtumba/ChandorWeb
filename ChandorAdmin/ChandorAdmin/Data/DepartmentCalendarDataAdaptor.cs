@@ -1,21 +1,20 @@
+using ChandorAdmin.Helpers;
 using ChandorAdmin.Interfaces.Api;
 using ChandorProject.Shared.DTOs.ChurchProgram;
 using ChandorProject.Shared.Models;
 using Syncfusion.Blazor;
 using Syncfusion.Blazor.Data;
-using System.Globalization;
 using System.Text.Json;
 
 namespace ChandorAdmin.Data;
 
 public sealed class DepartmentCalendarDataAdaptor(
     IChurchProgramService churchPrograms,
+    IDepartmentService _departmentService,
+    IProgramTypeService _programTypeService,
     ILogger<DepartmentCalendarDataAdaptor> logger) : DataAdaptor
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions JsonOptions = ApiDateTimeFormatter.JsonOptions;
 
     /// <summary>
     /// Set by <see cref="Components.DepartmentManagement.DepartmentCalendar"/> before the schedule loads.
@@ -31,11 +30,13 @@ public sealed class DepartmentCalendarDataAdaptor(
         {
             logger.LogWarning("Department calendar read skipped: DepartmentId is empty.");
             return dataManagerRequest.RequiresCounts
-                ? new DataResult { Result = Array.Empty<ChurchProgramDto>(), Count = 0 }
-                : Array.Empty<ChurchProgramDto>();
+                ? new DataResult { Result = Array.Empty<DepartmentScheduleEvent>(), Count = 0 }
+                : Array.Empty<DepartmentScheduleEvent>();
         }
 
         var (start, end) = TryGetRange(dataManagerRequest);
+        start = ApiDateTimeFormatter.ToApiDateTime(start);
+        end = ApiDateTimeFormatter.ToApiDateTime(end);
         var response = await churchPrograms.GetDepartmentProgramAsync(DepartmentId, start, end).ConfigureAwait(false);
 
         if (response is not null && !response.Success)
@@ -50,7 +51,7 @@ public sealed class DepartmentCalendarDataAdaptor(
                 : response.Message!);
         }
 
-        var data = response?.Data?.ToList() ?? [];
+        var data = (response?.Data ?? []).Select(static item => DepartmentScheduleEvent.From(item)).ToList();
 
         return dataManagerRequest.RequiresCounts
             ? new DataResult { Result = data, Count = data.Count }
@@ -63,25 +64,28 @@ public sealed class DepartmentCalendarDataAdaptor(
 
         EnsureDepartmentId();
 
-        var item = CoerceTo<ChurchProgramDto>(data);
+        var item = CoerceTo<DepartmentScheduleEvent>(data);
+        ApiDateTimeFormatter.Normalize(item);
+        await ApplyDepartmentKeysAsync(item);
         var dto = ToNewProgramDto(item);
+        ApiDateTimeFormatter.Normalize(dto);
 
         var response = await churchPrograms.AddProgramAsync(dto).ConfigureAwait(false);
         ThrowIfApiFailed(response);
         if (response?.Data is null)
         {
             logger.LogError("Add department program returned success but null data. DepartmentId: {DepartmentId}", DepartmentId);
-            throw new InvalidOperationException("Le serveur n'a pas renvoyé l'événement créé.");
+            throw new InvalidOperationException("Le serveur n'a pas renvoyé le programme créé.");
         }
 
-        return response.Data;
+        return DepartmentScheduleEvent.From(response.Data, item.IsAllDay);
     }
 
     public override async Task<object> UpdateAsync(DataManager dm, object data, string keyField, string key)
     {
         await Task.Delay(100).ConfigureAwait(false);
 
-        var item = CoerceTo<ChurchProgramDto>(data);
+        var item = CoerceTo<DepartmentScheduleEvent>(data);
 
         if (item.Id == Guid.Empty && !string.IsNullOrWhiteSpace(key) && Guid.TryParse(key, out var keyId))
             item.Id = keyId;
@@ -95,8 +99,9 @@ public sealed class DepartmentCalendarDataAdaptor(
         item.DepartmentId = DepartmentId;
         item.RecurrenceRule = item.RecurrenceRule ?? "";
         item.RecurrenceException = item.RecurrenceException ?? "";
+        ApiDateTimeFormatter.Normalize(item);
 
-        var response = await churchPrograms.UpdateProgramAsync(item).ConfigureAwait(false);
+        var response = await churchPrograms.UpdateProgramAsync(item.ToProgram()).ConfigureAwait(false);
         ThrowIfApiFailed(response);
 
         if (response?.Data is null)
@@ -105,7 +110,7 @@ public sealed class DepartmentCalendarDataAdaptor(
             throw new InvalidOperationException("Le serveur n'a pas renvoyé l'événement mis à jour.");
         }
 
-        return data;
+        return item;
     }
 
     public override async Task<object> BatchUpdateAsync(
@@ -118,7 +123,8 @@ public sealed class DepartmentCalendarDataAdaptor(
         int? dropIndex)
     {
         // Delete
-        if (deletedRecords is List<ChurchProgramDto> deletedItems && deletedItems.Count > 0)
+        var deletedItems = AsEvents(deletedRecords);
+        if (deletedItems.Count > 0)
         {
             foreach (var item in deletedItems)
                 await churchPrograms.DeleteProgramAsync(item.Id).ConfigureAwait(false);
@@ -127,12 +133,15 @@ public sealed class DepartmentCalendarDataAdaptor(
         // Add
         // NOTE: Spec asked to use GetDepartmentProgramAsync for addedRecords, but that method is read-only
         // (GET department programmes). Persist via AddProgramAsync — the same write path as InsertAsync.
-        if (addedRecords is List<ChurchProgramDto> addedItems && addedItems.Count > 0)
+        var addedItems = AsEvents(addedRecords);
+        if (addedItems.Count > 0)
         {
             EnsureDepartmentId();
             foreach (var item in addedItems)
             {
+                ApiDateTimeFormatter.Normalize(item);
                 var dto = ToNewProgramDto(item);
+                ApiDateTimeFormatter.Normalize(dto);
                 await churchPrograms.AddProgramAsync(dto).ConfigureAwait(false);
             }
 
@@ -140,7 +149,8 @@ public sealed class DepartmentCalendarDataAdaptor(
         }
 
         // Update
-        if (changedRecords is List<ChurchProgramDto> updatedItems && updatedItems.Count > 0)
+        var updatedItems = AsEvents(changedRecords);
+        if (updatedItems.Count > 0)
         {
             EnsureDepartmentId();
             foreach (var data in updatedItems)
@@ -148,8 +158,9 @@ public sealed class DepartmentCalendarDataAdaptor(
                 data.RecurrenceException = data.RecurrenceException ?? "";
                 data.RecurrenceRule = data.RecurrenceRule ?? "";
                 data.DepartmentId = DepartmentId;
-                var item = CoerceTo<ChurchProgramDto>(data);
-                await churchPrograms.UpdateProgramAsync(item).ConfigureAwait(false);
+                var item = CoerceTo<DepartmentScheduleEvent>(data);
+                ApiDateTimeFormatter.Normalize(item);
+                await churchPrograms.UpdateProgramAsync(item.ToProgram()).ConfigureAwait(false);
             }
 
             return updatedItems;
@@ -228,6 +239,33 @@ public sealed class DepartmentCalendarDataAdaptor(
         return string.Join(" | ", response.Error.Where(s => !string.IsNullOrWhiteSpace(s))!);
     }
 
+    private async Task ApplyDepartmentKeysAsync(ChurchProgramDto dto)
+    {
+        var keys = await _departmentService.GetDepartmentKeysAsync(DepartmentId).ConfigureAwait(false);
+        ThrowIfApiFailed(keys);
+        if (keys?.Data is null)
+        {
+            logger.LogError("Department keys returned success but null data.");
+            throw new InvalidOperationException("Le serveur n’a pas renvoyé les clés requises du département.");
+        }
+
+        var types = await _programTypeService.GetAllProgramTypesAsync().ConfigureAwait(false);
+        ThrowIfApiFailed(types);
+
+        var departmental = types?.Data?.FirstOrDefault(type =>
+            string.Equals(type.Name, "Départemental", StringComparison.OrdinalIgnoreCase));
+
+        if (departmental == null || departmental.Id == Guid.Empty)
+        {
+            logger.LogError("Program type 'Départemental' was not found.");
+            throw new InvalidOperationException("Le type de programme Départemental est introuvable.");
+        }
+
+        dto.ProgramTypeId = departmental.Id;
+        dto.DepartmentId = DepartmentId;
+        dto.DepartmentTeamId = keys.Data.DepartmentTeamId;
+    }
+
     private static (DateTime start, DateTime end) TryGetRange(DataManagerRequest dm)
     {
         if (dm.Params is IDictionary<string, object> p)
@@ -249,16 +287,18 @@ public sealed class DepartmentCalendarDataAdaptor(
         if (!p.TryGetValue(name, out var v) || v is null)
             return null;
 
-        if (v is DateTime dt)
-            return dt;
+        return ApiDateTimeFormatter.TryParse(v, out var parsed) ? parsed : null;
+    }
 
-        if (v is DateTimeOffset dto)
-            return dto.UtcDateTime;
+    private static List<DepartmentScheduleEvent> AsEvents(object? records)
+    {
+        if (records is IEnumerable<DepartmentScheduleEvent> events)
+            return events.ToList();
 
-        if (v is string s && DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed))
-            return parsed;
+        if (records is IEnumerable<ChurchProgramDto> programs)
+            return programs.Select(static item => DepartmentScheduleEvent.From(item)).ToList();
 
-        return null;
+        return [];
     }
 
     private static T CoerceTo<T>(object data) where T : new()

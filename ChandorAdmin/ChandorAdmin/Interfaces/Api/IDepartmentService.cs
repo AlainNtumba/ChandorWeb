@@ -23,4 +23,6 @@ public interface IDepartmentService
     Task<DataResponse<bool>?> RemoveDepartmentMemberAsync(Guid departmentId, Guid memberId, CancellationToken cancellationToken = default);
 
     Task<DataResponse<ChurchDepartmentKeyDto>?> GetChurchDepartmentKeysAsync(CancellationToken cancellationToken = default);
+
+    Task<DataResponse<ChurchDepartmentKeyDto>?> GetDepartmentKeysAsync(Guid departmentId, CancellationToken cancellationToken = default);
 }
