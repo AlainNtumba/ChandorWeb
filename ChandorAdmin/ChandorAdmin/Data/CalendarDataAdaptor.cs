@@ -189,20 +189,6 @@ public sealed class CalendarDataAdaptor(
         }
 
         var created = response.Data;
-        if (poster is null && !string.IsNullOrWhiteSpace(item.VideoLink))
-        {
-            created.VideoLink = item.VideoLink;
-            created.IsApproved = true;
-            var videoResponse = await churchPrograms.UpdateProgramAsync(created).ConfigureAwait(false);
-            ThrowIfApiFailed(videoResponse);
-            if (videoResponse?.Data is null)
-            {
-                throw new InvalidOperationException(
-                    "Le programme a été créé, mais le lien vidéo n’a pas pu être enregistré.");
-            }
-
-            created = videoResponse.Data;
-        }
 
         posterEditor.Reset();
         return ChurchScheduleEvent.From(created, item.IsAllDay);
@@ -261,6 +247,7 @@ public sealed class CalendarDataAdaptor(
             RecurrenceRule = item.RecurrenceRule ?? "",
             RecurrenceException = item.RecurrenceException ?? "",
             PosterLink = "",
+            VideoLink = item.VideoLink ?? "",
             IsApproved = true,
             ProgramTypeId = keys.ProgramTypeId,
             DepartmentId = keys.DepartmentId,
