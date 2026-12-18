@@ -16,10 +16,16 @@ public sealed class ChurchProgramService(ChandorApiHttp api) : IChurchProgramSer
         => api.GetDataResponseAsync<IEnumerable<ChurchProgramDto>>($"{C}/get_congration_programs", cancellationToken);
 
     public Task<DataResponse<ChurchProgramDto>?> AddProgramAsync(NewChurchProgramDto dto, CancellationToken cancellationToken = default)
-        => api.PostDataResponseAsync<ChurchProgramDto>($"{C}/add-church-program", JsonContent.Create(dto), cancellationToken);
+    {
+        ApiDateTimeFormatter.Normalize(dto);
+        return api.PostDataResponseAsync<ChurchProgramDto>($"{C}/add-church-program", JsonContent.Create(dto, options: ApiDateTimeFormatter.JsonOptions), cancellationToken);
+    }
 
     public Task<DataResponse<ChurchProgramDto>?> UpdateProgramAsync(ChurchProgramDto dto, CancellationToken cancellationToken = default)
-        => api.PutDataResponseAsync<ChurchProgramDto>($"{C}/update-church-program", JsonContent.Create(dto), cancellationToken);
+    {
+        ApiDateTimeFormatter.Normalize(dto);
+        return api.PutDataResponseAsync<ChurchProgramDto>($"{C}/update-church-program", JsonContent.Create(dto, options: ApiDateTimeFormatter.JsonOptions), cancellationToken);
+    }
 
     public Task<DataResponse<bool>?> DeleteProgramAsync(Guid id, CancellationToken cancellationToken = default)
         => api.DeleteDataResponseAsync<bool>($"{C}/delete_church_program/{id}", cancellationToken);
@@ -32,8 +38,8 @@ public sealed class ChurchProgramService(ChandorApiHttp api) : IChurchProgramSer
     {
         var q =
             $"departmentId={departmentId}" +
-            $"&start={ApiDateQueryFormatter.FormatQueryValue(start, asUtc: true)}" +
-            $"&end={ApiDateQueryFormatter.FormatQueryValue(end, asUtc: true)}";
+            $"&start={ApiDateTimeFormatter.FormatQueryValue(start)}" +
+            $"&end={ApiDateTimeFormatter.FormatQueryValue(end)}";
         return api.GetDataResponseAsync<IEnumerable<ChurchProgramDto>>($"{C}/get-department-program?{q}", cancellationToken);
     }
 
@@ -48,21 +54,25 @@ public sealed class ChurchProgramService(ChandorApiHttp api) : IChurchProgramSer
 
     public Task<DataResponse<IEnumerable<ChurchProgramDto>>?> GetPeriodicCongregationProgramsAsync(DateTime start, DateTime end, CancellationToken cancellationToken = default)
     {
-        var q = $"start={ApiDateQueryFormatter.FormatQueryValue(start, asUtc: true)}&end={ApiDateQueryFormatter.FormatQueryValue(end, asUtc: true)}";
+        var q = $"start={ApiDateTimeFormatter.FormatQueryValue(start)}&end={ApiDateTimeFormatter.FormatQueryValue(end)}";
         return api.GetDataResponseAsync<IEnumerable<ChurchProgramDto>>($"{C}/get_periodic_congration_programs?{q}", cancellationToken);
     }
 
     public Task<DataResponse<ChurchProgramDto>?> AddCongregationProgramAsync(NewChurchProgramDto dto, CancellationToken cancellationToken = default)
-        => api.PostDataResponseAsync<ChurchProgramDto>($"{C}/add-church-program", JsonContent.Create(dto), cancellationToken);
+    {
+        ApiDateTimeFormatter.Normalize(dto);
+        return api.PostDataResponseAsync<ChurchProgramDto>($"{C}/add-church-program", JsonContent.Create(dto, options: ApiDateTimeFormatter.JsonOptions), cancellationToken);
+    }
 
     public async Task<DataResponse<ChurchProgramDto>?> CreateCongregationProgramAsync(
         CongregationProgramDto program,
         ChurchProgramPosterUpload poster,
         CancellationToken cancellationToken = default)
     {
+        ApiDateTimeFormatter.Normalize(program);
         using var form = new MultipartFormDataContent();
-        form.Add(new StringContent(program.StartTime.ToString("O")), "startTime");
-        form.Add(new StringContent(program.EndTime.ToString("O")), "endTime");
+        form.Add(new StringContent(ApiDateTimeFormatter.FormatJson(program.StartTime)), "startTime");
+        form.Add(new StringContent(ApiDateTimeFormatter.FormatJson(program.EndTime)), "endTime");
         form.Add(new StringContent(program.Theme ?? string.Empty), "theme");
         form.Add(new StringContent(program.Lieu ?? string.Empty), "lieu");
         form.Add(new StringContent(program.Description ?? string.Empty), "description");

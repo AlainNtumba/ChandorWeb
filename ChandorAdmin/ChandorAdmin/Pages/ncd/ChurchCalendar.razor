@@ -5,7 +5,6 @@
 @using ChandorAdmin.Data
 @using ChandorAdmin.Components.ChurchProgram
 @using ChandorAdmin.Services
-@using ChandorProject.Shared.DTOs.ChurchProgram
 @inject ChurchProgramPosterEditorState PosterEditor
 
 <PageTitle>Calendrier</PageTitle>
@@ -18,18 +17,19 @@
 }
 
 <div class="control-section" style="padding: 0 0 1rem 0">
-    <SfSchedule TValue="ChurchProgramDto"
+    <SfSchedule TValue="ChurchScheduleEvent"
                 Height="650px"
                 ShowQuickInfo="true"
                 AllowDragAndDrop="false" AllowResizing="false"
                 @bind-CurrentView="CurrentView"
                 @bind-SelectedDate="SelectedDate">
-        <ScheduleEventSettings TValue="ChurchProgramDto" AllowAdding="true" AllowEditing="true" AllowDeleting="true" EnableIndicator="true" EnableTooltip="true">
+        <ScheduleEventSettings TValue="ChurchScheduleEvent" AllowAdding="true" AllowEditing="true" AllowDeleting="true" EnableIndicator="true" EnableTooltip="true">
             <SfDataManager AdaptorInstance="@typeof(CalendarDataAdaptor)" Adaptor="Adaptors.CustomAdaptor"></SfDataManager>
             <ScheduleField>
                 <FieldSubject Name="Theme" Title="Thème" Validation="@ValidationRules" />
                 <FieldLocation Name="Lieu" Title="Lieu" Validation="@LocationValidationRules" />
                 <FieldDescription Name="Description" Title="Détails" Validation="@DescriptionValidationRules"></FieldDescription>
+                <FieldIsAllDay Name="IsAllDay" Title="Toute la journée"></FieldIsAllDay>
             </ScheduleField>
         </ScheduleEventSettings>
         <ScheduleTemplates>
@@ -39,7 +39,7 @@
                 </div>
             </EditorHeaderTemplate>
             <EditorTemplate>
-                @if (context is ChurchProgramDto program)
+                @if (context is ChurchScheduleEvent program)
                 {
                     <div class="church-program-editor">
                         @if (!string.IsNullOrWhiteSpace(_editorMessage))
@@ -47,63 +47,66 @@
                             <div class="church-program-editor__notice church-program-editor__notice--error" role="alert">@_editorMessage</div>
                         }
 
-                        <div class="church-program-editor__tabs" role="tablist" aria-label="Gestion du programme">
-                            <button type="button" role="tab" aria-selected="@(_editorTab == "INFORMATION")" class="@EditorTabClass("INFORMATION")" @onclick='() => SelectEditorTab("INFORMATION")'>Informations</button>
-                            <button type="button" role="tab" aria-selected="@(_editorTab == "POSTER")" class="@EditorTabClass("POSTER")" @onclick='() => SelectEditorTab("POSTER")'>Affiche</button>
+                        <div class="church-program-editor__grid">
+                            <div class="church-program-editor__field">
+                                <label>Thème<span class="form-required">*</span></label>
+                                <SfTextBox @bind-Value="program.Theme" CssClass="e-field" Placeholder="Thème du programme" />
+                            </div>
+                            <div class="church-program-editor__field">
+                                <label>Lieu<span class="form-required">*</span></label>
+                                <SfTextBox @bind-Value="program.Lieu" CssClass="e-field" Placeholder="Lieu du programme" />
+                            </div>
+                            <div class="church-program-editor__field">
+                                <label>Début<span class="form-required">*</span></label>
+                                @if (program.IsAllDay == true)
+                                {
+                                    <SfDatePicker TValue="DateTime" Value="program.StartTime" ValueChanged="date => SetStartDate(program, date)" CssClass="e-field" />
+                                }
+                                else
+                                {
+                                    <SfDateTimePicker TValue="DateTime" @bind-Value="program.StartTime" CssClass="e-field" />
+                                }
+                            </div>
+                            <div class="church-program-editor__field">
+                                <label>Fin<span class="form-required">*</span></label>
+                                @if (program.IsAllDay == true)
+                                {
+                                    <SfDatePicker TValue="DateTime" Value="program.EndTime" ValueChanged="date => SetEndDate(program, date)" CssClass="e-field" />
+                                }
+                                else
+                                {
+                                    <SfDateTimePicker TValue="DateTime" @bind-Value="program.EndTime" CssClass="e-field" />
+                                }
+                            </div>
                         </div>
-
-                        @if (_editorTab == "INFORMATION")
-                        {
-                            <div class="church-program-editor__panel" role="tabpanel">
-                                <div class="church-program-editor__grid">
-                                    <div class="church-program-editor__field">
-                                        <label>Thème<span class="form-required">*</span></label>
-                                        <SfTextBox @bind-Value="program.Theme" CssClass="e-field" Placeholder="Thème du programme" />
-                                    </div>
-                                    <div class="church-program-editor__field">
-                                        <label>Lieu<span class="form-required">*</span></label>
-                                        <SfTextBox @bind-Value="program.Lieu" CssClass="e-field" Placeholder="Lieu du programme" />
-                                    </div>
-                                    <div class="church-program-editor__field">
-                                        <label>Début<span class="form-required">*</span></label>
-                                        <SfDateTimePicker TValue="DateTime" @bind-Value="program.StartTime" CssClass="e-field" />
-                                    </div>
-                                    <div class="church-program-editor__field">
-                                        <label>Fin<span class="form-required">*</span></label>
-                                        <SfDateTimePicker TValue="DateTime" @bind-Value="program.EndTime" CssClass="e-field" />
-                                    </div>
-                                </div>
-                                <div class="church-program-editor__field">
-                                    <label>Détails<span class="form-required">*</span></label>
-                                    <SfTextBox @bind-Value="program.Description" Multiline="true" CssClass="e-field church-program-editor__description" Placeholder="Description du programme" />
-                                </div>
-                                <label class="church-program-editor__approval">
-                                    <input type="checkbox" @bind="program.IsApproved" />
-                                    Programme approuvé
-                                </label>
+                        <label class="church-program-editor__all-day">
+                            <input type="checkbox" checked="@(program.IsAllDay == true)" @onchange="e => SetAllDay(program, IsChecked(e))" />
+                            Toute la journée
+                        </label>
+                        <div class="church-program-editor__field church-program-editor__repeat">
+                            <SfRecurrenceEditor @bind-Value="program.RecurrenceRule" StartDate="program.StartTime"></SfRecurrenceEditor>
+                        </div>
+                        <div class="church-program-editor__field">
+                            <label>Détails<span class="form-required">*</span></label>
+                            <SfTextBox @bind-Value="program.Description" Multiline="true" CssClass="e-field church-program-editor__description" Placeholder="Description du programme" />
+                        </div>
+                        <div class="church-program-editor__poster">
+                            <div class="church-program-editor__field church-program-editor__video-link">
+                                <label>Lien vidéo</label>
+                                <SfTextBox @bind-Value="program.VideoLink"
+                                           CssClass="e-field"
+                                           Placeholder="https://youtube.com/…" />
+                                <small>Ajoutez le lien YouTube, Facebook ou une autre URL de la vidéo.</small>
                             </div>
-                        }
-                        else
-                        {
-                            <div class="church-program-editor__panel church-program-editor__poster" role="tabpanel">
-                                <div class="church-program-editor__field church-program-editor__video-link">
-                                    <label>Lien vidéo</label>
-                                    <SfTextBox @bind-Value="program.VideoLink"
-                                               CssClass="e-field"
-                                               Placeholder="https://youtube.com/…" />
-                                    <small>Ajoutez le lien YouTube, Facebook ou une autre URL de la vidéo.</small>
-                                </div>
-                                <ChurchProgramPosterPicker State="PosterEditor" />
-                            </div>
-                        }
+                            <ChurchProgramPosterPicker State="PosterEditor" />
+                        </div>
                     </div>
                 }
             </EditorTemplate>
         </ScheduleTemplates>
-        <ScheduleEvents TValue="ChurchProgramDto"
+        <ScheduleEvents TValue="ChurchScheduleEvent"
                         OnPopupOpen="OnSchedulePopupOpen"
                         OnPopupClose="OnSchedulePopupClose"
-                        OnActionBegin="OnScheduleActionBegin"
                         OnActionFailure="OnScheduleActionFailure"
                         ActionCompleted="OnScheduleActionCompleted" />
         <ScheduleViews>

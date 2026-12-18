@@ -1,10 +1,10 @@
+using ChandorAdmin.Helpers;
 using ChandorAdmin.Interfaces.Api;
 using ChandorAdmin.Services;
 using ChandorProject.Shared.DTOs.ChurchProgram;
 using ChandorProject.Shared.Models;
 using Syncfusion.Blazor;
 using Syncfusion.Blazor.Data;
-using System.Globalization;
 using System.Text.Json;
 
 namespace ChandorAdmin.Data;
@@ -16,10 +16,7 @@ public sealed class CalendarDataAdaptor(
     ChurchProgramPosterEditorState posterEditor,
     ILogger<CalendarDataAdaptor> logger) : DataAdaptor
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions JsonOptions = ApiDateTimeFormatter.JsonOptions;
 
     /// <summary>Extra buffer so periodic queries include the edited occurrence.</summary>
     private static readonly TimeSpan MergeQueryPadding = TimeSpan.FromDays(14);
@@ -29,6 +26,8 @@ public sealed class CalendarDataAdaptor(
         await Task.Delay(100);
 
         var (start, end) = TryGetRange(dataManagerRequest);
+        start = ApiDateTimeFormatter.ToApiDateTime(start);
+        end = ApiDateTimeFormatter.ToApiDateTime(end);
 
         var response = await churchPrograms.GetPeriodicCongregationProgramsAsync(start, end).ConfigureAwait(false);
 
@@ -40,7 +39,7 @@ public sealed class CalendarDataAdaptor(
                 : response.Message!);
         }
 
-        var data = response?.Data?.ToList() ?? [];
+        var data = (response?.Data ?? []).Select(static item => ChurchScheduleEvent.From(item)).ToList();
 
         return dataManagerRequest.RequiresCounts
             ? new DataResult { Result = data, Count = data.Count }
@@ -51,43 +50,15 @@ public sealed class CalendarDataAdaptor(
     {
         await Task.Delay(100);
 
-        var item = (ChurchProgramDto)data;
-
-        var dto = new CongregationProgramDto
-        {
-            StartTime = item.StartTime,
-            EndTime = item.EndTime,
-            Theme = item.Theme,
-            Lieu = item.Lieu,
-            Description = item.Description,
-            RecurrenceRule = item.RecurrenceRule,
-            RecurrenceException = item.RecurrenceException,
-            PosterLink = item.PosterLink,
-            VideoLink = item.VideoLink,
-            IsApproved = item.IsApproved
-        };
-        await ApplyChurchDepartmentKeysAsync(dto).ConfigureAwait(false);
-        await ApplyCongregationProgramTypeAsync(dto).ConfigureAwait(false);
-
-        var poster = posterEditor.SelectedPoster
-            ?? throw new InvalidOperationException("L’affiche est obligatoire pour créer un programme.");
-        var response = await churchPrograms.CreateCongregationProgramAsync(dto, poster).ConfigureAwait(false);
-        ThrowIfApiFailed(response);
-        if (response?.Data is null)
-        {
-            logger.LogError("Add congregation program returned success but null data.");
-            throw new InvalidOperationException("Le serveur n'a pas renvoyé l'événement créé.");
-        }
-
-        posterEditor.Reset();
-        return response.Data;
+        var item = CoerceToEvent(data);
+        return await CreateCongregationEventAsync(item).ConfigureAwait(false);
     }
 
     public override async Task<object> UpdateAsync(DataManager dm, object data, string keyField, string key)
     {
         await Task.Delay(100); 
 
-        var item = CoerceTo<ChurchProgramDto>(data);
+        var item = CoerceToEvent(data);
 
         if (item.Id == Guid.Empty && !string.IsNullOrWhiteSpace(key) && Guid.TryParse(key, out var keyId))
             item.Id = keyId;
@@ -98,11 +69,14 @@ public sealed class CalendarDataAdaptor(
             throw new InvalidOperationException("Identifiant d’événement manquant : impossible d’enregistrer les modifications.");
         }
 
+        item.IsApproved = true;
+        item.ApplyAllDayBounds();
         item.RecurrenceRule = item.RecurrenceRule ?? "";
 
         item.RecurrenceException = item.RecurrenceException ?? "";
+        ApiDateTimeFormatter.Normalize(item);
 
-        var response = await churchPrograms.UpdateProgramAsync(item).ConfigureAwait(false);
+        var response = await churchPrograms.UpdateProgramAsync(item.ToProgram()).ConfigureAwait(false);
 
         ThrowIfApiFailed(response);
 
@@ -115,62 +89,45 @@ public sealed class CalendarDataAdaptor(
         var saved = response.Data;
         await ApplyPosterChangeAfterUpdateAsync(saved).ConfigureAwait(false);
         posterEditor.Reset();
-        return saved;
+        return ChurchScheduleEvent.From(saved, item.IsAllDay);
     }
 
     public override async Task<object> BatchUpdateAsync(DataManager dataManager, object changedRecords, object addedRecords, object deletedRecords, string primaryColumnName, string key, int? dropIndex)
     {
         // Delete
-        if (deletedRecords is List<ChurchProgramDto> deletedItems && deletedItems.Count > 0)
+        var deletedItems = AsEvents(deletedRecords);
+        if (deletedItems.Count > 0)
         {
             foreach (var item in deletedItems)
             {
                 await churchPrograms.DeleteProgramAsync(item.Id).ConfigureAwait(false);
             }
-
-            // return deletedItems;
         }
 
         // Add
-        if (addedRecords is List<ChurchProgramDto> addedItems && addedItems.Count > 0)
+        var addedItems = AsEvents(addedRecords);
+        if (addedItems.Count > 0)
         {
+            var created = new List<ChurchScheduleEvent>(addedItems.Count);
             foreach (var item in addedItems)
-            {
-                var dto = new CongregationProgramDto
-                {
-                    StartTime = item.StartTime,
-                    EndTime = item.EndTime,
-                    Theme = item.Theme,
-                    Lieu = item.Lieu,
-                    Description = item.Description,
-                    RecurrenceRule = item.RecurrenceRule,
-                    RecurrenceException = item.RecurrenceException,
-                    PosterLink = item.PosterLink,
-                    VideoLink = item.VideoLink,
-                    IsApproved = item.IsApproved
-                };
-                await ApplyChurchDepartmentKeysAsync(dto).ConfigureAwait(false);
-                await ApplyCongregationProgramTypeAsync(dto).ConfigureAwait(false);
+                created.Add(await CreateCongregationEventAsync(item).ConfigureAwait(false));
 
-                var poster = posterEditor.SelectedPoster
-                    ?? throw new InvalidOperationException("L’affiche est obligatoire pour créer un programme.");
-                var response = await churchPrograms.CreateCongregationProgramAsync(dto, poster).ConfigureAwait(false);
-                ThrowIfApiFailed(response);
-                posterEditor.Reset();
-            }
-
-            return addedItems;
+            return created;
         }
 
         // Update
-        if (changedRecords is List<ChurchProgramDto> updatedItems && updatedItems.Count > 0)
+        var updatedItems = AsEvents(changedRecords);
+        if (updatedItems.Count > 0)
         {
             foreach (var data in updatedItems)
             {
+                data.IsApproved = true;
+                data.ApplyAllDayBounds();
                 data.RecurrenceException = data.RecurrenceException ?? "";
                 data.RecurrenceRule = data.RecurrenceRule ?? "";
-                var item = CoerceTo<ChurchProgramDto>(data);
-                var response = await churchPrograms.UpdateProgramAsync(item).ConfigureAwait(false);
+                var item = CoerceToEvent(data);
+                ApiDateTimeFormatter.Normalize(item);
+                var response = await churchPrograms.UpdateProgramAsync(item.ToProgram()).ConfigureAwait(false);
                 ThrowIfApiFailed(response);
                 if (response?.Data is null)
                     throw new InvalidOperationException("Le serveur n'a pas renvoyé l'événement mis à jour.");
@@ -200,22 +157,53 @@ public sealed class CalendarDataAdaptor(
         return true;
     }
 
-    private async Task ApplyChurchDepartmentKeysAsync(CongregationProgramDto dto)
+    private async Task<ChurchScheduleEvent> CreateCongregationEventAsync(ChurchScheduleEvent item)
+    {
+        item.IsApproved = true;
+        item.ApplyAllDayBounds();
+        item.RecurrenceRule ??= "";
+        item.RecurrenceException ??= "";
+        ApiDateTimeFormatter.Normalize(item);
+
+        var keys = await ResolveCongregationKeysAsync().ConfigureAwait(false);
+        var poster = posterEditor.SelectedPoster;
+        DataResponse<ChurchProgramDto>? response;
+        if (poster is not null)
+        {
+            var dto = ToCongregationDto(item, keys);
+            ApiDateTimeFormatter.Normalize(dto);
+            response = await churchPrograms.CreateCongregationProgramAsync(dto, poster).ConfigureAwait(false);
+        }
+        else
+        {
+            var dto = ToNewProgramDto(item, keys);
+            ApiDateTimeFormatter.Normalize(dto);
+            response = await churchPrograms.AddCongregationProgramAsync(dto).ConfigureAwait(false);
+        }
+
+        ThrowIfApiFailed(response);
+        if (response?.Data is null)
+        {
+            logger.LogError("Add congregation program returned success but null data.");
+            throw new InvalidOperationException("Le serveur n'a pas renvoyé l'événement créé.");
+        }
+
+        var created = response.Data;
+
+        posterEditor.Reset();
+        return ChurchScheduleEvent.From(created, item.IsAllDay);
+    }
+
+    private async Task<CongregationKeys> ResolveCongregationKeysAsync()
     {
         var keys = await _departmentService.GetChurchDepartmentKeysAsync().ConfigureAwait(false);
         ThrowIfApiFailed(keys);
         if (keys?.Data is null)
         {
             logger.LogError("Church department keys returned success but null data.");
-            throw new InvalidOperationException("Le serveur n'a pas renvoyé le département de l'église.");
+            throw new InvalidOperationException("Le serveur n’a pas renvoyé les identifiants requis.");
         }
 
-        dto.DepartmentId = keys.Data.DepartmentId;
-        dto.DepartmentTeamId = keys.Data.DepartmentTeamId;
-    }
-
-    private async Task ApplyCongregationProgramTypeAsync(CongregationProgramDto dto)
-    {
         var types = await programTypeService.GetAllProgramTypesAsync().ConfigureAwait(false);
         ThrowIfApiFailed(types);
 
@@ -227,8 +215,46 @@ public sealed class CalendarDataAdaptor(
             throw new InvalidOperationException("Le type de programme Congrégation est introuvable.");
         }
 
-        dto.ProgramTypeId = congregation.Id;
+        return new CongregationKeys(keys.Data.DepartmentId, keys.Data.DepartmentTeamId, congregation.Id);
     }
+
+    private static CongregationProgramDto ToCongregationDto(ChurchScheduleEvent item, CongregationKeys keys) =>
+        new()
+        {
+            StartTime = item.StartTime,
+            EndTime = item.EndTime,
+            Theme = item.Theme,
+            Lieu = item.Lieu,
+            Description = item.Description,
+            RecurrenceRule = item.RecurrenceRule ?? "",
+            RecurrenceException = item.RecurrenceException ?? "",
+            PosterLink = item.PosterLink ?? "",
+            VideoLink = item.VideoLink ?? "",
+            IsApproved = true,
+            ProgramTypeId = keys.ProgramTypeId,
+            DepartmentId = keys.DepartmentId,
+            DepartmentTeamId = keys.DepartmentTeamId
+        };
+
+    private static NewChurchProgramDto ToNewProgramDto(ChurchScheduleEvent item, CongregationKeys keys) =>
+        new()
+        {
+            StartTime = item.StartTime,
+            EndTime = item.EndTime,
+            Theme = item.Theme,
+            Lieu = item.Lieu,
+            Description = item.Description,
+            RecurrenceRule = item.RecurrenceRule ?? "",
+            RecurrenceException = item.RecurrenceException ?? "",
+            PosterLink = "",
+            VideoLink = item.VideoLink ?? "",
+            IsApproved = true,
+            ProgramTypeId = keys.ProgramTypeId,
+            DepartmentId = keys.DepartmentId,
+            DepartmentTeamId = keys.DepartmentTeamId
+        };
+
+    private readonly record struct CongregationKeys(Guid DepartmentId, Guid DepartmentTeamId, Guid ProgramTypeId);
 
     private async Task ApplyPosterChangeAfterUpdateAsync(ChurchProgramDto program)
     {
@@ -307,16 +333,29 @@ public sealed class CalendarDataAdaptor(
         if (!p.TryGetValue(name, out var v) || v is null)
             return null;
 
-        if (v is DateTime dt)
-            return dt;
+        return ApiDateTimeFormatter.TryParse(v, out var parsed) ? parsed : null;
+    }
 
-        if (v is DateTimeOffset dto)
-            return dto.UtcDateTime;
+    private static List<ChurchScheduleEvent> AsEvents(object? records)
+    {
+        if (records is IEnumerable<ChurchScheduleEvent> events)
+            return events.ToList();
 
-        if (v is string s && DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed))
-            return parsed;
+        if (records is IEnumerable<ChurchProgramDto> programs)
+            return programs.Select(static item => ChurchScheduleEvent.From(item)).ToList();
 
-        return null;
+        return [];
+    }
+
+    private static ChurchScheduleEvent CoerceToEvent(object data)
+    {
+        if (data is ChurchScheduleEvent scheduleEvent)
+            return scheduleEvent;
+
+        if (data is ChurchProgramDto program)
+            return ChurchScheduleEvent.From(program);
+
+        return CoerceTo<ChurchScheduleEvent>(data);
     }
 
     private static T CoerceTo<T>(object data) where T : new()

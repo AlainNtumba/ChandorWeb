@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Syncfusion.Blazor.Schedule;
-using ChandorProject.Shared.DTOs.ChurchProgram;
+using ChandorAdmin.Data;
 
 namespace ChandorAdmin.Pages.ncd;
 
@@ -11,7 +11,6 @@ public partial class ChurchCalendar
     private string? _userMessage;
     private bool _isError;
     private string? _editorMessage;
-    private string _editorTab = "INFORMATION";
 
     public View CurrentView { get; set; } = View.Month;
     public DateTime SelectedDate { get; set; } = DateTime.Today;
@@ -22,46 +21,59 @@ public partial class ChurchCalendar
     readonly ValidationRules LocationValidationRules = new ValidationRules { Required = true, RegexPattern = "^[A-Za-zÀ-ÖØ-öø-ÿ0-9\\-,()*+./&'’° ]{5,80}$", Messages = ValidationMessages };
     readonly ValidationRules DescriptionValidationRules = new ValidationRules { Required = true, MinLength = 5, MaxLength = 500 };
 
-    private string EditorTabClass(string tab) =>
-        _editorTab == tab ? "church-program-editor__tab active" : "church-program-editor__tab";
+    private static bool IsChecked(ChangeEventArgs args) =>
+        args.Value switch
+        {
+            bool value => value,
+            string text => text is "true" or "on",
+            _ => false
+        };
 
-    private void SelectEditorTab(string tab)
+    private static void SetAllDay(ChurchScheduleEvent program, bool allDay)
     {
-        _editorTab = tab;
-        _editorMessage = null;
+        program.IsAllDay = allDay;
+        if (!allDay)
+            return;
+
+        program.StartTime = program.StartTime.Date;
+        if (program.EndTime.Date <= program.StartTime.Date)
+            program.EndTime = program.StartTime.Date.AddDays(1);
+        else
+            program.EndTime = program.EndTime.Date;
     }
 
-    private void OnSchedulePopupOpen(PopupOpenEventArgs<ChurchProgramDto> args)
+    private static void SetStartDate(ChurchScheduleEvent program, DateTime date)
+    {
+        program.StartTime = date.Date;
+        if (program.EndTime.Date <= program.StartTime.Date)
+            program.EndTime = program.StartTime.Date.AddDays(1);
+    }
+
+    private static void SetEndDate(ChurchScheduleEvent program, DateTime date)
+    {
+        var end = date.Date;
+        program.EndTime = end <= program.StartTime.Date ? program.StartTime.Date.AddDays(1) : end;
+    }
+
+    private void OnSchedulePopupOpen(PopupOpenEventArgs<ChurchScheduleEvent> args)
     {
         if (args.Type != PopupType.Editor || args.Data is null)
             return;
 
-        _editorTab = "INFORMATION";
         _editorMessage = null;
         PosterEditor.Begin(args.Data);
     }
 
-    private void OnSchedulePopupClose(PopupCloseEventArgs<ChurchProgramDto> args)
+    private void OnSchedulePopupClose(PopupCloseEventArgs<ChurchScheduleEvent> args)
     {
         if (args.Type == PopupType.Editor && args.CurrentAction == CurrentAction.Cancel)
         {
             PosterEditor.Reset();
             _editorMessage = null;
-            _editorTab = "INFORMATION";
         }
     }
 
-    private void OnScheduleActionBegin(ActionEventArgs<ChurchProgramDto> args)
-    {
-        if (args.ActionType == ActionType.EventCreate && PosterEditor.SelectedPoster is null)
-        {
-            args.Cancel = true;
-            _editorTab = "POSTER";
-            _editorMessage = "L’affiche est obligatoire pour créer un programme.";
-        }
-    }
-
-    private void OnScheduleActionFailure(ActionEventArgs<ChurchProgramDto> args)
+    private void OnScheduleActionFailure(ActionEventArgs<ChurchScheduleEvent> args)
     {
         var ex = args.Error;
         if (ex is not null)
@@ -73,7 +85,7 @@ public partial class ChurchCalendar
         StateHasChanged();
     }
 
-    private void OnScheduleActionCompleted(ActionEventArgs<ChurchProgramDto> args)
+    private void OnScheduleActionCompleted(ActionEventArgs<ChurchScheduleEvent> args)
     {
         if (args.ActionType is ActionType.EventCreate or ActionType.EventChange or ActionType.EventRemove)
         {

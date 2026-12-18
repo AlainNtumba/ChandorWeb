@@ -3385,13 +3385,13 @@
     <value>éléments</value>
   </data>
   <data name="RecurrenceEditor_Count" xml:space="preserve">
-    <value>Compter</value>
+    <value>Après</value>
   </data>
   <data name="RecurrenceEditor_Daily" xml:space="preserve">
-    <value>du quotidien</value>
+    <value>Quotidien</value>
   </data>
   <data name="RecurrenceEditor_Days" xml:space="preserve">
-    <value>Journées)</value>
+    <value>jours</value>
   </data>
   <data name="RecurrenceEditor_End" xml:space="preserve">
     <value>Fin</value>
@@ -3412,7 +3412,7 @@
     <value>Mois</value>
   </data>
   <data name="RecurrenceEditor_MonthExpander" xml:space="preserve">
-    <value>Expander mois</value>
+    <value>Jour du mois</value>
   </data>
   <data name="RecurrenceEditor_Monthly" xml:space="preserve">
     <value>Mensuel</value>
@@ -3421,10 +3421,10 @@
     <value>Position du mois</value>
   </data>
   <data name="RecurrenceEditor_Months" xml:space="preserve">
-    <value>Mois)</value>
+    <value>mois</value>
   </data>
   <data name="RecurrenceEditor_MonthWeek" xml:space="preserve">
-    <value>Mois Semaine</value>
+    <value>Semaine du mois</value>
   </data>
   <data name="RecurrenceEditor_Never" xml:space="preserve">
     <value>Jamais</value>
@@ -3433,7 +3433,7 @@
     <value>Aucun</value>
   </data>
   <data name="RecurrenceEditor_On" xml:space="preserve">
-    <value>Répéter sur</value>
+    <value>Répéter le</value>
   </data>
   <data name="RecurrenceEditor_OnDay" xml:space="preserve">
     <value>jour</value>
@@ -3442,19 +3442,19 @@
     <value>Répéter</value>
   </data>
   <data name="RecurrenceEditor_RepeatEvery" xml:space="preserve">
-    <value>Répétez tous les</value>
+    <value>Répéter tous les</value>
   </data>
   <data name="RecurrenceEditor_RepeatInterval" xml:space="preserve">
     <value>Intervalle de répétition</value>
   </data>
   <data name="RecurrenceEditor_Second" xml:space="preserve">
-    <value>Seconde</value>
+    <value>Deuxième</value>
   </data>
   <data name="RecurrenceEditor_SummaryDay" xml:space="preserve">
-    <value>journées)</value>
+    <value>jours</value>
   </data>
   <data name="RecurrenceEditor_SummaryMonth" xml:space="preserve">
-    <value>mois)</value>
+    <value>mois</value>
   </data>
   <data name="RecurrenceEditor_SummaryOn" xml:space="preserve">
     <value>sur</value>
@@ -3463,16 +3463,16 @@
     <value>Répète</value>
   </data>
   <data name="RecurrenceEditor_SummaryTimes" xml:space="preserve">
-    <value>fois)</value>
+    <value>fois</value>
   </data>
   <data name="RecurrenceEditor_SummaryUntil" xml:space="preserve">
-    <value>jusqu'à</value>
+    <value>jusqu’au</value>
   </data>
   <data name="RecurrenceEditor_SummaryWeek" xml:space="preserve">
-    <value>semaines)</value>
+    <value>semaines</value>
   </data>
   <data name="RecurrenceEditor_SummaryYear" xml:space="preserve">
-    <value>ans)</value>
+    <value>ans</value>
   </data>
   <data name="RecurrenceEditor_Third" xml:space="preserve">
     <value>Troisième</value>
@@ -3484,16 +3484,16 @@
     <value>Hebdomadaire</value>
   </data>
   <data name="RecurrenceEditor_Weeks" xml:space="preserve">
-    <value>Semaines)</value>
+    <value>semaines</value>
   </data>
   <data name="RecurrenceEditor_YearExpander" xml:space="preserve">
-    <value>Expander année</value>
+    <value>Mois de l’année</value>
   </data>
   <data name="RecurrenceEditor_Yearly" xml:space="preserve">
     <value>Annuel</value>
   </data>
   <data name="RecurrenceEditor_Years" xml:space="preserve">
-    <value>Ans)</value>
+    <value>ans</value>
   </data>
   <data name="Schedule_AddTitle" xml:space="preserve">
     <value>Ajouter un titre</value>

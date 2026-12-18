@@ -7,15 +7,16 @@ namespace ChandorAdmin.Services.Auth;
 /// <summary>Resolves display name, initials, and optional photo URL from access-token claims.</summary>
 public static class UserProfileClaimsMapper
 {
-    public sealed record UserDisplayProfile(string DisplayName, string Initials, string? PhotoUrl);
+    public sealed record UserDisplayProfile(string DisplayName, string Initials, string? PhotoUrl, string? Username);
 
     public static UserDisplayProfile FromClaimsPrincipal(ClaimsPrincipal? user)
     {
         if (user?.Identity is not { IsAuthenticated: true })
-            return new UserDisplayProfile("Utilisateur connecté", "?", null);
+            return new UserDisplayProfile("Utilisateur connecté", "?", null, null);
 
         var claims = user.Claims.ToList();
-        var given = FirstNonEmpty(claims, ClaimTypes.GivenName, JwtRegisteredClaimNames.GivenName, "given_name", "Name");
+        var username = FirstNonEmpty(claims, "Username", "user_name"); 
+        var given = FirstNonEmpty(claims, ClaimTypes.GivenName, JwtRegisteredClaimNames.GivenName, "GivenName", "given_name", "Name");
         var family = FirstNonEmpty(claims, ClaimTypes.Surname, JwtRegisteredClaimNames.FamilyName, "family_name", "Surname");
 
         string display;
@@ -34,7 +35,7 @@ public static class UserProfileClaimsMapper
         var photo = FirstNonEmpty(claims, "picture", "profile_photo", "avatar_url", "ProfileLink");
 
         var initials = BuildInitials(given, family, display);
-        return new UserDisplayProfile(display.Trim(), initials, photo);
+        return new UserDisplayProfile(display.Trim(), initials, photo, username);
     }
 
     private static string? FirstNonEmpty(IEnumerable<Claim> claims, params string[] types)

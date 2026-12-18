@@ -35,7 +35,7 @@
                 else
                 {
                     <div class="finance-mgmt-grid-host department-calendar-host">
-                        <SfSchedule TValue="ChurchProgramDto"
+                        <SfSchedule TValue="DepartmentScheduleEvent"
                                     Height="680px"
                                     Width="100%"
                                     ShowQuickInfo="true"
@@ -43,7 +43,7 @@
                                     AllowResizing="false"
                                     @bind-CurrentView="CurrentView"
                                     @bind-SelectedDate="SelectedDate">
-                            <ScheduleEventSettings TValue="ChurchProgramDto"
+                            <ScheduleEventSettings TValue="DepartmentScheduleEvent"
                                                    AllowAdding="_allowUpdating"
                                                    AllowEditing="_allowUpdating"
                                                    AllowDeleting="_allowUpdating"
@@ -55,29 +55,11 @@
                                     <FieldSubject Name="Theme" Title="Thème" Validation="@ValidationRules" />
                                     <FieldLocation Name="Lieu" Title="Lieu" Validation="@LocationValidationRules" />
                                     <FieldDescription Name="Description" Title="Détails" Validation="@DescriptionValidationRules"></FieldDescription>
+                                    <FieldIsAllDay Name="IsAllDay" Title="Toute la journée"></FieldIsAllDay>
                                 </ScheduleField>
                             </ScheduleEventSettings>
                             
-                            <ScheduleResources>
-                                <ScheduleResource TItem="ProgramTypeDto" TValue="Guid"
-                                    DataSource="@ProgramTypes"
-                                    Field="ProgramTypeId"
-                                    Title="Type de programme"
-                                    Name="Type"
-                                    TextField="Name" IdField="Id">
-                                </ScheduleResource>
-
-                                <ScheduleResource TItem="DepartmentTeamDto" TValue="Guid"
-                                                  DataSource="@DepartmentTeams"
-                                                  Field="DepartmentTeamId"
-                                                  Title="Commission"
-                                                  Name="Team"
-                                                  TextField="Name" IdField="Id">
-                                </ScheduleResource>
-
-                            </ScheduleResources>
-
-                            <ScheduleEvents TValue="ChurchProgramDto"
+                            <ScheduleEvents TValue="DepartmentScheduleEvent"
                                             OnActionFailure="OnScheduleActionFailure"
                                             ActionCompleted="OnScheduleActionCompleted" />
                             <ScheduleViews>
