@@ -124,7 +124,7 @@
                                         <tr>
                                             <td class="e-rowcell" colspan="2">
                                                 <div>
-                                                    <SfNumericTextBox TValue="decimal?" Placeholder="Montant" FloatLabelType="FloatLabelType.Always" Format="n2" Min="0.01m" Width="100%" @bind-Value="_editModel.Amount"></SfNumericTextBox>
+                                                    <SfNumericTextBox TValue="decimal?" Placeholder="Montant" FloatLabelType="FloatLabelType.Always" Format="n2" Min="1" Width="100%" @bind-Value="_editModel.Amount"></SfNumericTextBox>
                                                 </div>
                                                 <span class="c-err-msg">
                                                     <span><ValidationMessage For="@(() => _editModel.Amount)" /></span>

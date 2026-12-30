@@ -3,7 +3,13 @@
 @using ChandorProject.Shared.DTOs.TransactionType
 @implements IDisposable
 
-@if (_dialogShell)
+@if (Embedded)
+{
+    <div class="finance-mgmt-grid-host transactions-embedded-grid">
+        @PanelBody
+    </div>
+}
+else if (_dialogShell)
 {
     <SfDialog @ref="_dialog"
               CssClass="finance-mgmt-dialog"
@@ -15,54 +21,60 @@
         <DialogEvents Opened="OnDialogOpenedAsync" Closed="OnDialogClosedAsync" />
         <DialogTemplates>
             <Content>
-                @if (!_renderGrid)
-                {
-                    <div class="d-flex justify-content-center p-4" aria-busy="true">
-                        <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
-                    </div>
-                }
-                else
-                {
-                    <div class="finance-mgmt-grid-host">
-                        <SfGrid @ref="_gridRef"
-                                TValue="TransactionCategoryDto"
-                                DataSource="@_gridData"
-                                Toolbar="@_toolbarItems"
-                                AllowSelection="true"
-                                AllowPaging="true"
-                                AllowSorting="true"
-                                AllowExcelExport="true"
-                                Width="100%">
-                            <GridEvents TValue="TransactionCategoryDto"
-                                        OnActionBegin="OnActionBeginAsync"
-                                        OnToolbarClick="OnToolbarClickAsync" />
-                            <GridEditSettings AllowAdding="true"
-                                              AllowEditing="true"
-                                              AllowDeleting="false"
-                                              AllowEditOnDblClick="true"
-                                              Mode="EditMode.Normal"
-                                              ShowDeleteConfirmDialog="false" />
-                            <GridPageSettings PageSize="10" />
-                            <GridSelectionSettings Type="Syncfusion.Blazor.Grids.SelectionType.Multiple" />
-                            <GridColumns>
-                                <GridColumn Type="ColumnType.CheckBox" Width="40" />
-                                <GridColumn Field="@nameof(TransactionCategoryDto.Id)" IsPrimaryKey="true" Visible="false" />
-                                <GridColumn Field="@nameof(TransactionCategoryDto.Name)" HeaderText="Nom" ValidationRules="@_requiredRules" />
-                                <GridForeignColumn TValue="TransactionTypeDto"
-                                                  Field="@nameof(TransactionCategoryDto.TransactionTypeId)"
-                                                  HeaderText="Type"
-                                                  ForeignKeyField="@nameof(TransactionTypeDto.Id)"
-                                                  ForeignKeyValue="@nameof(TransactionTypeDto.Name)"
-                                                  ForeignDataSource="@_transactionTypes"
-                                                  ValidationRules="@_requiredRules"
-                                                  Width="160" />
-                                <GridColumn Field="@nameof(TransactionCategoryDto.Description)" HeaderText="Description" />
-                            </GridColumns>
-                        </SfGrid>
-                    </div>
-                }
+                <div class="finance-mgmt-grid-host">
+                    @PanelBody
+                </div>
             </Content>
         </DialogTemplates>
     </SfDialog>
 }
 <NotificationDialog @ref="_notificationRef" />
+
+@code {
+    RenderFragment PanelBody => @<text>
+        @if (!_renderGrid)
+        {
+            <div class="d-flex justify-content-center p-4" aria-busy="true">
+                <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+            </div>
+        }
+        else
+        {
+            <SfGrid @ref="_gridRef"
+                    TValue="TransactionCategoryDto"
+                    DataSource="@_gridData"
+                    Toolbar="@_toolbarItems"
+                    AllowSelection="true"
+                    AllowPaging="true"
+                    AllowSorting="true"
+                    AllowExcelExport="true"
+                    Width="100%">
+                <GridEvents TValue="TransactionCategoryDto"
+                            OnActionBegin="OnActionBeginAsync"
+                            OnToolbarClick="OnToolbarClickAsync" />
+                <GridEditSettings AllowAdding="true"
+                                  AllowEditing="true"
+                                  AllowDeleting="false"
+                                  AllowEditOnDblClick="true"
+                                  Mode="EditMode.Normal"
+                                  ShowDeleteConfirmDialog="false" />
+                <GridPageSettings PageSize="10" />
+                <GridSelectionSettings Type="Syncfusion.Blazor.Grids.SelectionType.Multiple" />
+                <GridColumns>
+                    <GridColumn Type="ColumnType.CheckBox" Width="40" />
+                    <GridColumn Field="@nameof(TransactionCategoryDto.Id)" IsPrimaryKey="true" Visible="false" />
+                    <GridColumn Field="@nameof(TransactionCategoryDto.Name)" HeaderText="Nom" ValidationRules="@_requiredRules" />
+                    <GridForeignColumn TValue="TransactionTypeDto"
+                                      Field="@nameof(TransactionCategoryDto.TransactionTypeId)"
+                                      HeaderText="Type"
+                                      ForeignKeyField="@nameof(TransactionTypeDto.Id)"
+                                      ForeignKeyValue="@nameof(TransactionTypeDto.Name)"
+                                      ForeignDataSource="@_transactionTypes"
+                                      ValidationRules="@_requiredRules"
+                                      Width="160" />
+                    <GridColumn Field="@nameof(TransactionCategoryDto.Description)" HeaderText="Description" />
+                </GridColumns>
+            </SfGrid>
+        }
+    </text>;
+}

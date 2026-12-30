@@ -14,9 +14,13 @@ public partial class TransactionGridPanel
     [Inject] public ICurrencyService CurrencyService { get; set; } = null!;
     [Inject] public IDepartmentService DepartmentService { get; set; } = null!;
 
+    [Parameter] public EventCallback Ready { get; set; }
+
+    [Parameter] public Guid? DepartmentId { get; set; }
+
     public SfGrid<TransactionView>? TransactGridRef { get; set; }
     public TransactionEditorDialog? DialogRef { get; set; }
-    public TransactionFilterSidebar? FilterRef { get; set; }
+    public Func<IReadOnlyList<TransactionView>, IEnumerable<TransactionView>>? ClientFilter { get; set; }
 
     readonly ValidationRules _rules = new() { Required = true };
     public IEnumerable<TransactionView> GridData { get; private set; } = Array.Empty<TransactionView>();
@@ -29,14 +33,19 @@ public partial class TransactionGridPanel
     Guid? _departmentId;
     bool _departmentKeysLoaded;
 
-    public List<ItemModel> Toolbaritems { get; } =
+    public List<object> Toolbaritems { get; private set; } =
     [
+        new ItemModel { Text = "Ajouter", PrefixIcon = "e-add e-icons", TooltipText = "Ajouter", Id = "AddTransaction" },
         new ItemModel { Text = "Modifier", PrefixIcon = "e-edit e-icons", TooltipText = "Modifier", Id = "Edit", Disabled = true },
         new ItemModel { Text = "Supprimer", PrefixIcon = "e-delete e-icons", TooltipText = "Supprimer", Id = "Delete", Disabled = true },
-        new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
+        new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" },
+        "Search"
     ];
 
-    bool _renderGrid;
+    bool _loading = true;
+    bool _hasLoaded;
+    bool _readyNotified;
+    bool _selectionToolbarInitialized;
 
     public static (DateTime Start, DateTime End) GetCalendarMonthBounds(DateTime reference)
     {
@@ -48,19 +57,24 @@ public partial class TransactionGridPanel
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (firstRender && !_readyNotified)
         {
-            await InvokeAsync(async () =>
-            {
-                await Task.Delay(1);
-                _renderGrid = true;
-                StateHasChanged();
-            });
+            _readyNotified = true;
+            await Ready.InvokeAsync();
+        }
+
+        if (TransactGridRef is not null && !_selectionToolbarInitialized)
+        {
+            _selectionToolbarInitialized = true;
+            await TransactGridRef.EnableToolbarItemsAsync(["Edit", "Delete"], false);
         }
     }
 
     public async Task LoadTransactionsAsync(DateTime start, DateTime end, Guid? currencyId = null)
     {
+        _loading = true;
+        await InvokeAsync(StateHasChanged);
+
         StartDate = start;
         EndDate = end;
         CurrencyId = currencyId;
@@ -77,8 +91,13 @@ public partial class TransactionGridPanel
             AllTransactions = [];
         }
 
-        GridRefresh(FilterRef?.RefreshData() ?? AllTransactions.OrderByDescending(t => t.TransactionDate).ToList());
+        _hasLoaded = true;
+        _loading = false;
+        await GridRefresh(ApplyClientFilter(AllTransactions));
     }
+
+    IEnumerable<TransactionView> ApplyClientFilter(IReadOnlyList<TransactionView> rows) =>
+        ClientFilter?.Invoke(rows) ?? rows.OrderByDescending(t => t.TransactionDate);
 
     async Task EnsureLookupsLoadedAsync()
     {
@@ -93,6 +112,13 @@ public partial class TransactionGridPanel
             {
                 _currencies = [];
             }
+        }
+
+        if (DepartmentId is { } suppliedDepartmentId && suppliedDepartmentId != Guid.Empty)
+        {
+            _departmentId = suppliedDepartmentId;
+            _departmentKeysLoaded = true;
+            return;
         }
 
         if (_departmentKeysLoaded)
@@ -142,28 +168,51 @@ public partial class TransactionGridPanel
         var selected = await TransactGridRef.GetSelectedRecordsAsync();
         var count = selected.Count;
         if (count > 1)
-        {
-            Toolbaritems[0].Disabled = true;
-            Toolbaritems[1].Disabled = false;
-        }
+            await SetSelectionToolbarAsync(editEnabled: false, deleteEnabled: true);
         else if (count == 0)
-        {
-            Toolbaritems[0].Disabled = true;
-            Toolbaritems[1].Disabled = true;
-        }
+            await SetSelectionToolbarAsync(editEnabled: false, deleteEnabled: false);
         else
-        {
-            Toolbaritems[0].Disabled = false;
-            Toolbaritems[1].Disabled = false;
-        }
+            await SetSelectionToolbarAsync(editEnabled: true, deleteEnabled: true);
+    }
+
+    public void DisableSelectionActions() =>
+        _ = SetSelectionToolbarAsync(editEnabled: false, deleteEnabled: false);
+
+    async Task SetSelectionToolbarAsync(bool editEnabled, bool deleteEnabled)
+    {
+        SetToolbarItemDisabled("Edit", !editEnabled);
+        SetToolbarItemDisabled("Delete", !deleteEnabled);
+        if (TransactGridRef is null)
+            return;
+
+        await TransactGridRef.EnableToolbarItemsAsync(["Edit"], editEnabled);
+        await TransactGridRef.EnableToolbarItemsAsync(["Delete"], deleteEnabled);
+    }
+
+    void SetToolbarItemDisabled(string id, bool disabled)
+    {
+        var item = Toolbaritems.OfType<ItemModel>().FirstOrDefault(i => i.Id == id);
+        if (item is null || item.Disabled == disabled)
+            return;
+
+        item.Disabled = disabled;
+        Toolbaritems = [.. Toolbaritems];
     }
 
     public async Task ToolbarClickHandler(ClickEventArgs args)
     {
-        if (TransactGridRef is null)
+        if (TransactGridRef is null || args.Item is null)
             return;
 
-        if (string.Equals(args.Item.Id, "Grid_excelexport", StringComparison.OrdinalIgnoreCase)
+        if (IsToolbarItem(args, "AddTransaction", "Ajouter"))
+        {
+            if (DialogRef is not null)
+                await DialogRef.ShowAddDialog();
+            return;
+        }
+
+        if (IsToolbarItem(args, "Grid_excelexport")
+            || IsToolbarItem(args, "ExcelExport")
             || args.Item.Text?.Contains("Excel", StringComparison.OrdinalIgnoreCase) == true)
         {
             await TransactGridRef.ExportToExcelAsync();
@@ -172,18 +221,28 @@ public partial class TransactionGridPanel
 
         var selectedRecords = await TransactGridRef.GetSelectedRecordsAsync();
 
-        if (args.Item.Id == "Edit" && DialogRef is not null)
+        if (IsToolbarItem(args, "Edit", "Modifier"))
         {
-            if (selectedRecords.Count == 1)
+            if (DialogRef is not null && selectedRecords.Count == 1)
                 await DialogRef.ShowEditDialog(selectedRecords[0]);
         }
-        else if (args.Item.Id == "Delete" && DialogRef is not null)
+        else if (IsToolbarItem(args, "Delete", "Supprimer"))
         {
-            await DialogRef.ShowAlertDialog(selectedRecords.ToList());
+            if (DialogRef is not null && selectedRecords.Count > 0)
+                await DialogRef.ShowAlertDialog(selectedRecords.ToList());
         }
     }
 
-    public async Task SearchAsync(string? value) => await (TransactGridRef?.SearchAsync(value ?? string.Empty) ?? Task.CompletedTask);
+    static bool IsToolbarItem(ClickEventArgs args, string id, string? text = null)
+    {
+        var itemId = args.Item?.Id;
+        if (!string.IsNullOrEmpty(itemId)
+            && (itemId.Equals(id, StringComparison.OrdinalIgnoreCase)
+                || itemId.EndsWith("_" + id, StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        return text is not null && string.Equals(args.Item?.Text, text, StringComparison.OrdinalIgnoreCase);
+    }
 
     public async Task ReloadAsync()
     {
@@ -193,15 +252,15 @@ public partial class TransactionGridPanel
         }
 
         await LoadTransactionsAsync(StartDate, EndDate, CurrencyId);
-        FilterRef?.RebuildCategoryList();
-        FilterRef?.UpdateGrid();
         UpdateTotalBalance();
     }
 
-    public void GridRefresh(IEnumerable<TransactionView> rows)
+    public async Task GridRefresh(IEnumerable<TransactionView> rows)
     {
-        GridData = rows;
-        StateHasChanged();
+        GridData = rows.ToList();
+        await InvokeAsync(StateHasChanged);
+        if (TransactGridRef is not null)
+            await TransactGridRef.Refresh();
     }
 
     public void UpdateTotalBalance()

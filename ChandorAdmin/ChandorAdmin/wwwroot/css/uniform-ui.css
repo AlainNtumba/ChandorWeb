@@ -815,7 +815,7 @@ select.directory-responsible-native {
     outline-offset: 2px;
 }
 
-button:not(.user-profile-trigger),
+button:not(.user-profile-trigger, .modern-login__method-btn),
 input[type="button"],
 input[type="submit"],
 input[type="reset"],
@@ -958,6 +958,14 @@ form,
     margin: 0 !important;
     padding: 0 !important;
     transform: translateY(-50%) !important;
+}
+
+.modern-login .modern-login__method {
+    border-radius: 999px !important;
+}
+
+.modern-login .modern-login__method-btn {
+    border-radius: 999px !important;
 }
 
 

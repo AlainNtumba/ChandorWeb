@@ -16,6 +16,28 @@ public partial class DepartmentCommissionGridPanel : IDisposable
 
     [Inject] IUserPermissionService UserPermissionService { get; set; } = null!;
 
+    [Parameter] public Guid DepartmentId { get; set; }
+    [Parameter] public string? DepartmentName { get; set; }
+    [Parameter] public bool Embedded { get; set; }
+
+    bool _embeddedStarted;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Embedded || !firstRender || _embeddedStarted)
+            return;
+
+        _embeddedStarted = true;
+        _departmentId = DepartmentId;
+        _dialogHeader = string.IsNullOrWhiteSpace(DepartmentName)
+            ? "Commissions du département"
+            : $"Commissions — {DepartmentName.Trim()}";
+        await AccessControl();
+        await LoadDataAsync(showLoading: true);
+        _renderGrid = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
     SfDialog? _dialog;
     SfGrid<DepartmentTeamDto>? _gridRef;
     NotificationDialog? _notificationRef;

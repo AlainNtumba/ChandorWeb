@@ -7,7 +7,13 @@
 @using ChandorProject.Shared.DTOs.DepartmentTeamDto
 @implements IDisposable
 
-@if (_dialogShell)
+@if (Embedded)
+{
+    <div class="finance-mgmt-grid-host department-calendar-host transactions-embedded-grid">
+        @CalendarBody
+    </div>
+}
+else if (_dialogShell)
 {
     <SfDialog @ref="_dialog"
               CssClass="finance-mgmt-dialog department-calendar-dialog"
@@ -19,57 +25,63 @@
         <DialogEvents Opened="OnDialogOpenedAsync" Closed="OnDialogClosedAsync" />
         <DialogTemplates>
             <Content>
-                @if (!string.IsNullOrEmpty(_userMessage))
-                {
-                    <div class="alert alert-@(_isError ? "danger" : "info") mb-2" role="status" aria-live="polite">
-                        @_userMessage
-                    </div>
-                }
-
-                @if (!_renderSchedule)
-                {
-                    <div class="d-flex justify-content-center p-4" aria-busy="true">
-                        <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
-                    </div>
-                }
-                else
-                {
-                    <div class="finance-mgmt-grid-host department-calendar-host">
-                        <SfSchedule TValue="DepartmentScheduleEvent"
-                                    Height="680px"
-                                    Width="100%"
-                                    ShowQuickInfo="true"
-                                    AllowDragAndDrop="false"
-                                    AllowResizing="false"
-                                    @bind-CurrentView="CurrentView"
-                                    @bind-SelectedDate="SelectedDate">
-                            <ScheduleEventSettings TValue="DepartmentScheduleEvent"
-                                                   AllowAdding="_allowUpdating"
-                                                   AllowEditing="_allowUpdating"
-                                                   AllowDeleting="_allowUpdating"
-                                                   EnableIndicator="true"
-                                                   EnableTooltip="true">
-                                <SfDataManager AdaptorInstance="@typeof(DepartmentCalendarDataAdaptor)"
-                                               Adaptor="Adaptors.CustomAdaptor"></SfDataManager>
-                                <ScheduleField>
-                                    <FieldSubject Name="Theme" Title="Thème" Validation="@ValidationRules" />
-                                    <FieldLocation Name="Lieu" Title="Lieu" Validation="@LocationValidationRules" />
-                                    <FieldDescription Name="Description" Title="Détails" Validation="@DescriptionValidationRules"></FieldDescription>
-                                    <FieldIsAllDay Name="IsAllDay" Title="Toute la journée"></FieldIsAllDay>
-                                </ScheduleField>
-                            </ScheduleEventSettings>
-                            
-                            <ScheduleEvents TValue="DepartmentScheduleEvent"
-                                            OnActionFailure="OnScheduleActionFailure"
-                                            ActionCompleted="OnScheduleActionCompleted" />
-                            <ScheduleViews>
-                                <ScheduleView Option="View.Month" DisplayName="Calendrier"></ScheduleView>
-                                <ScheduleView Option="View.MonthAgenda" DisplayName="Agenda"></ScheduleView>
-                            </ScheduleViews>
-                        </SfSchedule>
-                    </div>
-                }
+                @CalendarBody
             </Content>
         </DialogTemplates>
     </SfDialog>
+}
+
+@code {
+    RenderFragment CalendarBody => @<text>
+        @if (!string.IsNullOrEmpty(_userMessage))
+        {
+            <div class="alert alert-@(_isError ? "danger" : "info") mb-2" role="status" aria-live="polite">
+                @_userMessage
+            </div>
+        }
+
+        @if (!_renderSchedule)
+        {
+            <div class="d-flex justify-content-center p-4" aria-busy="true">
+                <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+            </div>
+        }
+        else
+        {
+            <div class="finance-mgmt-grid-host department-calendar-host">
+                <SfSchedule TValue="DepartmentScheduleEvent"
+                            Height="680px"
+                            Width="100%"
+                            ShowQuickInfo="true"
+                            AllowDragAndDrop="false"
+                            AllowResizing="false"
+                            @bind-CurrentView="CurrentView"
+                            @bind-SelectedDate="SelectedDate">
+                    <ScheduleEventSettings TValue="DepartmentScheduleEvent"
+                                           AllowAdding="_allowUpdating"
+                                           AllowEditing="_allowUpdating"
+                                           AllowDeleting="_allowUpdating"
+                                           EnableIndicator="true"
+                                           EnableTooltip="true">
+                        <SfDataManager AdaptorInstance="@typeof(DepartmentCalendarDataAdaptor)"
+                                       Adaptor="Adaptors.CustomAdaptor"></SfDataManager>
+                        <ScheduleField>
+                            <FieldSubject Name="Theme" Title="Thème" Validation="@ValidationRules" />
+                            <FieldLocation Name="Lieu" Title="Lieu" Validation="@LocationValidationRules" />
+                            <FieldDescription Name="Description" Title="Détails" Validation="@DescriptionValidationRules"></FieldDescription>
+                            <FieldIsAllDay Name="IsAllDay" Title="Toute la journée"></FieldIsAllDay>
+                        </ScheduleField>
+                    </ScheduleEventSettings>
+
+                    <ScheduleEvents TValue="DepartmentScheduleEvent"
+                                    OnActionFailure="OnScheduleActionFailure"
+                                    ActionCompleted="OnScheduleActionCompleted" />
+                    <ScheduleViews>
+                        <ScheduleView Option="View.Month" DisplayName="Calendrier"></ScheduleView>
+                        <ScheduleView Option="View.MonthAgenda" DisplayName="Agenda"></ScheduleView>
+                    </ScheduleViews>
+                </SfSchedule>
+            </div>
+        }
+    </text>;
 }

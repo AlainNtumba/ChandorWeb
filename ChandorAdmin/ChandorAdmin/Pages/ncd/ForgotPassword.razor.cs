@@ -9,7 +9,14 @@ public partial class ForgotPassword
     [Inject]
     public IMemberService MemberService { get; set; } = null!;
 
-    public RequestResetPasswordDto Request { get; set; } = new();
+    [Inject]
+    public NavigationManager Navigation { get; set; } = null!;
+
+    public RequestResetPasswordDto Request { get; set; } = new()
+    {
+        Email = null,
+        PhoneNumber = null
+    };
 
     public string StatusMessage { get; set; } = string.Empty;
 
@@ -24,30 +31,34 @@ public partial class ForgotPassword
 
         var hasEmail = !string.IsNullOrWhiteSpace(Request.Email);
         var hasPhone = !string.IsNullOrWhiteSpace(Request.PhoneNumber);
-        if (!hasEmail && !hasPhone)
+        if (hasEmail == hasPhone)
         {
             StatusIsError = true;
-            StatusMessage = "Veuillez saisir une adresse e-mail ou un numéro de téléphone.";
+            StatusMessage = hasEmail
+                ? "Veuillez saisir soit une adresse e-mail, soit un numéro de téléphone."
+                : "Veuillez saisir une adresse e-mail ou un numéro de téléphone.";
             return;
         }
+
+        if (hasEmail)
+            Request.PhoneNumber = null;
+        else
+            Request.Email = null;
 
         IsProcessing = true;
         try
         {
-            var response = await MemberService.RequestResetPasswordAsync(Request).ConfigureAwait(false);
-            if (response is { Success: true })
+            var response = await MemberService.RequestResetPasswordAsync(Request);
+            if (response is { Success: true, Data.SessionId: var sessionId } && sessionId != Guid.Empty)
             {
-                StatusIsError = false;
-                StatusMessage = "Si un compte correspond aux informations saisies, les instructions de réinitialisation vous ont été envoyées.";
-                Request = new RequestResetPasswordDto();
+                Navigation.NavigateTo($"reset-password/{sessionId:D}");
+                return;
             }
-            else
-            {
-                StatusIsError = true;
-                StatusMessage = response?.Message is { Length: > 0 } m
-                    ? m
-                    : "Nous n’avons pas pu traiter cette demande. Veuillez réessayer plus tard.";
-            }
+
+            StatusIsError = true;
+            StatusMessage = response?.Message is { Length: > 0 } m
+                ? m
+                : "Nous n’avons pas pu traiter cette demande. Veuillez réessayer plus tard.";
         }
         finally
         {

@@ -491,8 +491,7 @@ public partial class MemberEditorDialog
             return;
 
         await OnClickDeleteAsync();
-        ContentRef.Toolbaritems[0].Disabled = true;
-        ContentRef.Toolbaritems[1].Disabled = true;
+        ContentRef.DisableSelectionActions();
         StateHasChanged();
     }
 
