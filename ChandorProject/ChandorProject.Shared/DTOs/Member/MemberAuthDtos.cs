@@ -56,7 +56,6 @@ public class PasswordResetSessionDto
 {
     public Guid SessionId { get; set; }
     public DateTime ExpirationTime { get; set; }
-    public string SecretCode { get; set; } = string.Empty;
 }
 
 public class ConfirmResetPasswordDto
