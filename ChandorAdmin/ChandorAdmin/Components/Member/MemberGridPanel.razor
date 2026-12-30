@@ -6,11 +6,19 @@
 @using Syncfusion.Blazor.Navigations
 @inject IMemberService srv;
 @inject IOptions<ChandorApiOptions> ApiOptions;
+@implements IDisposable
 
 <div id="expense-grid-wrapper">
-    @if (_renderGrid)
+    @if (!_hasLoaded)
+    {
+        <div class="transaction-grid-loading" aria-busy="true" aria-live="polite">
+            <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+        </div>
+    }
+    else
     {
         <SfGrid @ref="MemberGridRef"
+                ID="churchMembersGrid"
                 TValue="MemberDetailsDto"
                 Width="100%"
                 Height="100%"
@@ -61,6 +69,11 @@
                 <GridColumn Field="@nameof(MemberDetailsDto.Id)" HeaderText="Unique Id" IsPrimaryKey="true" Visible="false"></GridColumn>
             </GridColumns>
         </SfGrid>
+        @if (_loading)
+        {
+            <div class="transaction-grid-loading transaction-grid-loading--overlay" aria-busy="true" aria-live="polite">
+                <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+            </div>
+        }
     }
 </div>
-

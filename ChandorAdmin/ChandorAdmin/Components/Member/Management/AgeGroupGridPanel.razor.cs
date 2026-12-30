@@ -12,6 +12,22 @@ public partial class AgeGroupGridPanel : IDisposable
 {
     [Inject] IAgeGroupService AgeGroupService { get; set; } = null!;
 
+    [Parameter] public EventCallback Changed { get; set; }
+    [Parameter] public bool Embedded { get; set; }
+
+    bool _embeddedStarted;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Embedded || !firstRender || _embeddedStarted)
+            return;
+
+        _embeddedStarted = true;
+        await LoadDataAsync();
+        _renderGrid = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
     SfDialog? _dialog;
     SfGrid<AgeGroupDto>? _gridRef;
     NotificationDialog? _notificationRef;
@@ -109,6 +125,7 @@ public partial class AgeGroupGridPanel : IDisposable
                 {
                     await NotifySuccessAsync("Tranche d'âge créée avec succès.");
                     await LoadDataAsync();
+                    await Changed.InvokeAsync();
                     if (_gridRef is not null)
                         await _gridRef.CloseEditAsync();
                 }
@@ -125,6 +142,7 @@ public partial class AgeGroupGridPanel : IDisposable
                 {
                     await NotifySuccessAsync("Tranche d'âge mise à jour avec succès.");
                     await LoadDataAsync();
+                    await Changed.InvokeAsync();
                     if (_gridRef is not null)
                         await _gridRef.CloseEditAsync();
                 }
@@ -206,6 +224,7 @@ public partial class AgeGroupGridPanel : IDisposable
         }
 
         await LoadDataAsync();
+        await Changed.InvokeAsync();
 
         if (allSucceeded)
             await NotifySuccessAsync("Tranche d'âge supprimée avec succès.");

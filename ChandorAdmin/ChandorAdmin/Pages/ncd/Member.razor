@@ -1,193 +1,252 @@
 @page "/church-members"
 @attribute [Authorize(Roles = "Ingénierie, Administration")]
+@implements IDisposable
 @using ChandorAdmin.Components.GlobalNotification
 @using ChandorAdmin.Components.Member
-@using ChandorAdmin.Interfaces.Api
+@using ChandorAdmin.Components.Member.Management
 @using ChandorProject.Shared.DTOs.MemberType
 @using Syncfusion.Blazor.DropDowns
-@inject IMemberTypeService _mtServ
+@using Syncfusion.Blazor.Navigations
+@using Syncfusion.Blazor.Notifications
 
 <PageTitle>Membres</PageTitle>
 
 <HeadContent>
-    <link href="css/finance-transactions.css?v=20261211-1" rel="stylesheet" />
+    <link href="css/finance-transactions.css?v=20261218-1" rel="stylesheet" />
 </HeadContent>
 
-<div id="et-transactions-host" class="expense-page transactions-page-root">
+<style>
+    #et-transactions-host.transactions-page-root {
+        overflow: hidden;
+        background: linear-gradient(-141deg, #EEF5F7 14%, #EEF2FB 100%);
+        padding-bottom: 0;
+    }
 
-    <div class="exp-content-container transactions-main-pane">
-        <div class="transactions-body">
-            <div class="col-md-12 margin-top col-lg-12 transactions-grid-column">
-                <div class="expense-grid-container">
-                    <div class="expense-head-padding" style="background-color: @_searchHeadBg;">
-                        <div class="search-wrapper search-section" style="display: @_searchVisibility;">
-                            <div class="toolbar-type">
-                                @if (_memberTypes.Count > 0)
-                                {
+    #et-transactions-host > .dashboard-header {
+        flex-shrink: 0;
+    }
+
+    #et-transactions-host > .chandor-tabs-host {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #et-transactions-host > .chandor-tabs-host > .e-tab {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: 100% !important;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #et-transactions-host > .chandor-tabs-host > .e-tab > .e-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
+    }
+
+    #et-transactions-host > .chandor-tabs-host > .e-tab > .e-content > .e-item.e-active {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #et-transactions-host .transactions-tab-content {
+        height: 100%;
+        min-height: 0;
+        box-sizing: border-box;
+        padding: 12px 16px 16px;
+        overflow: auto;
+    }
+
+    #et-transactions-host .transactions-tab-content--grid {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #et-transactions-host .transactions-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px 16px;
+        flex-shrink: 0;
+        padding-bottom: 8px;
+    }
+
+    #et-transactions-host .transactions-filters__field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1 1 220px;
+        min-width: 180px;
+    }
+
+    #et-transactions-host .transactions-filters__field label {
+        margin: 0;
+        color: var(--chandor-label-color, #4b5563);
+        font-size: var(--chandor-label-size, 13px);
+        font-weight: var(--chandor-label-weight, 600);
+    }
+
+    #et-transactions-host .transactions-tab-content--grid #expense-grid-wrapper {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 8px;
+    }
+
+    #et-transactions-host .transactions-tab-content--grid .e-grid .e-toolbar .e-toolbar-items {
+        float: none;
+    }
+
+    #et-transactions-host #expense-grid-wrapper .e-grid .e-gridpager,
+    #et-transactions-host #expense-grid-wrapper .e-pager {
+        flex: 0 0 auto;
+    }
+
+    #et-transactions-host #expense-grid-wrapper {
+        position: relative;
+    }
+
+    #et-transactions-host .transaction-grid-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 240px;
+    }
+
+    #et-transactions-host .transaction-grid-loading--overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        background: rgba(255, 255, 255, 0.72);
+    }
+
+    #et-transactions-host .transactions-embedded-grid {
+        min-height: 420px;
+    }
+
+    .e-skeleton.e-skeleton-text, .e-skeleton.e-skeleton-square, .e-skeleton.e-skeleton-rectangle, .e-skeleton.e-skeleton-circle {
+        background-color: #83808014;
+    }
+
+    .search-skeleton {
+        height: 30px;
+        width: 100%;
+        margin: 40px 15px 15px 15px;
+    }
+
+    .expense-grid-skeleton {
+        height: 80%;
+        width: 100%;
+        margin: 0px 10px 10px 15px;
+    }
+
+    @@media (max-width: 768px) {
+        .search-skeleton {
+            margin: 106px 0px 10px 0px;
+        }
+
+        .expense-grid-skeleton {
+            margin: 10px 0px 10px;
+        }
+
+        #et-transactions-host .transactions-filters__field {
+            flex-basis: 100%;
+        }
+    }
+</style>
+
+<div id="et-transactions-host" class="dashboard-page expense-page transactions-page-root">
+    <DashboardHeader Title="Gestion des membres"
+                     Subtitle="Gestion des membres et des informations y afférentes"
+                     Eyebrow="Administration" />
+    @if (_isDataLoaded)
+    {
+        <ChandorTabs CssClass="transaction-tabs" Height="100%" @bind-SelectedItem="_selectedTab">
+            <TabItems>
+                <TabItem>
+                    <HeaderTemplate><ChandorTabHeader Text="Membres" IconCss="e-icons e-people" /></HeaderTemplate>
+                    <ContentTemplate>
+                        <div class="exp-content-container transactions-tab-content transactions-tab-content--grid">
+                            <div class="transactions-filters">
+                                <div class="transactions-filters__field">
+                                    <label>Type de membre</label>
                                     <SfDropDownList TValue="Guid"
                                                     TItem="MemberTypeDto"
                                                     DataSource="@_memberTypes"
-                                                    Width="140px"
-                                                    CssClass="et-type-filter"
+                                                    Width="100%"
                                                     Value="@_selectedMemberTypeId"
                                                     AllowFiltering="true"
-                                                    ValueChanged="OnToolbarMemberTypeChanged">
+                                                    ValueChanged="OnMemberTypeFilterChanged">
                                         <DropDownListFieldSettings Text="Name" Value="Id"></DropDownListFieldSettings>
                                     </SfDropDownList>
-                                }
+                                </div>
+                                <div class="transactions-filters__field">
+                                    <label>Genre</label>
+                                    <SfDropDownList TValue="string"
+                                                    TItem="FilterOption"
+                                                    DataSource="@_genderFilterItems"
+                                                    Width="100%"
+                                                    Value="@_genderFilter"
+                                                    ValueChanged="OnGenderFilterChanged">
+                                        <DropDownListFieldSettings Text="Text" Value="Value"></DropDownListFieldSettings>
+                                    </SfDropDownList>
+                                </div>
+                                <div class="transactions-filters__field">
+                                    <label>Tranches d'âge</label>
+                                    <SfDropDownList TValue="string"
+                                                    TItem="FilterOption"
+                                                    DataSource="@_ageGroupFilterItems"
+                                                    Width="100%"
+                                                    Value="@_ageGroupFilter"
+                                                    AllowFiltering="true"
+                                                    ValueChanged="OnAgeGroupFilterChanged">
+                                        <DropDownListFieldSettings Text="Text" Value="Value"></DropDownListFieldSettings>
+                                    </SfDropDownList>
+                                </div>
                             </div>
-                            <div id="search">
-                                <!-- SfTextBox @onclcikc span -->
-                                <SfTextBox Type="InputType.Search"
-                                           ShowClearButton="true"
-                                           Placeholder="Recherche"
-                                           @bind-Value="@_searchValue"
-                                           ValueChange="OnSearchChanged"
-                                           Created="OnSearchCreated"
-                                           CssClass="search txt">
-                                </SfTextBox>
-                                <span id="searchbtn" class="e-search-icon expense-search-icon e-icons" @onclick="RunSearchAsync"></span>
-                            </div>
-                            <div class="button-section search-section">
-                                <SfButton id="addexpense" OnClick="OpenAddDialogAsync" IsPrimary="true">Ajouter</SfButton>
-                                <SfButton id="filterExpense" OnClick="OpenFilterMenu">Filtrer</SfButton>
-                                <SfButton id="add-btn" IsPrimary="true" OnClick="OpenAddDialogAsync" IconCss="e-icons add-icon add-head-item"></SfButton>
-                                <SfButton id="filter-btn" OnClick="OpenFilterMenu" IconCss="e-icons e-filter"></SfButton>
-                            </div>
+                            <MemberGridPanel @ref="_gridRef" Ready="OnGridReadyAsync" Loaded="OnMembersLoadedAsync" />
                         </div>
-                    </div>
-                    <!-- MemberGridPanel -->
-                    <MemberGridPanel @ref="_gridRef" />
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Member Filter Sidebar -->
-    <MemberFilterSidebar @ref="_filterRef" />
-
-    <!-- Member Editor -->
-    <MemberEditorDialog @ref="_dialogRef" />
-
-    <!-- Notification -->
+                    </ContentTemplate>
+                </TabItem>
+                <TabItem>
+                    <HeaderTemplate><ChandorTabHeader Text="Types de membres" IconCss="e-icons e-list-unordered" /></HeaderTemplate>
+                    <ContentTemplate>
+                        <div class="transactions-tab-content">
+                            <MemberTypeGridPanel @ref="_memberTypePanel" Embedded="true" Changed="OnMemberTypesChangedAsync" />
+                        </div>
+                    </ContentTemplate>
+                </TabItem>
+                <TabItem>
+                    <HeaderTemplate><ChandorTabHeader Text="Rôles des membres" IconCss="e-icons e-lock" /></HeaderTemplate>
+                    <ContentTemplate>
+                        <div class="transactions-tab-content">
+                            <MemberRoleGridPanel @ref="_memberRolePanel" Embedded="true" />
+                        </div>
+                    </ContentTemplate>
+                </TabItem>
+                <TabItem>
+                    <HeaderTemplate><ChandorTabHeader Text="Tranches d'âge" IconCss="e-icons e-clock" /></HeaderTemplate>
+                    <ContentTemplate>
+                        <div class="transactions-tab-content">
+                            <AgeGroupGridPanel @ref="_ageGroupPanel" Embedded="true" Changed="OnAgeGroupsChangedAsync" />
+                        </div>
+                    </ContentTemplate>
+                </TabItem>
+            </TabItems>
+        </ChandorTabs>
+        <MemberEditorDialog @ref="_dialogRef" />
+    }
+    else
+    {
+        <div class="search-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="30px" Width="100%"></SfSkeleton></div>
+        <div class="expense-grid-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="700px" Width="100%"></SfSkeleton></div>
+    }
     <NotificationDialog @ref="_notificationRef" />
-
 </div>
-
-@code {
-    MemberGridPanel? _gridRef;
-    MemberFilterSidebar? _filterRef;
-    MemberEditorDialog? _dialogRef;
-    NotificationDialog? _notificationRef;
-    List<MemberTypeDto> _memberTypes = new();
-    Guid _selectedMemberTypeId = Guid.Empty;
-
-    string? _searchValue;
-    string _searchVisibility = "none";
-    string _searchHeadBg = "#FFFFFF";
-    bool _didInitialWire;
-    bool _isDataLoaded;
-    bool _syncingMemberTypeFilter;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await base.OnInitializedAsync();
-
-        var mtypes = await _mtServ.GetAllMemberTypesAsync();
-
-        _memberTypes.Add(new MemberTypeDto { Id = Guid.Empty, Name = "Tous" });
-
-        if (mtypes != null && mtypes.Success && mtypes.Data != null)
-        {
-            var types = mtypes.Data.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToList();
-
-            if (types.Any())
-            {
-                foreach (var t in types) _memberTypes.Add(t);
-            }
-        }
-
-        _selectedMemberTypeId = Guid.Empty;
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        await base.OnAfterRenderAsync(firstRender);
-        if (!_isDataLoaded || _didInitialWire || _gridRef is null || _filterRef is null || _dialogRef is null)
-            return;
-
-        _didInitialWire = true;
-        _gridRef.DialogRef = _dialogRef;
-        _gridRef.NotificationRef = _notificationRef;
-        _filterRef.ContentRef = _gridRef;
-        _dialogRef.ContentRef = _gridRef;
-        _gridRef.FilterRef = _filterRef;
-        _filterRef.ToolbarSyncRequested = SyncToolbarFromSidebar;
-
-        await _gridRef.LoadData();
-        _filterRef.UpdateGrid();
-
-        await InvokeAsync(StateHasChanged);
-    }
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _ = LoadAsync();
-    }
-
-    Task RunSearchAsync() => _gridRef?.SearchAsync(_searchValue) ?? Task.CompletedTask;
-
-    Task OpenAddDialogAsync() => _dialogRef?.ShowAddDialog() ?? Task.CompletedTask;
-
-    void OpenFilterMenu() => _filterRef?.ShowFilterMenu();
-
-    async Task OnSearchChanged(Syncfusion.Blazor.Inputs.ChangedEventArgs args)
-    {
-        if (_gridRef is not null)
-            await _gridRef.SearchAsync(_searchValue);
-    }
-
-    void OnSearchCreated() => (_searchVisibility, _searchHeadBg) = ("", "");
-
-    void OnToolbarMemberTypeChanged(Guid value)
-    {
-        if (_syncingMemberTypeFilter || _filterRef is null)
-            return;
-
-        _syncingMemberTypeFilter = true;
-        _selectedMemberTypeId = value;
-
-        if (value == Guid.Empty)
-            _filterRef.ClearMemberTypeFilter();
-        else
-        {
-            var memberTypeName = _memberTypes.FirstOrDefault(t => t.Id == value)?.Name;
-            _filterRef.SetMemberTypeFilter(memberTypeName);
-        }
-
-        _syncingMemberTypeFilter = false;
-    }
-
-    void SyncToolbarFromSidebar()
-    {
-        if (_syncingMemberTypeFilter || _filterRef is null)
-            return;
-
-        _syncingMemberTypeFilter = true;
-        var selected = _filterRef.GetSelectedMemberTypeNames();
-
-        _selectedMemberTypeId = selected.Count == 1
-            ? _memberTypes.FirstOrDefault(t => t.Name == selected[0])?.Id ?? Guid.Empty
-            : Guid.Empty;
-
-        _syncingMemberTypeFilter = false;
-        InvokeAsync(StateHasChanged);
-    }
-    
-    async Task LoadAsync()
-    {
-        await Task.Delay(500);
-        _isDataLoaded = true;
-        await InvokeAsync(StateHasChanged);
-    }
-}

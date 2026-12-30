@@ -4,9 +4,16 @@
 @implements IDisposable
 
 <div id="expense-grid-wrapper">
-    @if (_renderGrid)
+    @if (!_hasLoaded)
+    {
+        <div class="transaction-grid-loading" aria-busy="true" aria-live="polite">
+            <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+        </div>
+    }
+    else
     {
         <SfGrid @ref="TransactGridRef"
+                ID="financeTransactionsGrid"
                 TValue="TransactionView"
                 Width="100%"
                 Height="100%"
@@ -80,5 +87,11 @@
                 </GridColumn>
             </GridColumns>
         </SfGrid>
+        @if (_loading)
+        {
+            <div class="transaction-grid-loading transaction-grid-loading--overlay" aria-busy="true" aria-live="polite">
+                <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+            </div>
+        }
     }
 </div>

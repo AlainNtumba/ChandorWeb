@@ -3,11 +3,19 @@
 @using Syncfusion.Blazor.Grids
 @using Syncfusion.Blazor.Navigations
 @inject IDepartmentService srv
+@implements IDisposable
 
 <div id="expense-grid-wrapper">
-    @if (_renderGrid)
+    @if (!_hasLoaded)
+    {
+        <div class="transaction-grid-loading" aria-busy="true" aria-live="polite">
+            <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+        </div>
+    }
+    else
     {
         <SfGrid @ref="MemberGridRef"
+                ID="departmentMembersGrid"
                 TValue="MemberDto"
                 Width="100%"
                 Height="100%"
@@ -28,9 +36,9 @@
             <GridSelectionSettings Type="Syncfusion.Blazor.Grids.SelectionType.Multiple"></GridSelectionSettings>
             <GridColumns>
                 <GridColumn Type="ColumnType.CheckBox" Width="40"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Username)" HeaderText="Nom d'utilisateur" Width="190"></GridColumn>
+                <GridColumn Field="@nameof(MemberDto.Username)" HeaderText="Nom d'utilisateur"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Name)" HeaderText="Nom" Width="130"></GridColumn>
-                <GridColumn Field="@nameof(MemberDto.Surname)" HeaderText="Nom de famille" Width="130"></GridColumn>
+                <GridColumn Field="@nameof(MemberDto.Surname)" HeaderText="Nom de famille"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Postname)" HeaderText="Postnom" Width="130"></GridColumn>
                 <GridColumn Field="@nameof(MemberDto.Gender)" HeaderText="Genre" Width="110" ClipMode="ClipMode.Ellipsis">
                     <Template>
@@ -45,5 +53,11 @@
                 <GridColumn Field="@nameof(MemberDto.Id)" HeaderText="Identifiant unique" IsPrimaryKey="true" Visible="false"></GridColumn>
             </GridColumns>
         </SfGrid>
+        @if (_loading)
+        {
+            <div class="transaction-grid-loading transaction-grid-loading--overlay" aria-busy="true" aria-live="polite">
+                <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+            </div>
+        }
     }
 </div>

@@ -1,6 +1,7 @@
 using ChandorAdmin.Components.GlobalNotification;
 using ChandorProject.Shared.DTOs.Member;
-using Mapster;
+using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using Syncfusion.Blazor.Grids;
 using Syncfusion.Blazor.Navigations;
 
@@ -8,40 +9,58 @@ namespace ChandorAdmin.Components.Member;
 
 public partial class MemberGridPanel
 {
+    [Inject] IJSRuntime JS { get; set; } = null!;
+
+    [Parameter] public EventCallback Ready { get; set; }
+    [Parameter] public EventCallback Loaded { get; set; }
+
     public IEnumerable<MemberDetailsDto> GridData { get; set; } = Array.Empty<MemberDetailsDto>();
     public IReadOnlyList<MemberDetailsDto> AllMembers { get; private set; } = Array.Empty<MemberDetailsDto>();
     public SfGrid<MemberDetailsDto>? MemberGridRef { get; set; }
     public MemberEditorDialog? DialogRef { get; set; }
-    public MemberFilterSidebar? FilterRef { get; set; }
     public NotificationDialog? NotificationRef { get; set; }
+    public Func<IReadOnlyList<MemberDetailsDto>, IEnumerable<MemberDetailsDto>>? ClientFilter { get; set; }
 
-    public List<ItemModel> Toolbaritems { get; } =
+    public List<object> Toolbaritems { get; private set; } =
     [
+        new ItemModel { Text = "Ajouter", PrefixIcon = "e-add e-icons", TooltipText = "Ajouter", Id = "AddMember" },
         new ItemModel { Text = "Modifier", PrefixIcon = "e-edit e-icons", TooltipText = "Modifier", Id = "Edit", Disabled = true },
         new ItemModel { Text = "Supprimer", PrefixIcon = "e-delete e-icons", TooltipText = "Supprimer", Id = "Delete", Disabled = true },
-        new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" }
+        new ItemModel { Text = "Export Excel", PrefixIcon = "e-excelexport e-icons", TooltipText = "Export Excel", Id = "Grid_excelexport" },
+        "Search"
     ];
 
-    bool _renderGrid;
+    bool _loading = true;
+    bool _hasLoaded;
+    bool _readyNotified;
+    bool _selectionToolbarInitialized;
+    IJSObjectReference? _searchModule;
 
     readonly ValidationRules _rules = new() { Required = true };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (firstRender && !_readyNotified)
         {
-            await base.OnAfterRenderAsync(firstRender);
-            await InvokeAsync(async () =>
-            {
-                await Task.Delay(1);
-                _renderGrid = true;
-                StateHasChanged();
-            });
+            _readyNotified = true;
+            await Ready.InvokeAsync();
         }
+
+        if (MemberGridRef is not null && !_selectionToolbarInitialized)
+        {
+            _selectionToolbarInitialized = true;
+            await MemberGridRef.EnableToolbarItemsAsync(["Edit", "Delete"], false);
+        }
+
+        if (MemberGridRef is not null)
+            await ApplySearchPlaceholderAsync();
     }
 
     public async Task LoadData()
     {
+        _loading = true;
+        await InvokeAsync(StateHasChanged);
+
         try
         {
             var detailsTask = srv.GetMembersAsync();
@@ -72,11 +91,14 @@ public partial class MemberGridPanel
             AllMembers = [];
         }
 
-        GridRefresh(FilterRef?.RefreshData() ?? AllMembers);
-        if (FilterRef is not null)
-            await FilterRef.RebuildFilterListsAsync();
-        StateHasChanged();
+        _hasLoaded = true;
+        _loading = false;
+        await GridRefresh(ApplyClientFilter(AllMembers));
+        await Loaded.InvokeAsync();
     }
+
+    IEnumerable<MemberDetailsDto> ApplyClientFilter(IReadOnlyList<MemberDetailsDto> rows) =>
+        ClientFilter?.Invoke(rows) ?? rows;
 
     public async Task<MemberDto?> AddMember(NewMemberDto member)
     {
@@ -155,18 +177,28 @@ public partial class MemberGridPanel
 
     public async Task SearchAsync(string? value) => await (MemberGridRef?.SearchAsync(value ?? string.Empty) ?? Task.CompletedTask);
 
-    public void GridRefresh(IEnumerable<MemberDetailsDto> rows)
+    public async Task GridRefresh(IEnumerable<MemberDetailsDto> rows)
     {
-        GridData = rows;
-        StateHasChanged();
+        GridData = rows.ToList();
+        await InvokeAsync(StateHasChanged);
+        if (MemberGridRef is not null)
+            await MemberGridRef.Refresh();
     }
 
     public async Task ToolbarClickHandler(ClickEventArgs args)
     {
-        if (MemberGridRef is null)
+        if (MemberGridRef is null || args.Item is null)
             return;
 
-        if (string.Equals(args.Item.Id, "Grid_excelexport", StringComparison.OrdinalIgnoreCase)
+        if (IsToolbarItem(args, "AddMember", "Ajouter"))
+        {
+            if (DialogRef is not null)
+                await DialogRef.ShowAddDialog();
+            return;
+        }
+
+        if (IsToolbarItem(args, "Grid_excelexport")
+            || IsToolbarItem(args, "ExcelExport")
             || args.Item.Text?.Contains("Excel", StringComparison.OrdinalIgnoreCase) == true)
         {
             await MemberGridRef.ExportToExcelAsync();
@@ -175,14 +207,13 @@ public partial class MemberGridPanel
 
         var selectedRecords = await MemberGridRef.GetSelectedRecordsAsync();
 
-        if (args.Item.Id == "Edit" && DialogRef is not null)
+        if (IsToolbarItem(args, "Edit", "Modifier") && DialogRef is not null)
         {
-            if (selectedRecords.Count == 1) 
+            if (selectedRecords.Count == 1)
                 await DialogRef.ShowEditDialog(GetMemberDto(selectedRecords[0]));
         }
-        else if (args.Item.Id == "Delete" && NotificationRef is not null)
+        else if (IsToolbarItem(args, "Delete", "Supprimer") && NotificationRef is not null)
         {
-            //await DialogRef.ShowAlertDialog(selectedRecords.ToList());
             NotificationRef.NotificationHeader = "Avertissement";
             NotificationRef.NotificationType = "Warning";
             NotificationRef.NotificationMessage = "Voulez-vous vraiment supprimer le membre sélectionné ?";
@@ -193,6 +224,17 @@ public partial class MemberGridPanel
             if (member != null && confirm)
                 await DeleteMember(member);
         }
+    }
+
+    static bool IsToolbarItem(ClickEventArgs args, string id, string? text = null)
+    {
+        var itemId = args.Item?.Id;
+        if (!string.IsNullOrEmpty(itemId)
+            && (itemId.Equals(id, StringComparison.OrdinalIgnoreCase)
+                || itemId.EndsWith("_" + id, StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        return text is not null && string.Equals(args.Item?.Text, text, StringComparison.OrdinalIgnoreCase);
     }
 
     Task OnRowSelectChanged(RowSelectEventArgs<MemberDetailsDto> _) => RefreshToolbarFromSelectionAsync();
@@ -207,23 +249,56 @@ public partial class MemberGridPanel
         var selected = await MemberGridRef.GetSelectedRecordsAsync();
         var count = selected.Count;
         if (count > 1)
-        {
-            Toolbaritems[0].Disabled = true;
-            Toolbaritems[1].Disabled = false;
-        }
+            await SetSelectionToolbarAsync(editEnabled: false, deleteEnabled: true);
         else if (count == 0)
-        {
-            Toolbaritems[0].Disabled = true;
-            Toolbaritems[1].Disabled = true;
-        }
+            await SetSelectionToolbarAsync(editEnabled: false, deleteEnabled: false);
         else
+            await SetSelectionToolbarAsync(editEnabled: true, deleteEnabled: true);
+    }
+
+    public void DisableSelectionActions() =>
+        _ = SetSelectionToolbarAsync(editEnabled: false, deleteEnabled: false);
+
+    async Task SetSelectionToolbarAsync(bool editEnabled, bool deleteEnabled)
+    {
+        SetToolbarItemDisabled("Edit", !editEnabled);
+        SetToolbarItemDisabled("Delete", !deleteEnabled);
+        if (MemberGridRef is null)
+            return;
+
+        await MemberGridRef.EnableToolbarItemsAsync(["Edit"], editEnabled);
+        await MemberGridRef.EnableToolbarItemsAsync(["Delete"], deleteEnabled);
+        await ApplySearchPlaceholderAsync();
+    }
+
+    void SetToolbarItemDisabled(string id, bool disabled)
+    {
+        var item = Toolbaritems.OfType<ItemModel>().FirstOrDefault(i => i.Id == id);
+        if (item is null || item.Disabled == disabled)
+            return;
+
+        item.Disabled = disabled;
+        Toolbaritems = [.. Toolbaritems];
+    }
+
+    async Task ApplySearchPlaceholderAsync()
+    {
+        try
         {
-            Toolbaritems[0].Disabled = false;
-            Toolbaritems[1].Disabled = false;
+            _searchModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/member-grid.js");
+            await _searchModule.InvokeVoidAsync("setSearchPlaceholder", "churchMembersGrid", "Recherche...");
+        }
+        catch
+        {
         }
     }
 
-    public void Dispose() => MemberGridRef = null;
+    public void Dispose()
+    {
+        MemberGridRef = null;
+        if (_searchModule is not null)
+            _ = _searchModule.DisposeAsync();
+    }
 
     private MemberDto GetMemberDto(MemberDetailsDto member)
     {

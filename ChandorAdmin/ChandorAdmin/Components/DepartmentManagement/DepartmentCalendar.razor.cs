@@ -17,6 +17,29 @@ public partial class DepartmentCalendar : IDisposable
     [Inject] private DepartmentCalendarDataAdaptor DataAdaptor { get; set; } = default!;
 
     [Parameter] public Guid DepartmentId { get; set; }
+    [Parameter] public string? DepartmentName { get; set; }
+    [Parameter] public bool Embedded { get; set; }
+
+    bool _embeddedStarted;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Embedded || !firstRender || _embeddedStarted)
+            return;
+
+        _embeddedStarted = true;
+        DataAdaptor.DepartmentId = DepartmentId;
+        _dialogHeader = string.IsNullOrWhiteSpace(DepartmentName)
+            ? "Programme du département"
+            : $"Programme — {DepartmentName.Trim()}";
+        _userMessage = null;
+        _isError = false;
+        CurrentView = View.Month;
+        SelectedDate = DateTime.Today;
+        await AccessControl();
+        _renderSchedule = true;
+        await InvokeAsync(StateHasChanged);
+    }
 
     SfDialog? _dialog;
     bool _dialogShell;

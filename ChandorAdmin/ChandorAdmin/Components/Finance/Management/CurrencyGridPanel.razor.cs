@@ -13,6 +13,26 @@ public partial class CurrencyGridPanel : IDisposable
     [Inject] ICurrencyService CurrencyService { get; set; } = null!;
 
     [Parameter] public EventCallback Changed { get; set; }
+    [Parameter] public bool Embedded { get; set; }
+
+    bool _embeddedStarted;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Embedded || !firstRender || _embeddedStarted)
+            return;
+
+        _embeddedStarted = true;
+        await LoadDataAsync();
+        _renderGrid = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task RefreshLayoutAsync()
+    {
+        if (_gridRef is not null)
+            await _gridRef.Refresh();
+    }
 
     SfDialog? _dialog;
     SfGrid<CurrencyDto>? _gridRef;

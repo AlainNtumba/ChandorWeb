@@ -1,55 +1,138 @@
 @page "/finance-transactions"
 @attribute [Authorize(Roles = "Ingénierie, Finance, Pastorale")]
 @implements IDisposable
+@using ChandorAdmin.Components.Finance.Management
 @using ChandorAdmin.Components.Finance.Transactions
-@using Microsoft.AspNetCore.Components.Web
-@using Syncfusion.Blazor.Inputs
-@using Syncfusion.Blazor.Notifications
+@using ChandorProject.Shared.DTOs.Currency
+@using Syncfusion.Blazor.Calendars
 @using Syncfusion.Blazor.DropDowns
-@using Syncfusion.Blazor.Buttons
+@using Syncfusion.Blazor.Navigations
+@using Syncfusion.Blazor.Notifications
 
 <PageTitle>Transactions</PageTitle>
 
 <HeadContent>
-    <link href="css/finance-transactions.css?v=20261211-1" rel="stylesheet" />
+    <link href="css/finance-transactions.css?v=20261218-1" rel="stylesheet" />
 </HeadContent>
 
 <style>
     #et-transactions-host.transactions-page-root {
         overflow: hidden;
         background: linear-gradient(-141deg, #EEF5F7 14%, #EEF2FB 100%);
+        padding-bottom: 0;
     }
 
-    .et-content.container-fluid {
-        height: 100vh;
-        overflow-y: auto;
-        overflow-x: hidden;
+    #et-transactions-host > .dashboard-header {
+        flex-shrink: 0;
     }
 
-    /* Reserve space only for the main column; the filter SfSidebar is position:fixed (not in flow). */
-    @@media (min-width: 1100px) {
-        #et-transactions-host .transactions-main-pane {
-            margin-right: 270px;
-        }
+    #et-transactions-host > .chandor-tabs-host {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
 
-    @@media (max-width: 1100px) {
-        #et-transactions-host .transactions-main-pane {
-            margin-right: 0;
-        }
+    #et-transactions-host > .chandor-tabs-host > .e-tab {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: 100% !important;
+        display: flex;
+        flex-direction: column;
     }
 
-    @@media (min-width: 768px) {
-        .et-content .content-wrapper {
-            padding: 0;
-        }
+    #et-transactions-host > .chandor-tabs-host > .e-tab > .e-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
     }
 
-    @@media (max-width: 768px) {
-        .et-content .content-wrapper {
-            padding: 0 8px 8px 8px;
-            margin-top: 0;
-        }
+    #et-transactions-host > .chandor-tabs-host > .e-tab > .e-content > .e-item.e-active {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #et-transactions-host .transactions-tab-content {
+        height: 100%;
+        min-height: 0;
+        box-sizing: border-box;
+        padding: 12px 16px 16px;
+        overflow: auto;
+    }
+
+    #et-transactions-host .transactions-tab-content--grid {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #et-transactions-host .transactions-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px 16px;
+        flex-shrink: 0;
+        padding-bottom: 8px;
+    }
+
+    #et-transactions-host .transactions-filters__field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1 1 220px;
+        min-width: 180px;
+    }
+
+    #et-transactions-host .transactions-filters__field--period {
+        flex: 2 1 280px;
+    }
+
+    #et-transactions-host .transactions-filters__field label {
+        margin: 0;
+        color: var(--chandor-label-color, #4b5563);
+        font-size: var(--chandor-label-size, 13px);
+        font-weight: var(--chandor-label-weight, 600);
+    }
+
+    #et-transactions-host .transactions-tab-content--grid #expense-grid-wrapper {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 8px;
+    }
+
+    #et-transactions-host .transactions-tab-content--grid .e-grid .e-toolbar .e-toolbar-items {
+        float: none;
+    }
+
+    #et-transactions-host #expense-grid-wrapper .e-grid .e-gridpager,
+    #et-transactions-host #expense-grid-wrapper .e-pager {
+        flex: 0 0 auto;
+    }
+
+    #et-transactions-host #expense-grid-wrapper {
+        position: relative;
+    }
+
+    #et-transactions-host .transaction-grid-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 240px;
+    }
+
+    #et-transactions-host .transaction-grid-loading--overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        background: rgba(255, 255, 255, 0.72);
+    }
+
+    #et-transactions-host .transactions-embedded-grid {
+        min-height: 420px;
     }
 
     .e-skeleton.e-skeleton-text, .e-skeleton.e-skeleton-square, .e-skeleton.e-skeleton-rectangle, .e-skeleton.e-skeleton-circle {
@@ -68,21 +151,7 @@
         margin: 0px 10px 10px 15px;
     }
 
-    .filter-skeleton {
-        position: absolute;
-        top: 0px;
-        right: 0px;
-        width: 251px;
-        height: 100%;
-    }
-
-    @@media (max-width:1101px) {
-        .filter-skeleton {
-            display: none;
-        }
-    }
-
-    @@media (max-width:768px) {
+    @@media (max-width: 768px) {
         .search-skeleton {
             margin: 106px 0px 10px 0px;
         }
@@ -90,63 +159,116 @@
         .expense-grid-skeleton {
             margin: 10px 0px 10px;
         }
+
+        #et-transactions-host .transactions-filters__field,
+        #et-transactions-host .transactions-filters__field--period {
+            flex-basis: 100%;
+        }
     }
 </style>
 
-<div id="et-transactions-host" class="expense-page transactions-page-root">
+<div id="et-transactions-host" class="dashboard-page expense-page transactions-page-root">
+    <DashboardHeader Title="Opérations financières"
+                     Subtitle="Gestion des transactions et des entités financières de l’Église"
+                     Eyebrow="Gestion financière" />
     @if (_isDataLoaded)
     {
-        <div class="exp-content-container transactions-main-pane">
-
-            <div class="transactions-body">
-                <div class="col-md-12 margin-top col-lg-12 transactions-grid-column">
-                    <div class="expense-grid-container">
-                        <div class="expense-head-padding" style="background-color: @_searchHeadBg;">
-                            <div class="search-wrapper search-section" style="display: @_searchVisibility;">
-                                <div class="toolbar-type">
+        <ChandorTabs CssClass="transaction-tabs" Height="100%" @bind-SelectedItem="_selectedTab">
+            <TabItems>
+                <TabItem>
+                    <HeaderTemplate><ChandorTabHeader Text="Transactions" IconCss="e-icons e-chart" /></HeaderTemplate>
+                    <ContentTemplate>
+                        <div class="exp-content-container transactions-tab-content transactions-tab-content--grid">
+                            <div class="transactions-filters">
+                                <div class="transactions-filters__field">
+                                    <label>Type de transactions</label>
                                     <SfDropDownList TValue="string"
                                                     TItem="TypeFilterItem"
                                                     DataSource="@_typeFilterItems"
-                                                    Width="140px"
-                                                    CssClass="et-type-filter"
+                                                    Width="100%"
                                                     Value="@_typeFilter"
                                                     AllowFiltering="true"
                                                     ValueChanged="OnTypeFilterValueChanged">
                                         <DropDownListFieldSettings Text="Text" Value="Value"></DropDownListFieldSettings>
                                     </SfDropDownList>
                                 </div>
-                                <div id="search">
-                                    <SfTextBox Type="InputType.Search"
-                                                ShowClearButton="true"
-                                                Placeholder="Recherche"
-                                                CssClass="search txt"
-                                                @bind-Value="_searchValue"
-                                                ValueChange="OnSearchChanged"
-                                                Created="OnSearchCreated">
-                                    </SfTextBox>
-                                    <span id="searchbtn" class="e-search-icon expense-search-icon e-icons" @onclick="RunSearchAsync"></span>
+                                <div class="transactions-filters__field">
+                                    <label>Devise</label>
+                                    <SfDropDownList TValue="Guid?"
+                                                    TItem="CurrencyDto"
+                                                    DataSource="@_currencies"
+                                                    Placeholder="Toutes les devises"
+                                                    ShowClearButton="true"
+                                                    AllowFiltering="true"
+                                                    Width="100%"
+                                                    Value="@CurrencyId">
+                                        <DropDownListFieldSettings Text="Name" Value="Id"></DropDownListFieldSettings>
+                                        <DropDownListEvents TValue="Guid?" TItem="CurrencyDto" ValueChange="OnCurrencyChanged"></DropDownListEvents>
+                                    </SfDropDownList>
                                 </div>
-                                <div class="button-section search-section">
-                                    <SfButton id="addexpense" IsPrimary="true" OnClick="OpenAddDialogAsync">Ajouter</SfButton>
-                                    <SfButton id="filterExpense" OnClick="OpenFilterMenu">Filtrer</SfButton>
-                                    <SfButton id="add-btn" IsPrimary="true" IconCss="e-icons add-icon add-head-item" OnClick="OpenAddDialogAsync"></SfButton>
-                                    <SfButton id="filter-btn" OnClick="OpenFilterMenu" IconCss="e-icons e-filter"></SfButton>
+                                <div class="transactions-filters__field transactions-filters__field--period">
+                                    <label>Sélectionnez une période</label>
+                                    <SfDateRangePicker TValue="DateTime"
+                                                       CssClass="DateTime"
+                                                       ShowClearButton="false"
+                                                       Format="dd/MM/yyyy"
+                                                       AllowEdit="false"
+                                                       EndDate="@EndDate"
+                                                       StartDate="@StartDate"
+                                                       Min="@_pickerMinDate"
+                                                       Max="@_pickerMaxDate"
+                                                       Width="100%"
+                                                       Presets="@_transactionDateRangePresets">
+                                        <DateRangePickerEvents TValue="DateTime" ValueChange="DateRangeChanged"></DateRangePickerEvents>
+                                    </SfDateRangePicker>
                                 </div>
                             </div>
+                            <TransactionGridPanel @ref="_gridRef" DepartmentId="@null" Ready="OnGridReadyAsync" />
                         </div>
-                        <TransactionGridPanel @ref="_gridRef" />
-                    </div>
-                </div>
-            </div>
-        </div>
-        <TransactionFilterSidebar @ref="_filterRef" />
+                    </ContentTemplate>
+                </TabItem>
+                <TabItem>
+                    <HeaderTemplate><ChandorTabHeader Text="Comptes" IconCss="e-icons e-folder" /></HeaderTemplate>
+                    <ContentTemplate>
+                        <div class="transactions-tab-content">
+                            <AccountGridPanel @ref="_accountPanel" Embedded="true" Changed="OnLookupsChangedAsync" />
+                        </div>
+                    </ContentTemplate>
+                </TabItem>
+                <TabItem>
+                    <HeaderTemplate><ChandorTabHeader Text="Devises" IconCss="e-icons e-calculation" /></HeaderTemplate>
+                    <ContentTemplate>
+                        <div class="transactions-tab-content">
+                            <CurrencyGridPanel @ref="_currencyPanel" Embedded="true" Changed="OnCurrenciesChangedAsync" />
+                        </div>
+                    </ContentTemplate>
+                </TabItem>
+                <TabItem>
+                    <HeaderTemplate><ChandorTabHeader Text="Catégories" IconCss="e-icons e-grid-view" /></HeaderTemplate>
+                    <ContentTemplate>
+                        <div class="transactions-tab-content">
+                            <TransactionCategoryGridPanel @ref="_categoryPanel" Embedded="true" Changed="OnLookupsChangedAsync" />
+                        </div>
+                    </ContentTemplate>
+                </TabItem>
+                @if (_isSystemAdmin)
+                {
+                    <TabItem>
+                        <HeaderTemplate><ChandorTabHeader Text="Types" IconCss="e-icons e-list-unordered" /></HeaderTemplate>
+                        <ContentTemplate>
+                            <div class="transactions-tab-content">
+                                <TransactionTypeGridPanel @ref="_transactionTypePanel" Embedded="true" Changed="OnLookupsChangedAsync" />
+                            </div>
+                        </ContentTemplate>
+                    </TabItem>
+                }
+            </TabItems>
+        </ChandorTabs>
         <TransactionEditorDialog @ref="_dialogRef" />
     }
     else
     {
         <div class="search-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="30px" Width="100%"></SfSkeleton></div>
         <div class="expense-grid-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="700px" Width="100%"></SfSkeleton></div>
-        <div class="filter-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="815px" Width="100%"></SfSkeleton></div>
     }
 </div>
-

@@ -12,6 +12,22 @@ public partial class MemberTypeGridPanel : IDisposable
 {
     [Inject] IMemberTypeService MemberTypeService { get; set; } = null!;
 
+    [Parameter] public EventCallback Changed { get; set; }
+    [Parameter] public bool Embedded { get; set; }
+
+    bool _embeddedStarted;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Embedded || !firstRender || _embeddedStarted)
+            return;
+
+        _embeddedStarted = true;
+        await LoadDataAsync();
+        _renderGrid = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
     SfDialog? _dialog;
     SfGrid<MemberTypeDto>? _gridRef;
     NotificationDialog? _notificationRef;
@@ -108,6 +124,7 @@ public partial class MemberTypeGridPanel : IDisposable
                 {
                     await NotifySuccessAsync("Type de membre créé avec succès.");
                     await LoadDataAsync();
+                    await Changed.InvokeAsync();
                     if (_gridRef is not null)
                         await _gridRef.CloseEditAsync();
                 }
@@ -124,6 +141,7 @@ public partial class MemberTypeGridPanel : IDisposable
                 {
                     await NotifySuccessAsync("Type de membre mis à jour avec succès.");
                     await LoadDataAsync();
+                    await Changed.InvokeAsync();
                     if (_gridRef is not null)
                         await _gridRef.CloseEditAsync();
                 }
@@ -205,6 +223,7 @@ public partial class MemberTypeGridPanel : IDisposable
         }
 
         await LoadDataAsync();
+        await Changed.InvokeAsync();
 
         if (allSucceeded)
             await NotifySuccessAsync("Type de membre supprimé avec succès.");

@@ -229,8 +229,7 @@ public partial class TransactionEditorDialog
             return;
 
         await OnClickDeleteAsync();
-        ContentRef.Toolbaritems[0].Disabled = true;
-        ContentRef.Toolbaritems[1].Disabled = true;
+        ContentRef.DisableSelectionActions();
         StateHasChanged();
     }
 
@@ -362,6 +361,22 @@ public partial class TransactionEditorDialog
 
         if (departmentId != Guid.Empty && departmentTeamId != Guid.Empty)
             return (departmentId, departmentTeamId);
+
+        if (ContentRef?.DepartmentId is { } suppliedDepartmentId && suppliedDepartmentId != Guid.Empty)
+        {
+            var departmentKeys = await DepartmentService.GetDepartmentKeysAsync(suppliedDepartmentId);
+            if (departmentKeys is not { Success: true, Data: not null })
+                return (departmentId, departmentTeamId);
+
+            if (departmentId == Guid.Empty)
+                departmentId = departmentKeys.Data.DepartmentId != Guid.Empty
+                    ? departmentKeys.Data.DepartmentId
+                    : suppliedDepartmentId;
+            if (departmentTeamId == Guid.Empty)
+                departmentTeamId = departmentKeys.Data.DepartmentTeamId;
+
+            return (departmentId, departmentTeamId);
+        }
 
         var keys = await DepartmentService.GetChurchDepartmentKeysAsync();
         if (keys is not { Success: true, Data: not null })

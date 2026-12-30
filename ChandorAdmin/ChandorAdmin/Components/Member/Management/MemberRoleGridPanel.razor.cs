@@ -12,6 +12,22 @@ public partial class MemberRoleGridPanel : IDisposable
 {
     [Inject] IMemberRoleService MemberRoleService { get; set; } = null!;
 
+    [Parameter] public EventCallback Changed { get; set; }
+    [Parameter] public bool Embedded { get; set; }
+
+    bool _embeddedStarted;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Embedded || !firstRender || _embeddedStarted)
+            return;
+
+        _embeddedStarted = true;
+        await LoadDataAsync();
+        _renderGrid = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
     SfDialog? _dialog;
     SfGrid<MemberRoleDto>? _gridRef;
     MemberRoleForm? _roleForm;
@@ -101,6 +117,7 @@ public partial class MemberRoleGridPanel : IDisposable
         await LoadDataAsync();
         if (_gridRef is not null)
             await _gridRef.CloseEditAsync();
+        await Changed.InvokeAsync();
         await NotifySuccessAsync(message);
     }
 
@@ -175,6 +192,7 @@ public partial class MemberRoleGridPanel : IDisposable
         }
 
         await LoadDataAsync();
+        await Changed.InvokeAsync();
 
         if (allSucceeded)
             await NotifySuccessAsync("Rôle de membre supprimé avec succès.");
