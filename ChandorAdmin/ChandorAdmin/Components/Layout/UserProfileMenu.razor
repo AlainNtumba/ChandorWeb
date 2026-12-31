@@ -1,5 +1,8 @@
+@using ChandorAdmin.Components.Member
+@using ChandorAdmin.Interfaces.Api
 @using ChandorAdmin.Interfaces.Auth
 @using ChandorAdmin.Services.Auth
+@using ChandorProject.Shared.DTOs.Member
 @implements IDisposable
 
 <div class="user-profile">
@@ -62,19 +65,42 @@
                 </div>
 
                 <div class="user-profile-actions">
+                    <button type="button"
+                            class="user-profile-link"
+                            disabled="@_openingProfile"
+                            @onclick="OpenProfileAsync">
+                        <svg class="user-profile-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+                            <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z" />
+                        </svg>
+                        <span>@(_openingProfile ? "Chargement…" : "Mon profil")</span>
+                    </button>
+                    @if (!string.IsNullOrWhiteSpace(_profileMenuError))
+                    {
+                        <p class="user-profile-error" role="alert">@_profileMenuError</p>
+                    }
                     <a class="user-profile-link" href="forgot-password" @onclick="Close">
-                        <span class="bi bi-key" aria-hidden="true"></span>
-                        Réinitialiser le mot de passe
+                        <svg class="user-profile-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+                            <path d="M0 8a4 4 0 0 1 7.465-2H14a.5.5 0 0 1 .354.146l1.5 1.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0L13 9.207l-.646.647a.5.5 0 0 1-.708 0L11 9.207l-.646.647a.5.5 0 0 1-.708 0L9 9.207l-.646.647A.5.5 0 0 1 8 10h-.535A4 4 0 0 1 0 8m4-3a3 3 0 1 0 2.712 4.285A.5.5 0 0 1 7.163 9h.63l.853-.854a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.793-.793-1-1h-6.63a.5.5 0 0 1-.451-.285A3 3 0 0 0 4 5m0 1a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
+                        </svg>
+                        <span>Changer le mot de passe</span>
                     </a>
+                </div>
+
+                <div class="user-profile-footer">
                     <button type="button" class="user-profile-logout" @onclick="LogoutAsync" disabled="@_loggingOut">
-                        <span class="bi bi-box-arrow-right" aria-hidden="true"></span>
-                        @(_loggingOut ? "Déconnexion…" : "Se déconnecter")
+                        <svg class="user-profile-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+                            <path d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z" />
+                            <path d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z" />
+                        </svg>
+                        <span>@(_loggingOut ? "Déconnexion…" : "Se déconnecter")</span>
                     </button>
                 </div>
             </div>
         }
     </div>
 </div>
+
+<MemberEditorDialog @ref="_editorDialog" ProfileSaved="OnProfileSavedAsync" />
 
 @code {
     [CascadingParameter]
@@ -86,6 +112,9 @@
     [Inject]
     public IAuthService AuthService { get; set; } = null!;
 
+    [Inject]
+    public IMemberService MemberService { get; set; } = null!;
+
     private readonly string _panelId = $"user-profile-panel-{Guid.NewGuid():N}";
     private readonly string _buttonId = $"user-profile-btn-{Guid.NewGuid():N}";
 
@@ -94,9 +123,12 @@
     private UserProfileClaimsMapper.UserDisplayProfile _profile =
         UserProfileClaimsMapper.FromClaimsPrincipal(null);
 
+    private MemberEditorDialog? _editorDialog;
     private bool _open;
     private bool _loggingOut;
+    private bool _openingProfile;
     private bool _focusPanelAfterRender;
+    private string? _profileMenuError;
 
     protected override void OnInitialized() =>
         AuthenticationStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
@@ -135,7 +167,61 @@
             return;
 
         _open = false;
+        _profileMenuError = null;
         StateHasChanged();
+    }
+
+    private async Task OpenProfileAsync()
+    {
+        if (_openingProfile || _editorDialog is null)
+            return;
+
+        _openingProfile = true;
+        _profileMenuError = null;
+        try
+        {
+            var member = await LoadCurrentMemberAsync();
+            if (member is null)
+            {
+                _profileMenuError = "Impossible de charger votre profil.";
+                return;
+            }
+
+            Close();
+            await _editorDialog.ShowProfileDialog(member);
+        }
+        catch
+        {
+            _profileMenuError = "Impossible de charger votre profil.";
+        }
+        finally
+        {
+            _openingProfile = false;
+        }
+    }
+
+    private async Task<MemberDto?> LoadCurrentMemberAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(_profile.Username))
+        {
+            var byUsername = await MemberService.GetMemberByUsernameAsync(_profile.Username);
+            if (byUsername is { Success: true, Data: not null })
+                return byUsername.Data;
+        }
+
+        return null;
+    }
+
+    private Task OnProfileSavedAsync(MemberDto member)
+    {
+        var display = string.Join(" ", new[] { member.Name, member.Surname }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        _profile = _profile with
+        {
+            DisplayName = string.IsNullOrWhiteSpace(display) ? _profile.DisplayName : display.Trim(),
+            PhotoUrl = string.IsNullOrWhiteSpace(member.ProfileImageUrl) ? _profile.PhotoUrl : member.ProfileImageUrl,
+            Username = string.IsNullOrWhiteSpace(member.Username) ? _profile.Username : member.Username
+        };
+        return Task.CompletedTask;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

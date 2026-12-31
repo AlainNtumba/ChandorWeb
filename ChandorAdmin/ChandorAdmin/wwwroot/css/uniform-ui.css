@@ -815,13 +815,13 @@ select.directory-responsible-native {
     outline-offset: 2px;
 }
 
-button:not(.user-profile-trigger, .modern-login__method-btn),
+button:not(.user-profile-trigger, .user-profile-link, .user-profile-logout, .user-profile-backdrop, .modern-login__method-btn),
 input[type="button"],
 input[type="submit"],
 input[type="reset"],
 .btn,
 .e-btn,
-[role="button"]:not(.user-profile-trigger) {
+[role="button"]:not(.user-profile-trigger, .user-profile-link, .user-profile-logout) {
     border-radius: var(--chandor-control-radius) !important;
 }
 

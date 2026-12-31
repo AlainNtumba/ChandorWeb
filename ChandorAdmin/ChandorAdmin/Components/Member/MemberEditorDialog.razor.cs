@@ -23,6 +23,8 @@ public partial class MemberEditorDialog
     [Inject] private IOptions<ChandorApiOptions> ApiOptions { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
+    [Parameter] public EventCallback<MemberDto> ProfileSaved { get; set; }
+
     public MemberGridPanel? ContentRef { get; set; }
     SfDialog? _memberDialog;
     CustomFormValidator? _customFormValidator;
@@ -33,6 +35,7 @@ public partial class MemberEditorDialog
     IEnumerable<MemberTypeDto> _memberTypes = Array.Empty<MemberTypeDto>();
 
     bool _isAdd;
+    bool _isProfile;
     bool _createNewDialog;
     bool _pendingDialogShow;
     bool _isSaving;
@@ -48,6 +51,7 @@ public partial class MemberEditorDialog
     string? _phone2;
     string? _existingProfileImageUrl;
     string? _profileError;
+    string? _saveError;
     MemberProfileImageUpload? _selectedProfileImage;
 
     List<Gender> _genders = [];
@@ -70,6 +74,33 @@ public partial class MemberEditorDialog
     public async Task ShowEditDialog(MemberDto selected)
     {
         _isAdd = false;
+        _isProfile = false;
+        var fullMember = await MemberService.GetMemberAsync(selected.Id);
+        _selectedRecord = fullMember is { Success: true, Data: not null }
+            ? fullMember.Data
+            : selected;
+        var hadShell = _createNewDialog;
+
+        OnCreate();
+
+        if (!hadShell)
+        {
+            _createNewDialog = true;
+            _pendingDialogShow = true;
+            StateHasChanged();
+            return;
+        }
+
+        StateHasChanged();
+        await Task.Yield();
+        if (_memberDialog is not null)
+            await _memberDialog.ShowAsync();
+    }
+
+    public async Task ShowProfileDialog(MemberDto selected)
+    {
+        _isAdd = false;
+        _isProfile = true;
         var fullMember = await MemberService.GetMemberAsync(selected.Id);
         _selectedRecord = fullMember is { Success: true, Data: not null }
             ? fullMember.Data
@@ -95,6 +126,7 @@ public partial class MemberEditorDialog
     public async Task ShowAddDialog()
     {
         _isAdd = true;
+        _isProfile = false;
         var hadShell = _createNewDialog;
 
         OnCreate();
@@ -131,13 +163,15 @@ public partial class MemberEditorDialog
         _phone1 = null;
         _phone2 = null;
         _existingProfileImageUrl = null;
+        _saveError = null;
         ResetPendingProfileImage();
     }
 
     void UpdateEditDialog()
     {
-        _dialogHeader = "Modifier le membre";
+        _dialogHeader = _isProfile ? "Modifier mon profil." : "Modifier le membre";
         _buttonContent = "Enregistrer";
+        _saveError = null;
         if (_selectedRecord is null)
             return;
 
@@ -178,8 +212,12 @@ public partial class MemberEditorDialog
 
         _customFormValidator?.ClearFormErrors();
         _profileError = null;
+        _saveError = null;
 
-        if (ContentRef is null || _editModel is null)
+        if (_editModel is null)
+            return;
+
+        if (!_isProfile && ContentRef is null)
             return;
 
         _isSaving = true;
@@ -188,7 +226,7 @@ public partial class MemberEditorDialog
             MemberDto? savedMember;
             if (_isAdd)
             {
-                savedMember = await ContentRef.AddMember(SetNewMember());
+                savedMember = await ContentRef!.AddMember(SetNewMember());
                 if (savedMember is null)
                     return;
 
@@ -197,9 +235,15 @@ public partial class MemberEditorDialog
                 _buttonContent = "Enregistrer";
                 _dialogHeader = "Modifier le membre";
             }
+            else if (_isProfile)
+            {
+                savedMember = await SaveProfileAsync();
+                if (savedMember is null)
+                    return;
+            }
             else
             {
-                savedMember = await ContentRef.EditMember(SetEditMember());
+                savedMember = await ContentRef!.EditMember(SetEditMember());
                 if (savedMember is null)
                     return;
             }
@@ -207,7 +251,11 @@ public partial class MemberEditorDialog
             if (!await ApplyPendingProfileImageAsync(savedMember.Id))
                 return;
 
-            await ContentRef.LoadData();
+            if (_isProfile)
+                await ProfileSaved.InvokeAsync(savedMember);
+            else if (ContentRef is not null)
+                await ContentRef.LoadData();
+
             if (_memberDialog is not null)
                 await _memberDialog.HideAsync();
         }
@@ -215,6 +263,20 @@ public partial class MemberEditorDialog
         {
             _isSaving = false;
         }
+    }
+
+    async Task<MemberDto?> SaveProfileAsync()
+    {
+        var update = SetEditMember();
+        if (_selectedRecord is not null)
+            update.Username = _selectedRecord.Username;
+
+        var response = await MemberService.UpdateMemberAsync(update);
+        if (response is { Success: true, Data: not null })
+            return response.Data;
+
+        _saveError = FormatApiError(response, "Impossible d’enregistrer le profil.");
+        return null;
     }
 
     NewMemberDto SetNewMember()
