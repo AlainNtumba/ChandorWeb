@@ -2,6 +2,7 @@
 @page "/church-calendar"
 @using Syncfusion.Blazor.Data
 @using Syncfusion.Blazor.Schedule
+@using Syncfusion.Blazor.Spinner
 @using ChandorAdmin.Data
 @using ChandorAdmin.Components.ChurchProgram
 @using ChandorAdmin.Services
@@ -16,6 +17,14 @@
     </div>
 }
 
+@if (!_renderSchedule)
+{
+    <div class="d-flex justify-content-center p-4" aria-busy="true">
+        <SfSpinner Visible="true" Type="SpinnerType.Material" Label="Chargement…" />
+    </div>
+}
+else
+{
 <div class="control-section" style="padding: 0 0 1rem 0">
     <SfSchedule TValue="ChurchScheduleEvent"
                 Height="650px"
@@ -23,7 +32,7 @@
                 AllowDragAndDrop="false" AllowResizing="false"
                 @bind-CurrentView="CurrentView"
                 @bind-SelectedDate="SelectedDate">
-        <ScheduleEventSettings TValue="ChurchScheduleEvent" AllowAdding="true" AllowEditing="true" AllowDeleting="true" EnableIndicator="true" EnableTooltip="true">
+        <ScheduleEventSettings TValue="ChurchScheduleEvent" AllowAdding="_allowUpdating" AllowEditing="_allowUpdating" AllowDeleting="_allowUpdating" EnableIndicator="true" EnableTooltip="true">
             <SfDataManager AdaptorInstance="@typeof(CalendarDataAdaptor)" Adaptor="Adaptors.CustomAdaptor"></SfDataManager>
             <ScheduleField>
                 <FieldSubject Name="Theme" Title="Thème" Validation="@ValidationRules" />
@@ -115,3 +124,4 @@
         </ScheduleViews>
     </SfSchedule>
 </div>
+}
