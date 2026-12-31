@@ -24,6 +24,10 @@
                             <EditForm Model="@_editModel" id="@_formId" OnValidSubmit="OnValidSubmitAsync">
                                 <DataAnnotationsValidator />
                                 <CustomFormValidator @ref="@_customFormValidator" />
+                                @if (!string.IsNullOrWhiteSpace(_saveError))
+                                {
+                                    <div class="member-photo-editor__error" role="alert">@_saveError</div>
+                                }
                                 <section class="member-photo-editor">
                                     <div class="member-photo-editor__preview">
                                         @if (!string.IsNullOrWhiteSpace(ProfilePreviewUrl))
@@ -76,6 +80,7 @@
                                                 <div>
                                                     <SfTextBox @bind-Value="@_editModel.Username"
                                                                Placeholder="Nom d'utilisateur"
+                                                               Readonly="_isProfile"
                                                                FloatLabelType="FloatLabelType.Always" />
                                                 </div>
                                                 <span class="c-err-msg">

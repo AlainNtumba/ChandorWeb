@@ -135,6 +135,10 @@
     text-align: center;
 }
 
+.modern-login__hint.is-success {
+    color: var(--bs-success, #198754);
+}
+
 .modern-login__error {
     border-radius: 14px;
     padding: 0.75rem 0.9rem;

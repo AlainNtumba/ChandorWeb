@@ -26,6 +26,10 @@
                 </div>
                 <h1 class="modern-login__title">Page de connexion</h1>
                 <p class="modern-login__subtitle">@Subtitle</p>
+                @if (!string.IsNullOrWhiteSpace(Hint))
+                {
+                    <p class="modern-login__hint @(HintIsSuccess ? "is-success" : null)">@Hint</p>
+                }
             </div>
 
             <EditForm Model="@Model" FormName="@FormName" OnValidSubmit="@OnValidSubmit">
@@ -130,6 +134,9 @@
 
     [Parameter] public string FormName { get; set; } = "login-form";
     [Parameter] public string Subtitle { get; set; } = "Nouvelle Cité de David, Chandelier d'or";
+    [Parameter] public string? Hint { get; set; } =
+        "Saisissez votre nom d’utilisateur et mot de passe pour vous connecter";
+    [Parameter] public bool HintIsSuccess { get; set; }
     [Parameter] public string ButtonText { get; set; } = "Se connecter";
     [Parameter] public string ForgotPasswordHref { get; set; } = "forgot-password";
     [Parameter] public string? ErrorMessage { get; set; }

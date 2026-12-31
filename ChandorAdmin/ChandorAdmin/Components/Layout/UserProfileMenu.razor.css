@@ -77,12 +77,12 @@
     right: 0;
     z-index: 2000;
     min-width: 16rem;
-    max-width: min(20rem, calc(100vw - 2rem));
-    padding: 1rem;
+    width: min(18.5rem, calc(100vw - 1.5rem));
+    padding: 1rem 0.7rem 0.7rem;
     border-radius: 12px;
     background: #fff;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
     animation: user-profile-panel-in 0.16s ease-out;
 }
 
@@ -105,11 +105,13 @@
     text-align: center;
     gap: 0.65rem;
     padding-bottom: 0.85rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.5rem;
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .user-profile-panel-photo {
+    width: 3.5rem;
+    height: 3.5rem;
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid rgba(106, 35, 157, 0.15);
@@ -154,68 +156,98 @@
     word-break: break-word;
 }
 
-.user-profile-actions {
+.user-profile-actions,
+.user-profile-footer {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.1rem;
 }
 
-.user-profile-link {
+.user-profile-footer {
+    margin-top: 0.35rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.user-profile-link,
+.user-profile-logout {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.55rem 0.65rem;
-    border-radius: 8px;
+    gap: 0.7rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.25rem !important;
+    height: auto !important;
+    margin: 0;
+    padding: 0.4rem 0.6rem !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: inherit;
     font-size: 0.9rem;
     font-weight: 500;
-    color: #2d323e;
+    line-height: 1.25 !important;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
     transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-.user-profile-link:hover {
-    background: rgba(106, 35, 157, 0.08);
+.user-profile-link {
+    color: #2d323e !important;
+}
+
+.user-profile-logout {
+    color: #b42318 !important;
+}
+
+.user-profile-icon {
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    fill: currentColor;
+    color: #6b7280;
+}
+
+.user-profile-logout .user-profile-icon {
+    color: #b42318;
+}
+
+.user-profile-link:hover,
+.user-profile-link:focus-visible {
+    background: rgba(106, 35, 157, 0.08) !important;
+    color: #4a1a6e !important;
+}
+
+.user-profile-link:hover .user-profile-icon,
+.user-profile-link:focus-visible .user-profile-icon {
     color: #4a1a6e;
 }
 
-.user-profile-link:focus-visible {
+.user-profile-logout:hover:not(:disabled),
+.user-profile-logout:focus-visible {
+    background: rgba(180, 35, 24, 0.08) !important;
+}
+
+.user-profile-link:focus-visible,
+.user-profile-logout:focus-visible {
     outline: 2px solid #6a239d;
     outline-offset: 1px;
 }
 
-.user-profile-logout {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 0.6rem 0.75rem;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #fff;
-    background: linear-gradient(145deg, #6a239d 0%, #542080 100%);
-    cursor: pointer;
-    transition: filter 0.12s ease, transform 0.1s ease;
-}
-
-.user-profile-logout:hover:not(:disabled) {
-    filter: brightness(1.05);
-}
-
-.user-profile-logout:active:not(:disabled) {
-    transform: translateY(1px);
-}
-
-.user-profile-logout:focus-visible {
-    outline: 2px solid #2d323e;
-    outline-offset: 2px;
-}
-
+.user-profile-link:disabled,
 .user-profile-logout:disabled {
     opacity: 0.65;
-    cursor: not-allowed;
+    cursor: wait;
+}
+
+.user-profile-error {
+    margin: 0.15rem 0.6rem 0.25rem;
+    font-size: 0.78rem;
+    color: #b91c1c;
 }
 
 .visually-hidden {

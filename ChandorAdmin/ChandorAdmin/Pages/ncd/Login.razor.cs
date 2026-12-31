@@ -18,12 +18,32 @@ public partial class Login
     public string LoginForm { get; set; } = "login-form";
     public string ErrorMsg { get; set; } = string.Empty;
     public bool IsProcessing { get; set; } = false;
+    public string Hint { get; set; } = DefaultHint;
+    public bool HintIsSuccess { get; set; }
+
+    private const string DefaultHint = "Saisissez votre nom d’utilisateur et mot de passe pour vous connecter";
+
+    [SupplyParameterFromQuery(Name = "hint")]
+    public string? HintFromQuery { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         var s = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         if (s.User.Identity is { IsAuthenticated: true })
             AppNavigation.NavigateToHome();
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrWhiteSpace(HintFromQuery))
+        {
+            Hint = HintFromQuery;
+            HintIsSuccess = true;
+            return;
+        }
+
+        Hint = DefaultHint;
+        HintIsSuccess = false;
     }
 
     public async Task AuthenticateUser()

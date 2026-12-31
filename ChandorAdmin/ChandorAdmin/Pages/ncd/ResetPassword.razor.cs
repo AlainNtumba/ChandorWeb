@@ -6,6 +6,11 @@ namespace ChandorAdmin.Pages.ncd;
 
 public partial class ResetPassword
 {
+    private const string DefaultHint =
+        "Saisissez le code de récupération qui vous a été envoyé avec votre nouveau mot de passe.";
+
+    private const string InvalidSecretCodeMessage = "Code secret invalide";
+
     [Parameter]
     public Guid SessionId { get; set; }
 
@@ -16,6 +21,10 @@ public partial class ResetPassword
     public NavigationManager Navigation { get; set; } = null!;
 
     public ConfirmResetPasswordDto Request { get; set; } = new();
+
+    public string Hint { get; set; } = DefaultHint;
+
+    public bool HintIsError { get; set; }
 
     public string StatusMessage { get; set; } = string.Empty;
 
@@ -35,6 +44,8 @@ public partial class ResetPassword
     {
         StatusMessage = string.Empty;
         StatusIsError = false;
+        Hint = DefaultHint;
+        HintIsError = false;
         Request.SessionId = SessionId;
 
         if (SessionId == Guid.Empty)
@@ -49,27 +60,32 @@ public partial class ResetPassword
             var response = await MemberService.ConfirmResetPasswordAsync(Request);
             if (response is { Success: true })
             {
-                StatusIsError = false;
-                StatusMessage = response.Message is { Length: > 0 } successMessage
-                    ? successMessage
+                var successMessage = response.Message is { Length: > 0 } message
+                    ? message
                     : "Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter.";
-                StateHasChanged();
-                await Task.Delay(2500);
-                Navigation.NavigateTo("login");
+                Navigation.NavigateTo($"login?hint={Uri.EscapeDataString(successMessage)}");
                 return;
             }
 
-            StatusIsError = true;
-            StatusMessage = response?.Message is { Length: > 0 } errorMessage
-                ? errorMessage
+            var errorMessage = response?.Message is { Length: > 0 } error
+                ? error
                 : "La réinitialisation du mot de passe a échoué. Veuillez recommencer.";
-            StateHasChanged();
-            await Task.Delay(2500);
-            Navigation.NavigateTo("forgot-password");
+
+            if (IsInvalidSecretCode(errorMessage))
+            {
+                Hint = errorMessage;
+                HintIsError = true;
+                return;
+            }
+
+            Navigation.NavigateTo($"forgot-password?hint={Uri.EscapeDataString(errorMessage)}");
         }
         finally
         {
             IsProcessing = false;
         }
     }
+
+    private static bool IsInvalidSecretCode(string message) =>
+        string.Equals(message.Trim(), InvalidSecretCodeMessage, StringComparison.OrdinalIgnoreCase);
 }
