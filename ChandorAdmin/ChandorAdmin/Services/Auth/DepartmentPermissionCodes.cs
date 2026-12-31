@@ -7,9 +7,6 @@ public static class DepartmentPermissionCodes
     public static string MemberAdmin(Guid departmentId) =>
         string.Concat(departmentId.ToString(), ".Member.Admin");
 
-    public static string MemberSystem(Guid departmentId) =>
-        string.Concat(departmentId.ToString(), ".Member.System");
-
     public static string SystemAdmin() => "System";
 
     public static string MemberView(Guid departmentId) =>

@@ -34,21 +34,14 @@ public partial class ChurchCalendar
         var permissions = new List<string>
         {
             "Ingénierie",
+            DepartmentPermissionCodes.SystemAdmin(),
             "Media.Member.Admin",
             "Administration.Member.Admin"
         };
 
         try
         {
-            var churchKeysTask = DepartmentService.GetChurchDepartmentKeysAsync();
-            var departmentsTask = DepartmentService.GetDepartmentsAsync();
-            await Task.WhenAll(churchKeysTask, departmentsTask);
-
-            var churchKeys = await churchKeysTask;
-            if (churchKeys?.Data is { DepartmentId: var departmentId } && departmentId != Guid.Empty)
-                permissions.Add(DepartmentPermissionCodes.MemberSystem(departmentId));
-
-            var departments = (await departmentsTask)?.Data;
+            var departments = (await DepartmentService.GetDepartmentsAsync())?.Data;
             if (departments is not null)
             {
                 foreach (var department in departments)
